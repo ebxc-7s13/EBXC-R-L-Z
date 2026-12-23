@@ -1,0 +1,29 @@
+// Words that change the game. Type one while playing, or press it in the list.
+// Several letters are also game keys, so once two letters match a word the key's own job waits half a second.
+export const CODES = [
+  { w: 'SWING', g: 'You', t: 'Become Halyard and cross the city on cables' }, { w: 'BOUNCE', g: 'You', t: 'Jump six meters high' }, { w: 'JETPACK', g: 'You', t: 'Hold Space to fly on foot', p: 'Hold Jump to fly on foot' }, { w: 'ARMOR', g: 'You', t: 'Nothing hurts you or your vehicle' },
+  { w: 'ARSENAL', g: 'Guns', t: 'Draw your guns', once: 1 }, { w: 'BANG', g: 'Guns', t: 'Every bullet explodes' },
+  { w: 'SKYWARD', g: 'Vehicles', t: 'Vehicles fly. Hold Space to rise', p: 'Vehicles fly. Hold Drift to rise' }, { w: 'ZOOM', g: 'Vehicles', t: 'Nitro never runs out' }, { w: 'VALET', g: 'Vehicles', t: 'A random vehicle is delivered to you', once: 1 }, { w: 'OVERHAUL', g: 'Vehicles', t: 'Repair your vehicle on the spot', once: 1 }, { w: 'BULLION', g: 'Vehicles', t: 'Paint your vehicle gold', once: 1 },
+  { w: 'LAWLESS', g: 'Police', t: 'The police look away' }, { w: 'WARRANT', g: 'Police', t: 'Full wanted level, right now', once: 1 },
+  { w: 'SLOWMO', g: 'World', t: 'Slow motion' }, { w: 'LOWGRAV', g: 'World', t: 'Gravity like the moon' }, { w: 'DISCO', g: 'World', t: 'Everybody dances' }, { w: 'JUBILEE', g: 'World', t: 'Confetti instead of blood' }, { w: 'OPENROAD', g: 'World', t: 'No traffic' }, { w: 'STORM', g: 'World', t: 'Heavy rain at night', once: 1 }, { w: 'SUNSHINE', g: 'World', t: 'Clear sky at noon', once: 1 },
+];
+const MOVE = /^(Key[WASD]|Arrow|Space|Shift|Control)/;
+
+export class Codes {
+  constructor({ fx, say, $, chime }) { // fx: word -> function(on)
+    this.fx = fx; this.say = say; this.chime = chime; this.on = {}; this.todo = []; this.buf = ''; this.t = 0; this.live = false; this.$ = $; const list = $('codel'); let g = '';
+    for (const c of CODES) { if (c.g !== g) { g = c.g; const h = document.createElement('h3'); h.textContent = g; list.append(h); } const b = document.createElement('button'), w = document.createElement('b'), t = document.createElement('span'); w.textContent = c.w; t.textContent = c.t; b.append(w, t); if (c.p) { t.className = 'ponly'; const s = document.createElement('span'); s.className = 'tonly'; s.textContent = c.p; b.append(s); } if (!c.once) b.setAttribute('aria-pressed', 'false'); b.onclick = () => this.run(c); list.append(b); c.b = b; }
+  }
+  run(c, typed) {
+    if (c.once) { if (!this.live) { const q = this.todo.includes(c.w); this.todo = this.todo.filter(w => w !== c.w); if (!q) this.todo.push(c.w); c.b.classList.toggle('next', !q); this.chime(); return; } this.fx[c.w](true); } else { const v = this.on[c.w] = !this.on[c.w]; c.b.setAttribute('aria-pressed', v); if (this.live) this.fx[c.w](v); else c.due = true; } if (typed || this.live) this.say(c, this.on[c.w]); this.chime();
+  }
+  // The game has started or goes on: carry out what was chosen in a menu
+  start(fresh) { this.live = true; for (const c of CODES) { if (!c.once && (fresh ? this.on[c.w] || c.due : c.due)) this.fx[c.w](!!this.on[c.w]); c.due = false; } for (const c of CODES) if (c.once) c.b.classList.remove('next'); const q = this.todo; this.todo = []; for (const w of q) this.fx[w](true); }
+  stop() { this.live = false; }
+
+  /* Feed every key here first. go(e) runs the key's normal job. Returns true if that job must wait */
+  type(e, go) {
+    if (!/^Key[A-Z]$/.test(e.code) || e.ctrlKey || e.metaKey || e.altKey) return false; const n = performance.now(), ch = e.code[3]; if (n - this.t > 1500) this.buf = ''; this.t = n; const late = this.wait; clearTimeout(this.tm); this.wait = null;
+    let b = this.buf + ch; while (b && !CODES.some(c => c.w.startsWith(b))) b = b.slice(1); const kept = b.length > this.buf.length; this.buf = b; if (late && !kept) late(); /* it was not a word after all */ const c = CODES.find(c => c.w === b); if (c) { this.buf = ''; this.run(c, true); return true; } if (b.length < 2 || MOVE.test(e.code)) return false; const f = () => { this.wait = null; go(); }; this.wait = f; this.tm = setTimeout(f, 480); return true;
+  }
+}

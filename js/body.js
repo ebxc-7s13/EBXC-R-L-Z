@@ -58,6 +58,17 @@ export class Body {
     }
     this.gunQ.setFromRotationMatrix(m.makeBasis(gx, gy, f));
   }
+  /* Free flight. o: {q: tilt of the whole body, L/R: hands from the shoulders, l/r: feet from the hips, run: play this clip instead, shift: move the body, crouch} in the body's own directions */
+  free(o) {
+    const { P } = this, t = this.t; if (o.run) this.base(o.run, this.p.t); else {
+      this.base('idle', 0); if (o.bend) { this.turn(3, X, o.bend * .5); this.turn(4, X, o.bend * .5); this.turn(6, X, -o.bend * .6); }
+      this.arm(1, t.copy(P[ID.L_UpperArm]).add(o.L), this._pl ??= V().set(.7, -.3, -.9)); this.hand(1, c.copy(o.L).normalize(), this._hl ??= V().set(-.6, -.4, .6)); this.arm(-1, t.copy(P[ID.R_UpperArm]).add(o.R), this._pr ??= V().set(-.7, -.3, -.9)); this.hand(-1, c.copy(o.R).normalize(), this._hr ??= V().set(.6, -.4, .6));
+      this.leg(1, t.copy(P[ID.L_Thigh]).add(o.l), this._kl ??= V().set(.16, .1, 1)); this.leg(-1, t.copy(P[ID.R_Thigh]).add(o.r), this._kr ??= V().set(-.16, .1, 1)); this.foot(1, o.toe ?? .5); this.foot(-1, o.toe ?? .5);
+    }
+    this.whole(o.q, a.copy(P[1])); if (o.shift) for (let i = 0; i < NB; i++) P[i].add(o.shift);
+  }
+  // Point the toes by k
+  foot(s, k) { b.set(1, 0, 0); this.turn(ID[(s > 0 ? 'L' : 'R') + '_Foot'], b, k); }
   // Send the pose to the crowd renderer
   write() { this.pp.write(this.pp.dyn, (this.row - 1) * NB * 12, this.p.A, this.P, this.R); this.pp.dirty = true; }
   // A point given relative to the body, in the world

@@ -59,13 +59,13 @@ export class People {
   add(name, x, y, z, yaw, o = {}) { const p = { A: this.av[name] ?? this.any(), x, y, z, yaw, clip: 'idle', t: Math.random() * 5, rate: 1, s: 1, old: null, fade: 0, dyn: 0, hide: false, ...o }; this.list.push(p); return p; }
   any() { const l = Object.keys(this.av).filter(n => !/Child|Police|Chef|Cast/.test(n)); return this.av[l[Math.random() * l.length | 0]]; }
   remove(p) { const i = this.list.indexOf(p); if (i >= 0) this.list.splice(i, 1); this.unrag(p); }
-  play(p, c, rate = 1) { p.rate = rate; if (p.clip === c || !p.A.clips[c]) return; p.old = p.clip; p.oldT = p.t; p.clip = c; p.t = Math.random() * .3; p.fade = 1; }
+  play(p, c, rate = 1) { if (this.party && !p.own && !p.rag && p.clip !== 'moto' && c !== 'moto' && p.A.clips.dance) { c = 'dance'; rate = 1; } p.rate = rate; if (p.clip === c || !p.A.clips[c]) return; p.old = p.clip; p.oldT = p.t; p.clip = c; p.t = Math.random() * .3; p.fade = 1; }
   update(dt, cam, fwd) {
     const c = cam.position; for (const n in this.av) for (const l of this.av[n].lod) l.n = 0; const R = this.q.crowdR || 110; this.shown = 0;
     for (const p of this.list) {
       p.t += dt * p.rate; if (p.fade > 0) { p.fade -= dt * 4.5; p.oldT += dt; } if (p.hide) continue; const dx = p.x - c.x, dz = p.z - c.z, dy = p.y - c.y, d2 = dx * dx + dz * dz + dy * dy; if (d2 > R * R) continue; if (dx * fwd.x + dz * fwd.z < -4 && d2 > 60 || d2 > 90 && !this.occ.sees(p.x, p.z, 1, p.y + 2)) continue; if (d2 < 1300 && !p.noBlob && (!p.dyn || p.own)) this.blob?.add(p.x, p.clip === 'moto' || p.clip === 'ride' ? p.y - .9 : p.y, p.z, p.yaw, .34, .34, .5); const L = p.lod ?? (d2 < 60 ? 0 : d2 < 560 ? 1 : d2 < 2300 ? 2 : 3); let l = p.A.lod[L]; if (l.n >= l.cap) l = p.A.lod[Math.min(3, L + 1)]; if (l.n >= l.cap) continue; const i = l.n++; this.shown++;
-      l.I.iP.setXYZW(i, p.x, p.y, p.z, p.yaw); if (p.dyn) { l.I.iA.setXYZW(i, -p.dyn, -p.dyn, 0, p.bl || 0); l.I.iB.setXYZW(i, 0, 0, p.s, 0); continue; }
-      const k = p.A.clips[p.clip], f = ((p.t / k.T) % 1 + 1) % 1 * k.N, a = Math.floor(f) % k.N; l.I.iA.setXYZW(i, k.r + a, k.r + (a + 1) % k.N, L < 2 ? f - Math.floor(f) : 0, p.bl || 0); let o = 0, w = 0; if (p.fade > 0 && p.old && L < 2) { const e = p.A.clips[p.old]; o = e.r + Math.floor(((p.oldT / e.T) % 1 + 1) % 1 * e.N) % e.N; w = clamp(p.fade); } l.I.iB.setXYZW(i, o, p.lean || 0, p.s, w);
+      l.I.iP.setXYZW(i, p.x, p.y, p.z, p.yaw); if (p.dyn) { l.I.iA.setXYZW(i, -p.dyn, -p.dyn, 0, this.clean ? 0 : p.bl || 0); l.I.iB.setXYZW(i, 0, 0, p.s, 0); continue; }
+      const k = p.A.clips[p.clip], f = ((p.t / k.T) % 1 + 1) % 1 * k.N, a = Math.floor(f) % k.N; l.I.iA.setXYZW(i, k.r + a, k.r + (a + 1) % k.N, L < 2 ? f - Math.floor(f) : 0, this.clean ? 0 : p.bl || 0); let o = 0, w = 0; if (p.fade > 0 && p.old && L < 2) { const e = p.A.clips[p.old]; o = e.r + Math.floor(((p.oldT / e.T) % 1 + 1) % 1 * e.N) % e.N; w = clamp(p.fade); } l.I.iB.setXYZW(i, o, p.lean || 0, p.s, w);
     }
     for (const n in this.av) for (const l of this.av[n].lod) { l.g.instanceCount = l.n; l.m.visible = l.n > 0; if (l.w) { l.w.geometry.instanceCount = l.n; l.w.visible = l.n > 0; } sent(l.I.iP, l.n); } if (this.dirty) { this.dT.needsUpdate = true; this.dirty = false; }
   }

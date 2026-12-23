@@ -45,7 +45,7 @@ export class City {
   }
   colliders(R, phys) {
     const st = (hx, hy, hz, x, y, z, a = 0) => phys.createCollider(R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) }).setFriction(.5).setCollisionGroups(G.world)); st(600, 2, 990, 1600, CY - 2, 0); st(140, 2, 28, 2300, CY + KERB - 2, 120); st(80, 2, 990, 2240, CY - 7.2, 0, 0);
-    for (const [x, z, hx, hz, h] of this.D.boxes) st(hx, h / 2, hz, x, CY + h / 2, z); for (const s of this.D.slabs) st((s[2] - s[0]) / 2, .5, (s[3] - s[1]) / 2, (s[0] + s[2]) / 2, CY + KERB - .5, (s[1] + s[3]) / 2).setCollisionGroups(G.kerb);
+    for (const [x, z, hx, hz, h, , built] of this.D.boxes) if (!built) st(hx, h / 2, hz, x, CY + h / 2, z); for (const [x0, z0, x1, z1, lo, hi] of this.D.walls) st((x1 - x0) / 2, (hi - lo) / 2, (z1 - z0) / 2, (x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2); for (const s of this.D.slabs) st((s[2] - s[0]) / 2, .5, (s[3] - s[1]) / 2, (s[0] + s[2]) / 2, CY + KERB - .5, (s[1] + s[3]) / 2).setCollisionGroups(G.kerb);
     for (const f of [this.D.park, this.D.yard]) { const cx = (f.x0 + f.x1) / 2, cz = (f.z0 + f.z1) / 2, hx = (f.x1 - f.x0) / 2, hz = (f.z1 - f.z0) / 2; for (const [x, z, a, b] of [[cx, f.z0, hx, .5], [cx, f.z1, hx, .5], [f.x0, cz, .5, hz], [f.x1, cz, .5, hz]]) st(a, 6, b, x, CY + 6, z); }
     for (const [x, z] of this.D.palms) phys.createCollider(R.ColliderDesc.cylinder(3, .2).setTranslation(x, CY + 3, z).setCollisionGroups(G.world));
     for (const z of [PIER.z0, PIER.z1]) st(130, .7, .15, 2310, CY + .8, z); st(.15, .7, 28, PIER.x1, CY + .8, 120); st(2, 14, 7, 2380, CY + 14, 120);
