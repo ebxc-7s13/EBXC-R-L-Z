@@ -42,7 +42,18 @@ export const CARS = {
   moto: { name: 'Kite 900', blurb: 'Motorbike', paints: ['#b5160f', '#15171a', '#1f5fb8', '#d7b21f'], mass: 290, power: 140, grip: 1.12, top: 265, down: 0, brake: 1.05, steer: .6, gears: [2.8, 2, 1.6, 1.3, 1.1, 1], final: 3, redline: 11500, com: .30, tone: 1.15, armor: .7 },
   bike: { name: 'Bicycle', blurb: 'Bicycle', paints: ['#c43a2a', '#2f7ac0', '#e3e0d8', '#2f8f5a', '#222428'], mass: 95, power: 2.4, grip: .85, top: 46, down: 0, brake: .7, steer: .7, gears: [1], final: 1, redline: 120, com: .28, tone: 0, armor: .5 },
 };
-const shared = {};
+const SHADE = new THREE.MeshBasicMaterial(), shared = {}, LAMP = { ledR: 1, lampW: 2, ledF: 3, barR: 4, barB: 5 };
+// Lamps, chrome, rubber and all the small parts share one material and are drawn together: a car is 9 draws instead of 33.
+// Each corner carries its own colour, glow, roughness and metal, plus the number of the lamp it belongs to.
+function join(list) {
+  let n = 0, t = 0; for (const [g] of list) { n += g.attributes.position.count; t += g.index.count; } const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), E = new Float32Array(n * 3), X = new Float32Array(n * 3), I = new (n > 65535 ? Uint32Array : Uint16Array)(t); let o = 0, q = 0;
+  for (const [g, m, k] of list) { const p = g.attributes.position, a = g.attributes.normal, c = m.color, e = m.emissive, ch = LAMP[k] || 0, s = ch ? 1 : m.emissiveIntensity; for (let i = 0; i < p.count; i++) { const v = (o + i) * 3; P[v] = p.getX(i); P[v + 1] = p.getY(i); P[v + 2] = p.getZ(i); N[v] = a.getX(i); N[v + 1] = a.getY(i); N[v + 2] = a.getZ(i); C[v] = c.r; C[v + 1] = c.g; C[v + 2] = c.b; E[v] = e.r * s; E[v + 1] = e.g * s; E[v + 2] = e.b * s; X[v] = m.roughness; X[v + 1] = m.metalness; X[v + 2] = ch; } const ix = g.index.array; for (let i = 0; i < ix.length; i++) I[q++] = ix[i] + o; o += p.count; g.dispose(); }
+  const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C], ['em', E], ['fx', X]]) g.setAttribute(k, new THREE.BufferAttribute(a, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g;
+}
+function trimMaterial(M) {
+  const lamps = { value: new Float32Array(6).fill(1) }, m = new THREE.MeshStandardMaterial({ vertexColors: true }); m.lamps = () => { for (const k in LAMP) lamps.value[LAMP[k]] = M[k].emissiveIntensity; };
+  m.onBeforeCompile = s => { env(s); s.uniforms.uLamp = lamps; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 em,fx;varying vec3 vEm;varying vec2 vRm;uniform float uLamp[6];').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEm=em*uLamp[int(fx.z+.5)];vRm=fx.xy;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vEm;varying vec2 vRm;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vRm.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vRm.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vEm;'); }; m.customProgramCacheKey = () => 'trim'; return m;
+}
 export function buildCar(kind, pack, paintHex) {
   const spec = CARS[kind], src = pack[kind], root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const tex = shared[kind] ??= detail(kind, src.info), B = src.body(), WH = src.wheels();
@@ -69,16 +80,16 @@ export function buildCar(kind, pack, paintHex) {
     ledF: std('#fff', .3, 0, { emissive: '#dfeaff', emissiveIntensity: 5 }), lampW: std('#fff6e0', .15, 0, { emissive: '#ffe3ad', emissiveIntensity: 2.4 }), lampglass: std('#0a0b0d', .08, .2), ledR: std('#500', .3, 0, { emissive: '#ff1208', emissiveIntensity: 2.2 }), lampO: std('#803800', .3, 0, { emissive: '#ff7a10', emissiveIntensity: .7 }),
     accent: std(spec.accent || '#c9c9c4', .4, .2), accentB: std('#1d5fa8', .4, .1), plate: bloody(std('#dcdcd6', .5)), sign: std('#ffb63a', .5, 0, { emissive: '#ffa52a', emissiveIntensity: 1.6 }), barR: std('#ff1010', .3, 0, { emissive: '#ff1010', emissiveIntensity: 0 }), barB: std('#1040ff', .3, 0, { emissive: '#1a4bff', emissiveIntensity: 0 }), neon: std('#0a3038', .3, 0, { emissive: '#19d2ff', emissiveIntensity: 3 }), ac: std('#a5a5a5', .7), cabin: std('#fff', .6, 0, { emissive: '#ffe9c0', emissiveIntensity: 1.2 }), seat: std('#23406e', .8), well: std('#060606', 1), chrome: std('#dfe2e4', .12, 1), hot: std('#120a06', .6, .3), mirror: std('#aab4bb', .04, 1), inside: std('#1c1815', .85), rubber: std('#121212', .92), rim: std(kind === 'vandal' ? '#2a2b2e' : '#b9bbbd', .3, .9), disc: std('#77736e', .35, .9),
   };
-  const deform = [];
-  for (const k in B) { const g = B[k], n8 = g.attributes.normal, nf = new Float32Array(n8.count * 3); for (let i = 0; i < n8.count; i++) { nf[i * 3] = n8.getX(i); nf[i * 3 + 1] = n8.getY(i); nf[i * 3 + 2] = n8.getZ(i); } g.setAttribute('normal', new THREE.BufferAttribute(nf, 3)); g.userData.rest = g.attributes.position.array.slice(); g.userData.nrm = nf.slice(); const m = new THREE.Mesh(g, M[k]); m.castShadow = k !== 'glass'; m.receiveShadow = true; m.name = k; if (k === 'glass') m.renderOrder = 3; body.add(m); deform.push(m); }
+  const deform = []; M.trim = trimMaterial(M); { const L = []; for (const k in B) if (!['paint', 'carbon', 'glass'].includes(k)) { L.push([B[k], M[k], k]); delete B[k]; } if (L.length) B.trim = join(L); }
+  for (const k in B) { const g = B[k], n8 = g.attributes.normal, nf = new Float32Array(n8.count * 3); for (let i = 0; i < n8.count; i++) { nf[i * 3] = n8.getX(i); nf[i * 3 + 1] = n8.getY(i); nf[i * 3 + 2] = n8.getZ(i); } g.setAttribute('normal', new THREE.BufferAttribute(nf, 3)); g.userData.rest = g.attributes.position.array.slice(); g.userData.nrm = nf.slice(); const m = new THREE.Mesh(g, M[k]); m.castShadow = false; m.receiveShadow = true; if (k === 'trim') m.onBeforeRender = M.trim.lamps; m.name = k; if (k === 'glass') m.renderOrder = 3; body.add(m); deform.push(m); }
   const wheels = [];
   for (let i = 0; i < 4; i++) { // front-left, front-right, rear-left, rear-right (left is +x when looking along +z)
     const ax = i >> 1, side = i % 2 ? -1 : 1, hub = new THREE.Group(), spin = new THREE.Group(), flip = new THREE.Group(); flip.rotation.y = side < 0 ? Math.PI : 0;
-    for (const k in WH[ax]) { const m = new THREE.Mesh(WH[ax][k], M[k]); m.castShadow = k === 'rubber'; m.receiveShadow = true; flip.add(m); }
-    const cal = new THREE.Mesh(new THREE.BoxGeometry(.05, .15, .08), M.accent); cal.position.set(0, .06, -src.info.R[ax] * .5 * 1); spin.add(flip); if (!src.info.two || side > 0) hub.add(spin); if (!src.info.two && src.info.R[ax] < .4) hub.add(cal); if (src.info.two) flip.position.x = 0;
+    WH[ax].all ??= join(Object.entries(WH[ax]).map(([k, g]) => [g, M[k], k])); { const m = new THREE.Mesh(WH[ax].all, M.trim); m.receiveShadow = true; flip.add(m); }
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(.05, .15, .08), M.accent); cal.position.set(0, .06, -src.info.R[ax] * .5 * 1); spin.add(flip); if (!src.info.two || side > 0) hub.add(spin); if (!src.info.two && src.info.R[ax] < .4 && !ax) hub.add(cal); if (src.info.two) flip.position.x = 0;
     hub.position.set(src.info.two ? 0 : src.info.track[ax] * side, src.info.R[ax], src.info.wb[ax]); root.add(hub); wheels.push({ hub, spin, R: src.info.R[ax], side, front: !ax, x: src.info.track[ax] * side, z: src.info.wb[ax] });
   }
-  const s = new THREE.Vector3();
+  /* its shadow is thrown by the small far-away version, seen by the sun only (layer 5) */ { const f = src.far, g = src.shadow ??= (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', f.attributes.position); g.setIndex(f.index); g.boundingSphere = f.boundingSphere; return g; })(), m = new THREE.Mesh(g, SHADE); m.castShadow = true; m.layers.set(5); m.userData.keep = true; root.add(m); }
   return {
     root, body, wheels, spec, kind, M, gore, info: src.info,
     paint: h => paint.color.set(h),
@@ -97,7 +108,7 @@ export function buildCar(kind, pack, paintHex) {
         for (const q of [a, nA]) { q.addUpdateRange(lo * 3, (hi - lo + 1) * 3); q.needsUpdate = true; }
       }
     },
-    dispose() { root.removeFromParent(); root.traverse(o => o.geometry?.dispose()); for (const k in M) M[k]?.dispose?.(); if (shared[kind] === tex && kind !== 'police') { tex.free(); delete shared[kind]; } },
+    dispose() { root.removeFromParent(); root.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); }); for (const k in M) M[k]?.dispose?.(); if (shared[kind] === tex && kind !== 'police') { tex.free(); delete shared[kind]; } },
     n: 0, splat(p, r) { gore.hits.value[this.n++ % 8].set(p.x, p.y, p.z, r); },
     clean() { gore.hits.value.forEach(v => v.w = 0); for (const m of deform) { m.geometry.attributes.position.clearUpdateRanges(); m.geometry.attributes.normal.clearUpdateRanges(); m.geometry.attributes.position.array.set(m.geometry.userData.rest); m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.normal.array.set(m.geometry.userData.nrm); m.geometry.attributes.normal.needsUpdate = true; } },
   };
