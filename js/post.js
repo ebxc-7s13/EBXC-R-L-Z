@@ -30,7 +30,7 @@ vec2 p=q*os,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f)
 }
 void main(){vec2 q=u*rs;ivec2 b=ivec2(floor(q+jit)),hi=ivec2(rs)-1;vec2 gi=texture2D(tG,(q+jit)/rs).rg;vec3 m2=vec3(0.);vec4 s=vec4(0.),s2=vec4(0.);float z=1.;ivec2 zp=b;float sc=os.x/rs.x,G=1.9*sc*sc;
 for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
-#ifdef LITE
+#if defined(LITE)||defined(CROSS)
 if(x!=0&&y!=0)continue;
 #endif
 ivec2 p=clamp(b+ivec2(x,y),ivec2(0),hi);vec3 c=texelFetch(tC,p,0).rgb;if(!(c.r+c.g+c.b<1e5))c=vec3(0.);float l=max(c.r,max(c.g,c.b));c*=mix(1.,gi.r,gain*(1.-smoothstep(1.2,4.,l)));c+=shc*gi.g;c=yc(tm(c));vec2 d=vec2(b+ivec2(x,y))+.5-jit-q;float w=exp(-dot(d,d)*G);s+=vec4(c,1.)*w;float w2=exp(-dot(d,d)*1.15);s2+=vec4(c,1.)*w2;m2+=c*c*w2;if(x==0||y==0){float zz=texelFetch(tD,p,0).r;if(zz<z){z=zz;zp=p;}}}
@@ -70,7 +70,7 @@ export class Post {
     this.sc = new THREE.WebGLRenderTarget(4, 4, { ...hdr, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }); const dt = this.sc.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); dt.minFilter = dt.magFilter = THREE.NearestFilter;
     this.g = rt({ format: THREE.RGFormat }); this.mo = rt({ type: THREE.HalfFloatType }, THREE.NearestFilter); this.mv = new Movers(L ? 120 : 260); this.mv.u.tD.value = dt; this.H = [rt({ type: THREE.HalfFloatType }), rt({ type: THREE.HalfFloatType })]; this.B = Array.from({ length: L ? 4 : 5 }, () => rt(hdr));
     this.gi = pass({ tD: U(dt), P: U(new THREE.Vector4()), Q: U(new THREE.Vector4()), rs: U(V2()), sun: U(V3()), fr: U(0) }, GI, { AON: L ? 4 : 7, SHN: L ? 8 : 14 });
-    this.ta = pass({ tC: U(this.sc.texture), tD: U(dt), tG: U(this.g.texture), tM: U(this.mo.texture), tH: U(null), M: U(M4()), Mc: U(M4()), Lc: U(M4()), rs: U(V2()), os: U(V2()), jit: U(V2()), bc: U(V3()), bh: U(V3()), shc: U(V3()), cut: U(1), gain: U(.9) }, TAA, L ? { LITE: 1 } : {});
+    this.ta = pass({ tC: U(this.sc.texture), tD: U(dt), tG: U(this.g.texture), tM: U(this.mo.texture), tH: U(null), M: U(M4()), Mc: U(M4()), Lc: U(M4()), rs: U(V2()), os: U(V2()), jit: U(V2()), bc: U(V3()), bh: U(V3()), shc: U(V3()), cut: U(1), gain: U(.9) }, TAA, L ? { LITE: 1 } : q.slim ? { CROSS: 1 } : {});
     this.b0 = pass({ t: U(null), p: U(V2()) }, `varying vec2 u;uniform sampler2D t;uniform vec2 p;${TM}vec3 k(vec2 o){vec3 c=min(it(texture2D(t,u+o*p).rgb),vec3(14.));float l=max(c.r,max(c.g,c.b));return c*max(l-1.35,0.)/max(l,1e-3);}void main(){gl_FragColor=vec4((k(vec2(-1.,-1.))+k(vec2(1.,-1.))+k(vec2(-1.,1.))+k(vec2(1.,1.)))*.25,1.);}`);
     this.bd = pass({ t: U(null), p: U(V2()) }, 'varying vec2 u;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,u).rgb*4.;c+=texture2D(t,u+p).rgb+texture2D(t,u-p).rgb+texture2D(t,u+vec2(p.x,-p.y)).rgb+texture2D(t,u-vec2(p.x,-p.y)).rgb;gl_FragColor=vec4(c*.125,1.);}');
     this.bu = pass({ t: U(null), b: U(null), p: U(V2()), k: U(1) }, 'varying vec2 u;uniform sampler2D t,b;uniform vec2 p;uniform float k;void main(){vec3 c=texture2D(t,u+vec2(-p.x*2.,0.)).rgb+texture2D(t,u+vec2(p.x*2.,0.)).rgb+texture2D(t,u+vec2(0.,p.y*2.)).rgb+texture2D(t,u-vec2(0.,p.y*2.)).rgb+(texture2D(t,u+p).rgb+texture2D(t,u-p).rgb+texture2D(t,u+vec2(p.x,-p.y)).rgb+texture2D(t,u-vec2(p.x,-p.y)).rgb)*2.;gl_FragColor=vec4(c/12.*k+texture2D(b,u).rgb,1.);}');
