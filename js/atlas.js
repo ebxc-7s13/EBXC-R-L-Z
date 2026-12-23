@@ -1,0 +1,56 @@
+// Both maps are drawn from here: the small one in the corner and the big one that lists everything there is to do.
+import { clamp, lerp } from './lib.js';
+import { WATER } from './world.js';
+import { AV, ST, blockRect } from './citygen.js';
+
+const F = '"National Park","Trebuchet MS",sans-serif', LAND = '#1c4a42', SEA = '#0f3a4c', INK = '#07191b', MOON = '#e8f1ee', AMBER = '#ffc247', EARN = '#7fe3a4', TAU = Math.PI * 2;
+const X0 = -860, Z0 = -900, W = 3420, H = 1800; export const RATIO = W / H;
+const ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const ICON = {
+  ride: ring(11, 5, 2.7) + 'M7.500 21v-6.500H6V11a2.200 2.200 0 0 1 2.200-2.200h5L17.600 4l1.700 1.500-5 6V21h-2.400v-5.400h-1.800V21z', mark: 'M11 1.500h2V6h-2zM11 18h2v4.500h-2zM1.500 11H6v2H1.500zM18 11h4.500v2H18z' + ring(12, 12, 6) + ring(12, 12, 3.6), jump: 'M2.500 20.500h19V9zM3.500 11.500l6.600-6.200H6V3h8v8h-2.300V6.900L5.100 13.200z',
+  horns: ring(5.6, 10, 2.1) + ring(9.6, 5.8, 2.2) + ring(14.4, 5.800, 2.2) + ring(18.4, 10, 2.1) + 'M12 11c3.200 0 6 3.400 6 6.200 0 2-1.500 3.200-3.200 3.200-1.100 0-1.800-.5-2.800-.5s-1.700.5-2.800.5C7.500 20.400 6 19.200 6 17.200 6 14.400 8.800 11 12 11z', gate: 'M2 3h20v3H2zM3.500 7h3v14h-3zM17.500 7h3v14h-3zM7.500 11h9v2.300h-9zM7.500 15.500h9v2.300h-9z',
+  reel: ring(12, 12, 10) + ring(12, 6.300, 2.300) + ring(12, 17.700, 2.300) + ring(6.300, 12, 2.300) + ring(17.700, 12, 2.300) + ring(12, 12, 1.300), spray: 'M3 3h14v6H3zM18 5h3v7.500h-8V15h1.500v7h-4.500v-7H11.500v-4h7.500V7h-1z', run: 'M3 13l2-5.500A2.500 2.500 0 0 1 7.400 6h9.200A2.500 2.500 0 0 1 19 7.500L21 13v6h-3v-2H6v2H3zM6.500 12h11L16.300 8.500H7.700z', style: 'M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z',
+};
+const P2 = {}, path = k => P2[k] ??= new Path2D(ICON[k]);
+// A round badge with a picture in it, drawn at any size
+export function badge(g, k, x, y, r, col) { g.save(); g.translate(x, y); g.fillStyle = INK; g.beginPath(); g.arc(0, 0, r * 1.13, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.scale(r / 16.5, r / 16.5); g.translate(-12, -12); g.fillStyle = INK; g.fill(path(k), 'evenodd'); g.restore(); }
+export const tint = kind => kind === 'spend' ? AMBER : EARN;
+
+export class Atlas {
+  constructor(world, D) {
+    const w = this.w = world; { /* the hills, lit from the north-west */ const n = 512, c = this.t = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), I = g.createImageData(n, n), d = I.data, h = (i, j) => w.grid(w.H, i * 4 - 1022, j * 4 - 1022); let lo = 1e9, hi = -1e9; for (let i = 0; i < w.H.length; i += 7) { lo = Math.min(lo, w.H[i]); hi = Math.max(hi, w.H[i]); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const y = h(i, j), a = clamp((y - WATER) / (hi - WATER) * 1.5), s = clamp(.86 + ((h(i + 1, j) - y) + (h(i, j + 1) - y)) * .085, .42, 1.35), k = (j * n + i) * 4, wet = y < WATER; d[k] = wet ? 15 : lerp(26, 150, a * a) * s; d[k + 1] = wet ? 58 : lerp(70, 176, a) * s; d[k + 2] = wet ? 76 : lerp(60, 164, a) * s; d[k + 3] = 255; } g.putImageData(I, 0, 0); }
+    { /* the city, seen from above */ const c = this.c = document.createElement('canvas'), x0 = this.x = 1000, z0 = this.z = -700; c.width = 1500; c.height = 1400; const g = c.getContext('2d'), R = (a, b, col) => { g.fillStyle = col; g.fillRect(a.x0 - x0, a.z0 - z0, a.x1 - a.x0, a.z1 - a.z0); }; g.fillStyle = LAND; g.fillRect(0, 0, 1500, 1400); R({ x0: 2285, x1: 3200, z0: -700, z1: 700 }, 0, SEA); R({ x0: 2168, x1: 2285, z0: -700, z1: 700 }, 0, '#8f8b6c'); R({ x0: 2160, x1: 2440, z0: 92, z1: 148 }, 0, '#6d5b45'); const st = '#a9c2be'; R({ x0: 1000, x1: 1120, z0: -9, z1: 9 }, 0, st); R({ x0: AV[0].c - AV[0].h, x1: AV[8].c + AV[8].h, z0: ST[0].c - ST[0].h, z1: ST[10].c + ST[10].h }, 0, st); for (let i = 0; i < 8; i++) for (let j = 0; j < 10; j++) R(blockRect(i, j), 0, '#2a5a55'); for (const [b, col] of [[D.park, '#3f8a5a'], [D.yard, '#3f8a5a'], [D.dist.garden?.b, '#3f8a5a'], [D.plaza, '#5f7f92'], [D.market, '#7a6a4a'], [D.dist.stunt?.b, '#4a6a70'], [D.lot, '#4a6a70']]) if (b) R(b, 0, col); g.fillStyle = '#12302f'; for (const [x, z, a, b] of D.boxes) g.fillRect(x - a - x0, z - b - z0, a * 2, b * 2); }
+    const line = (a, b, close) => { const p = new Path2D(); for (let i = a; i < b; i += 4) i === a ? p.moveTo(w.rx[i], w.rz[i]) : p.lineTo(w.rx[i], w.rz[i]); if (close) p.closePath(); else p.lineTo(w.rx[b - 1], w.rz[b - 1]); return p; }; this.loop = line(0, w.rn, true); this.pass = line(w.rn, w.nT, false);
+  }
+  // ground, water and roads, in metres
+  base(g, k) { g.fillStyle = LAND; g.fillRect(1000, -1100, 1290, 2200); g.fillStyle = SEA; g.fillRect(2285, -1100, 1200, 2200); g.fillStyle = '#8f8b6c'; g.fillRect(2168, -1100, 117, 2200); g.imageSmoothingEnabled = true; g.drawImage(this.t, -1024, -1024, 2048, 2048); { const a = g.createLinearGradient(950, 0, 1026, 0); a.addColorStop(0, LAND + '00'); a.addColorStop(1, LAND); g.fillStyle = a; g.fillRect(950, -1100, 80, 2200); } g.save(); g.beginPath(); g.rect(1064, -700, 1500, 1400); g.clip(); g.drawImage(this.c, this.x, this.z); g.restore(); g.lineJoin = g.lineCap = 'round'; for (const p of [this.loop, this.pass]) { g.strokeStyle = INK; g.lineWidth = Math.max(16, 5.5 / k); g.stroke(p); } for (const p of [this.loop, this.pass]) { g.strokeStyle = MOON; g.lineWidth = Math.max(9, 3.2 / k); g.stroke(p); } }
+
+  // The small round map: what is ahead is always up
+  mini(g, me, yaw, o) { // {cops, own, ex, items, dots}
+    const x = me.pos.x, z = me.pos.z, S = this.s = lerp(this.s ?? 1, x > 1040 ? 1.12 : .72, .06); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 352, 352); g.save(); g.beginPath(); g.arc(176, 176, 170, 0, 7); g.clip(); g.translate(176, 200); g.rotate(yaw + Math.PI); g.scale(S, S); g.translate(-x, -z); this.base(g, S); o.ex.mini(g, (a, b) => [a, b], S);
+    const dot = (a, b, r, c) => { g.fillStyle = c; g.strokeStyle = '#000a'; g.lineWidth = 2 / S; g.beginPath(); g.arc(a, b, r / S, 0, 7); g.fill(); g.stroke(); }; for (const [a, b, r, c] of o.dots) dot(a, b, r, c); if (o.own) dot(o.own.pos.x, o.own.pos.z, 8, MOON); const near = 158 / S; for (const i of o.items) { let dx = i.x - x, dz = i.z - z; const d = Math.hypot(dx, dz); if (d > 520) continue; const e = d > near ? near / d : 1; g.save(); g.translate(x + dx * e, z + dz * e); g.scale(1 / S, 1 / S); g.rotate(-yaw - Math.PI); badge(g, i.icon, 0, 0, e < 1 ? 10 : 15, tint(i.kind)); g.restore(); }
+    if (o.target) { let dx = o.target.x - x, dz = o.target.z - z; const e = Math.min(1, near / Math.hypot(dx, dz)); dot(x + dx * e, z + dz * e, 11, '#e5382a'); } const f = performance.now() / 250 % 2 < 1; for (const u of o.cops) dot(u.v.pos.x, u.v.pos.z, 9, f ? '#ff3a30' : '#4a7cff'); g.restore();
+    g.save(); g.translate(176, 200); this.arrow(g, 1); g.restore(); g.strokeStyle = '#07191bd9'; g.lineWidth = 8; g.beginPath(); g.arc(176, 176, 171, 0, 7); g.stroke();
+  }
+  arrow(g, k) { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 4 * k; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, -17 * k); g.lineTo(12 * k, 13 * k); g.lineTo(0, 6 * k); g.lineTo(-12 * k, 13 * k); g.closePath(); g.stroke(); g.fill(); }
+
+  // The big map. items: things to do, sel: the chosen one
+  big(cv, me, yaw, { ex, side, items, sel, target }) {
+    const k = cv.width / W, g = cv.getContext('2d'), u = cv.width / (cv.clientWidth || cv.width) * (innerWidth < 900 ? .82 : 1), to = (x, z) => [(x - X0) * k, (z - Z0) * k]; this.k = k; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = LAND; g.fillRect(0, 0, cv.width, cv.height); g.setTransform(k, 0, 0, k, -X0 * k, -Z0 * k); this.base(g, k); g.setTransform(1, 0, 0, 1, 0, 0); ex.mini(g, to, 1 / u); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const label = (t, x, y, s, c = '#fff', w = 700) => { g.font = `${w} ${s * u}px ${F}`; g.lineWidth = 4 * u; g.lineJoin = 'round'; g.strokeStyle = '#07191bd9'; const m = g.measureText(t).width / 2 + 6 * u; x = clamp(x, m, cv.width - m); g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
+    for (const r of side.ramps) { const [a, b] = to(r.x, r.z); g.fillStyle = AMBER; g.strokeStyle = INK; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(a, b - 6 * u); g.lineTo(a + 6 * u, b + 5 * u); g.lineTo(a - 6 * u, b + 5 * u); g.closePath(); g.stroke(); g.fill(); } for (const r of ex.cams) { const [a, b] = to(r.x, r.z); g.fillStyle = INK; g.fillRect(a - 5 * u, b - 5 * u, 10 * u, 10 * u); g.fillStyle = MOON; g.fillRect(a - 3.5 * u, b - 3.5 * u, 7 * u, 7 * u); }
+    for (const p of ex.places) { const [a, b] = to(p.x, p.z), ok = ex.save.places[p.id]; g.fillStyle = INK; g.beginPath(); g.arc(a, b, (ok ? 6 : 9) * u, 0, 7); g.fill(); if (ok) { g.fillStyle = MOON; g.beginPath(); g.arc(a, b, 4 * u, 0, 7); g.fill(); if (!items.some(i => Math.hypot(i.x - p.x, i.z - p.z) < 60)) label(p.name, a, b - 15 * u, 13.5, '#cfe0dc'); } else { g.font = `800 ${12 * u}px ${F}`; g.fillStyle = '#9dbab5'; g.fillText('?', a, b + .5 * u); } }
+    for (const [t, x, z] of [['Halcyon Bay', 1640, -676], ['The Narrows', 640, -858], ['Blackpine National Park', -330, -820]]) label(t, ...to(x, z), 21, MOON, 800);
+    const ord = [...items].sort((a, b) => (a.id === sel) - (b.id === sel)); for (const i of ord) { const [a, b] = to(i.x, i.z), on = i.id === sel; if (on) { g.strokeStyle = '#fff'; g.lineWidth = 4 * u; g.beginPath(); g.arc(a, b, 25 * u, 0, 7); g.stroke(); } badge(g, i.icon, a, b, (on ? 19 : 14) * u, tint(i.kind)); if (on || !/^ride|^Cast/.test(i.id)) label(i.name, a, b - (on ? 35 : 25) * u, on ? 18 : 14.5, on ? '#fff' : tint(i.kind), 800); }
+    if (target) { const [a, b] = to(target.x, target.z); g.strokeStyle = '#e5382a'; g.lineWidth = 5 * u; g.beginPath(); g.arc(a, b, 17 * u, 0, 7); g.stroke(); label(target.name, a, b - 28 * u, 16, '#ffb3a6', 800); }
+    const [a, b] = to(me.x, me.z); g.save(); g.translate(a, b); g.rotate(Math.PI - yaw); this.arrow(g, u * .95); g.restore();
+  }
+  // What is under the pointer? Something to do, a place, or a spot on the road: {item} or {x, z}
+  pick(cv, e, items, ex) {
+    const r = cv.getBoundingClientRect(), k = this.k; let x = (e.clientX - r.left) / r.width * cv.width / k + X0, z = (e.clientY - r.top) / r.height * cv.height / k + Z0; const near = 24 / r.width * cv.width / k, best = (l, f) => { let b = null, bd = near; for (const o of l) { const d = Math.hypot(f(o)[0] - x, f(o)[1] - z); if (d < bd) { bd = d; b = o; } } return b; }; const it = best(items, i => [i.x, i.z]); if (it) return { item: it }; if (ex.mark && Math.hypot(ex.mark.x - x, ex.mark.z - z) < near) return { clear: true }; const p = best(ex.places, p => [p.x, p.z]); if (p) { [x, z] = p.go || [p.x, p.z]; return { x, z, place: p }; }
+    if (x > 1040 && x < 2160) { let bd = 1e9, q = null; for (const a of AV) if (Math.abs(a.c - x) < bd) { bd = Math.abs(a.c - x); q = [a.c, z]; } for (const s of ST) if (Math.abs(s.c - z) < bd) { bd = Math.abs(s.c - z); q = [x, s.c]; } [x, z] = q; } else if (x < 1040) { const o = this.w.road(clamp(x, -1000, 1000), clamp(z, -1000, 1000)); if (o.d < 70) { x = this.w.rx[o.i]; z = this.w.rz[o.i]; } } return { x: clamp(x, -980, 2420), z: clamp(z, -900, 900) };
+  }
+  // Where on the picture is this? 0 to 1
+  at(x) { return (x - X0) / W; }
+  atz(z) { return (z - Z0) / H; }
+}

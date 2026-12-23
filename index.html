@@ -5,188 +5,103 @@
 <title>Blackpine: Roadkill</title>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Open-world 3D driving game for browser and phone. A neon coastal city and a mountain national park, with traffic, crowds, wildlife, changing weather, day and night. For adults.">
-<meta property="og:title" content="Blackpine: Roadkill"><meta property="og:description" content="Open-world 3D driving game for browser and phone. A neon coastal city and a mountain national park, with traffic, crowds, wildlife, changing weather, day and night. For adults."><meta property="og:type" content="website"><meta property="og:url" content="https://ebxc-7s13.github.io/blackpine-roadkill/"><meta property="og:image" content="https://ebxc-7s13.github.io/blackpine-roadkill/docs/city-night.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="theme-color" content="#1c110a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Blackpine">
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","rapier":"./lib/rapier.mjs","./js/ambient.js":"./js/ambient.js?v=fdae6393","./js/animals.js":"./js/animals.js?v=fdae6393","./js/assets.js":"./js/assets.js?v=fdae6393","./js/audio.js":"./js/audio.js?v=fdae6393","./js/carmodel.js":"./js/carmodel.js?v=fdae6393","./js/citizens.js":"./js/citizens.js?v=fdae6393","./js/city.js":"./js/city.js?v=fdae6393","./js/citygen.js":"./js/citygen.js?v=fdae6393","./js/citymat.js":"./js/citymat.js?v=fdae6393","./js/device.js":"./js/device.js?v=fdae6393","./js/env.js":"./js/env.js?v=fdae6393","./js/explore.js":"./js/explore.js?v=fdae6393","./js/flora.js":"./js/flora.js?v=fdae6393","./js/fx.js":"./js/fx.js?v=fdae6393","./js/herd.js":"./js/herd.js?v=fdae6393","./js/hide.js":"./js/hide.js?v=fdae6393","./js/kits.js":"./js/kits.js?v=fdae6393","./js/lib.js":"./js/lib.js?v=fdae6393","./js/main.js":"./js/main.js?v=fdae6393","./js/occlude.js":"./js/occlude.js?v=fdae6393","./js/pace.js":"./js/pace.js?v=fdae6393","./js/parkside.js":"./js/parkside.js?v=fdae6393","./js/people.js":"./js/people.js?v=fdae6393","./js/post.js":"./js/post.js?v=fdae6393","./js/props.js":"./js/props.js?v=fdae6393","./js/quality.js":"./js/quality.js?v=fdae6393","./js/shadows.js":"./js/shadows.js?v=fdae6393","./js/street.js":"./js/street.js?v=fdae6393","./js/texgpu.js":"./js/texgpu.js?v=fdae6393","./js/touch.js":"./js/touch.js?v=fdae6393","./js/traffic.js":"./js/traffic.js?v=fdae6393","./js/urban.js":"./js/urban.js?v=fdae6393","./js/vehicle.js":"./js/vehicle.js?v=fdae6393","./js/weather.js":"./js/weather.js?v=fdae6393","./js/world.js":"./js/world.js?v=fdae6393"}}</script>
+<meta name="description" content="Open-world 3D driving game for browser and phone. Earn money in a neon coastal city, buy your way into the national park, and show your own films in the cinema. For adults.">
+<meta property="og:title" content="Blackpine: Roadkill"><meta property="og:description" content="Open-world 3D driving game for browser and phone. Earn money in a neon coastal city, buy your way into the national park, and show your own films in the cinema. For adults."><meta property="og:type" content="website"><meta property="og:url" content="https://ebxc-7s13.github.io/blackpine-roadkill/"><meta property="og:image" content="https://ebxc-7s13.github.io/blackpine-roadkill/docs/title.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="theme-color" content="#07191b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Blackpine">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","rapier":"./lib/rapier.mjs","./js/ambient.js":"./js/ambient.js?v=7c2f6640","./js/animals.js":"./js/animals.js?v=7c2f6640","./js/assets.js":"./js/assets.js?v=7c2f6640","./js/atlas.js":"./js/atlas.js?v=7c2f6640","./js/audio.js":"./js/audio.js?v=7c2f6640","./js/carmodel.js":"./js/carmodel.js?v=7c2f6640","./js/cast.js":"./js/cast.js?v=7c2f6640","./js/cinema.js":"./js/cinema.js?v=7c2f6640","./js/citizens.js":"./js/citizens.js?v=7c2f6640","./js/city.js":"./js/city.js?v=7c2f6640","./js/citygen.js":"./js/citygen.js?v=7c2f6640","./js/citymat.js":"./js/citymat.js?v=7c2f6640","./js/device.js":"./js/device.js?v=7c2f6640","./js/districts.js":"./js/districts.js?v=7c2f6640","./js/env.js":"./js/env.js?v=7c2f6640","./js/explore.js":"./js/explore.js?v=7c2f6640","./js/film.js":"./js/film.js?v=7c2f6640","./js/flora.js":"./js/flora.js?v=7c2f6640","./js/fx.js":"./js/fx.js?v=7c2f6640","./js/herd.js":"./js/herd.js?v=7c2f6640","./js/hide.js":"./js/hide.js?v=7c2f6640","./js/jobs.js":"./js/jobs.js?v=7c2f6640","./js/kits.js":"./js/kits.js?v=7c2f6640","./js/lib.js":"./js/lib.js?v=7c2f6640","./js/main.js":"./js/main.js?v=7c2f6640","./js/occlude.js":"./js/occlude.js?v=7c2f6640","./js/pace.js":"./js/pace.js?v=7c2f6640","./js/panels.js":"./js/panels.js?v=7c2f6640","./js/parkside.js":"./js/parkside.js?v=7c2f6640","./js/people.js":"./js/people.js?v=7c2f6640","./js/post.js":"./js/post.js?v=7c2f6640","./js/props.js":"./js/props.js?v=7c2f6640","./js/quality.js":"./js/quality.js?v=7c2f6640","./js/shadows.js":"./js/shadows.js?v=7c2f6640","./js/shots.js":"./js/shots.js?v=7c2f6640","./js/street.js":"./js/street.js?v=7c2f6640","./js/texgpu.js":"./js/texgpu.js?v=7c2f6640","./js/touch.js":"./js/touch.js?v=7c2f6640","./js/traffic.js":"./js/traffic.js?v=7c2f6640","./js/urban.js":"./js/urban.js?v=7c2f6640","./js/valley.js":"./js/valley.js?v=7c2f6640","./js/vehicle.js":"./js/vehicle.js?v=7c2f6640","./js/weather.js":"./js/weather.js?v=7c2f6640","./js/world.js":"./js/world.js?v=7c2f6640"}}</script>
 <link rel="modulepreload" href="lib/three.module.js">
 <link rel="modulepreload" href="lib/three.core.js">
 <link rel="modulepreload" href="lib/rapier.mjs">
-<link rel="modulepreload" href="js/ambient.js?v=fdae6393">
-<link rel="modulepreload" href="js/animals.js?v=fdae6393">
-<link rel="modulepreload" href="js/assets.js?v=fdae6393">
-<link rel="modulepreload" href="js/audio.js?v=fdae6393">
-<link rel="modulepreload" href="js/carmodel.js?v=fdae6393">
-<link rel="modulepreload" href="js/citizens.js?v=fdae6393">
-<link rel="modulepreload" href="js/city.js?v=fdae6393">
-<link rel="modulepreload" href="js/citygen.js?v=fdae6393">
-<link rel="modulepreload" href="js/citymat.js?v=fdae6393">
-<link rel="modulepreload" href="js/device.js?v=fdae6393">
-<link rel="modulepreload" href="js/env.js?v=fdae6393">
-<link rel="modulepreload" href="js/explore.js?v=fdae6393">
-<link rel="modulepreload" href="js/flora.js?v=fdae6393">
-<link rel="modulepreload" href="js/fx.js?v=fdae6393">
-<link rel="modulepreload" href="js/herd.js?v=fdae6393">
-<link rel="modulepreload" href="js/hide.js?v=fdae6393">
-<link rel="modulepreload" href="js/kits.js?v=fdae6393">
-<link rel="modulepreload" href="js/lib.js?v=fdae6393">
-<link rel="modulepreload" href="js/main.js?v=fdae6393">
-<link rel="modulepreload" href="js/occlude.js?v=fdae6393">
-<link rel="modulepreload" href="js/pace.js?v=fdae6393">
-<link rel="modulepreload" href="js/parkside.js?v=fdae6393">
-<link rel="modulepreload" href="js/people.js?v=fdae6393">
-<link rel="modulepreload" href="js/post.js?v=fdae6393">
-<link rel="modulepreload" href="js/props.js?v=fdae6393">
-<link rel="modulepreload" href="js/quality.js?v=fdae6393">
-<link rel="modulepreload" href="js/shadows.js?v=fdae6393">
-<link rel="modulepreload" href="js/street.js?v=fdae6393">
-<link rel="modulepreload" href="js/texgpu.js?v=fdae6393">
-<link rel="modulepreload" href="js/touch.js?v=fdae6393">
-<link rel="modulepreload" href="js/traffic.js?v=fdae6393">
-<link rel="modulepreload" href="js/urban.js?v=fdae6393">
-<link rel="modulepreload" href="js/vehicle.js?v=fdae6393">
-<link rel="modulepreload" href="js/weather.js?v=fdae6393">
-<link rel="modulepreload" href="js/world.js?v=fdae6393">
+<link rel="modulepreload" href="js/ambient.js?v=7c2f6640">
+<link rel="modulepreload" href="js/animals.js?v=7c2f6640">
+<link rel="modulepreload" href="js/assets.js?v=7c2f6640">
+<link rel="modulepreload" href="js/audio.js?v=7c2f6640">
+<link rel="modulepreload" href="js/carmodel.js?v=7c2f6640">
+<link rel="modulepreload" href="js/citizens.js?v=7c2f6640">
+<link rel="modulepreload" href="js/city.js?v=7c2f6640">
+<link rel="modulepreload" href="js/citygen.js?v=7c2f6640">
+<link rel="modulepreload" href="js/citymat.js?v=7c2f6640">
+<link rel="modulepreload" href="js/device.js?v=7c2f6640">
+<link rel="modulepreload" href="js/env.js?v=7c2f6640">
+<link rel="modulepreload" href="js/explore.js?v=7c2f6640">
+<link rel="modulepreload" href="js/flora.js?v=7c2f6640">
+<link rel="modulepreload" href="js/fx.js?v=7c2f6640">
+<link rel="modulepreload" href="js/herd.js?v=7c2f6640">
+<link rel="modulepreload" href="js/hide.js?v=7c2f6640">
+<link rel="modulepreload" href="js/kits.js?v=7c2f6640">
+<link rel="modulepreload" href="js/lib.js?v=7c2f6640">
+<link rel="modulepreload" href="js/main.js?v=7c2f6640">
+<link rel="modulepreload" href="js/occlude.js?v=7c2f6640">
+<link rel="modulepreload" href="js/pace.js?v=7c2f6640">
+<link rel="modulepreload" href="js/parkside.js?v=7c2f6640">
+<link rel="modulepreload" href="js/people.js?v=7c2f6640">
+<link rel="modulepreload" href="js/post.js?v=7c2f6640">
+<link rel="modulepreload" href="js/props.js?v=7c2f6640">
+<link rel="modulepreload" href="js/quality.js?v=7c2f6640">
+<link rel="modulepreload" href="js/shadows.js?v=7c2f6640">
+<link rel="modulepreload" href="js/street.js?v=7c2f6640">
+<link rel="modulepreload" href="js/texgpu.js?v=7c2f6640">
+<link rel="modulepreload" href="js/touch.js?v=7c2f6640">
+<link rel="modulepreload" href="js/traffic.js?v=7c2f6640">
+<link rel="modulepreload" href="js/urban.js?v=7c2f6640">
+<link rel="modulepreload" href="js/vehicle.js?v=7c2f6640">
+<link rel="modulepreload" href="js/weather.js?v=7c2f6640">
+<link rel="modulepreload" href="js/world.js?v=7c2f6640">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@500;700;800&family=Orbitron:wght@700;800&family=Monoton&family=Pacifico&family=Audiowide&display=swap">
+<link rel="preload" href="fonts/league-gothic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/national-park-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@800&text=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E3%82%AB%E3%82%AA%E3%82%B1%E5%96%AB%E8%8C%B6%E5%BA%97%E9%9B%BB%E6%B0%97%E8%A1%97%E3%83%9B%E3%83%86%E3%83%AB%E6%9C%AC%E5%B1%8B%E8%96%AC%E5%B1%80%E5%AF%BF%E5%8F%B8&display=swap">
-
-<style>
-:root{color-scheme:dark;--wood:#3d2514;--wood2:#573721;--cream:#f4e2b8;--dim:#cbb387;--red:#d3230f;--ink:#1c110a}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#20160d;color:var(--cream);font:500 16px/1.45 "National Park","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;padding:0}
-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="css/game.css?v=7c2f6640">
 </head>
-<body>
+<body class="title">
 <canvas id="c" aria-label="Game view"></canvas>
-
-<style>
-#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(circle at 50% 38%,#5b3a22,#20140b 75%);z-index:9;transition:opacity .7s;padding:24px;text-align:center}
-#load h1{margin:0;font:800 clamp(40px,9vw,84px)/.95 "National Park","Trebuchet MS",sans-serif}
-#bar{width:min(420px,80vw);height:10px;border-radius:5px;background:#0006;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--red)}
-</style>
+<div id="box" aria-hidden="true"><i></i><i></i></div>
 <div id="load"><h1>Blackpine</h1><div id="lt" role="status">Opening the park gates</div><div id="bar"><i></i></div></div>
 
-<style>
-#menu{position:fixed;inset:0;display:flex;align-items:stretch;overflow-y:auto;background:linear-gradient(90deg,#1a0f07e6 0,#1a0f07a8 34%,#1a0f0700 62%)}
-#menu .p{width:min(470px,100%);padding:clamp(12px,2.6vh,44px) 28px;display:flex;flex-direction:column;gap:clamp(9px,1.7vh,20px);margin-block:auto}
-#menu h1{margin:0;font-weight:800;font-size:clamp(40px,min(6.4vw,9vh),68px);line-height:.92}
-#menu h1 span{display:block;color:var(--cream);font-size:.42em;line-height:1.1;font-weight:700}
-#menu .notice{display:inline-block;background:var(--cream);color:var(--ink);font-weight:700;padding:7px 12px;border-radius:4px;transform:rotate(-1.2deg);align-self:flex-start}
-#menu .notice s{text-decoration-color:var(--red);text-decoration-thickness:4px}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.line{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center}.line .lab{margin:0}.line .opt{padding:6px 12px;text-align:center}.line .opt b{font-size:16px}.row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.opt{background:#2a180cd9;border-radius:8px;padding:10px 14px;text-align:left;line-height:1.25;box-shadow:inset 0 0 0 2px #7a5536}
-.opt b{display:block;font-weight:800;font-size:18px}.opt small{color:var(--dim);font-size:14px}
-.opt[aria-pressed=true]{background:var(--cream);color:var(--ink);box-shadow:none}.opt[aria-pressed=true] small{color:#5d4427}
-.lab{font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-#paints{display:flex;gap:8px}#paints button{width:44px;height:44px;border-radius:50%;border:3px solid #0000;background-clip:padding-box;box-shadow:inset 0 0 0 2px #fff4}#paints button[aria-pressed=true]{border-color:var(--cream)}
-#pick{display:grid;grid-template-columns:52px 1fr 52px;background:#2a180cd9;border-radius:8px;box-shadow:inset 0 0 0 2px #7a5536;align-items:center;text-align:center}#pick>button{font-size:34px;line-height:1;height:100%}#pick>div{padding:8px 0;line-height:1.25}#pick b{display:block;font-weight:800;font-size:20px}#pick small{display:block;color:var(--dim);font-size:14px}
-#go{background:var(--red);color:#fff;font-weight:800;font-size:26px;border-radius:8px;padding:12px 20px;box-shadow:0 5px 0 #7d1205}#go:active{transform:translateY(4px);box-shadow:0 1px 0 #7d1205}
-#menu .s,#menu .s2,#menu .fine{display:flex;flex-direction:column;gap:clamp(9px,1.7vh,20px)}#menu .fine{order:9;gap:8px}#menu summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between}#menu summary::after{content:"\25BE"}#menu details[open]>summary::after{content:"\25B4"}#menu details:not([open]) .s2{display:none}body:not(.touch) #menu summary{display:none}body:not(.touch) #menu .s{display:contents}body:not(.touch) #go{order:8}.touch .ponly,body:not(.touch) .tonly{display:none!important}#full{text-align:center;font-weight:800}
-#menu .keys{color:var(--dim);font-size:14px;margin:0}
-#menu .warn{font-size:14px;margin:0;color:var(--cream)}
-</style>
-<div id="menu" hidden><div class="p">
-  <h1>Blackpine<span>National Park and Halcyon Bay</span></h1>
-  <div class="s">
-  <div class="row" id="where" role="group" aria-label="Where to start"><button class="opt" data-v="city"><b>Halcyon Bay</b><small>Open city. Take any vehicle.</small></button><button class="opt" data-v="park"><b>Blackpine Park</b><small>Mountain road, wild animals.</small></button></div>
-  <div><div class="lab"><span>Vehicle</span><div id="paints" role="group" aria-label="Paint color"></div></div><div id="pick"><button id="cp" aria-label="Previous vehicle">&#8249;</button><div aria-live="polite"><b id="cn"></b><small id="cb"></small><small id="ci"></small></div><button id="cx" aria-label="Next vehicle">&#8250;</button></div></div>
-  <div class="line"><div class="lab">Time</div><div class="row three" id="times"><button class="opt" data-v="day"><b>Day</b></button><button class="opt" data-v="sunset"><b>Sunset</b></button><button class="opt" data-v="night"><b>Night</b></button></div></div>
-  <div class="line" id="parkonly"><div class="lab">Mode</div><div class="row" id="modes"><button class="opt" data-v="rampage"><b>Rampage, 2 min</b></button><button class="opt" data-v="free"><b>Free roam</b></button></div></div>
-  <details id="more" open><summary>More settings</summary><div class="s2">
-  <div class="line"><div class="lab">Weather</div><div class="row three" id="rains"><button class="opt" data-v="auto"><b>Changing</b></button><button class="opt" data-v="off"><b>Clear</b></button><button class="opt" data-v="on"><b>Rain</b></button></div></div>
-  <div class="line"><div class="lab">Blood</div><div class="row" id="gores"><button class="opt" data-v="full"><b>Full</b></button><button class="opt" data-v="off"><b>Off</b></button></div></div>
-  <div class="line"><div class="lab">Graphics</div><div class="row three" id="quals"><button class="opt" data-v="low"><b>Low</b></button><button class="opt" data-v="medium"><b>Medium</b></button><button class="opt" data-v="high"><b>High</b></button></div></div>
-  <div class="line"><div class="lab">Frames</div><div class="row three" id="fpss"><button class="opt" data-v="30"><b>30</b></button><button class="opt" data-v="60"><b>60</b></button><button class="opt" data-v="max"><b>Max</b></button></div></div>
-  <div class="line tonly"><div class="lab">Steering</div><div class="row" id="steers"><button class="opt" data-v="buttons"><b>Buttons</b></button><button class="opt" data-v="stick"><b>Stick</b></button></div></div>
-  <button id="full" class="opt" hidden>Full screen</button>
-  </div></details>
-  <div class="fine">
-  <p class="keys ponly">Drive or walk: WASD or arrows. Get in or out: F. Handbrake: Space. Nitro or run: Shift. Look: mouse. Map: G or Tab. Camera: C. Horn: H. Radio: N. Skip time: T. Weather: K. Reset: R. Pause: P. Sound: M.</p>
-  <p class="keys tonly">Driving: left thumb steers, right thumb uses the pedals. Slide up from Gas to Nitro. On foot: left thumb walks, drag on the right side to look around. Tap Get in beside any vehicle. Tap the small map to open the big one.</p>
-  <p class="warn">For adults. Contains blood and violence.</p>
-  <p class="keys">Trees: ez-tree by Daniel Greenheck (MIT). People: Microsoft Rocketbox (MIT). Textures, rocks and ferns: Poly Haven (CC0). Details in credits.txt.</p>
-  </div>
-  </div>
-  <button id="go">Drive</button>
-</div></div>
+<div id="menu" hidden>
+  <div id="line" aria-hidden="true"></div>
+  <section class="page" id="home">
+    <h1>Blackpine<small>Roadkill</small></h1>
+    <nav aria-label="Main menu"><button id="go">Drive</button><button data-page="garage">Choose a vehicle</button><button data-page="prefs">Settings</button></nav>
+    <div class="opts" id="where" role="group" aria-label="Where to start" hidden><button data-v="city">Start in Halcyon Bay</button><button data-v="park">Start in the park</button></div>
+    <p id="purse"></p>
+  </section>
+  <section class="page" id="garage" hidden>
+    <button class="back" data-page="home">Back</button>
+    <div aria-live="polite"><h2 id="cn"></h2><small id="cb"></small></div>
+    <div id="pick"><button id="cp" aria-label="Previous vehicle">&#8249;</button><button id="cx" aria-label="Next vehicle">&#8250;</button><span id="ci"></span></div>
+    <div id="paints" role="group" aria-label="Paint color"></div>
+  </section>
+  <section class="page" id="prefs" hidden>
+    <button class="back" data-page="home">Back</button><h2>Settings</h2>
+    <div class="set"><span>Time of day</span><div class="opts" id="times"><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button></div></div>
+    <div class="set"><span>Weather</span><div class="opts" id="rains"><button data-v="auto">Changing</button><button data-v="off">Clear</button><button data-v="on">Rain</button></div></div>
+    <div class="set"><span>Blood</span><div class="opts" id="gores"><button data-v="full">On</button><button data-v="off">Off</button></div></div>
+    <div class="set"><span>Graphics</span><div class="opts" id="quals"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+    <div class="set"><span>Frames</span><div class="opts" id="fpss"><button data-v="30">30</button><button data-v="60">60</button><button data-v="max">Max</button></div></div>
+    <div class="set tonly"><span>Steering</span><div class="opts" id="steers"><button data-v="buttons">Buttons</button><button data-v="stick">Stick</button></div></div>
+    <button id="full" hidden>Full screen</button>
+    <p class="keys ponly">Drive or walk: WASD or arrows. Do what the prompt says: E. Get in or out: F. Handbrake: Space. Nitro or run: Shift. Look: mouse. Map and jobs: G or Tab. Camera: C. Horn: H. Radio: N. Skip time: T. Weather: K. Reset: R. Pause: P. Sound: M.</p>
+    <p class="keys tonly">Driving: left thumb steers, right thumb uses the pedals. Slide up from Gas to Nitro. On foot: left thumb walks, drag on the right side to look around. The amber button does what the prompt says. Tap the small map for the big one.</p>
+  </section>
+  <div id="rating"><b>18</b><span>For adults. Blood, violence and reckless driving throughout.</span></div>
+  <div id="bill"><div>Trees <b>ez-tree by Daniel Greenheck</b> &ensp; People <b>Microsoft Rocketbox</b> &ensp; Surfaces and rocks <b>Poly Haven</b> &ensp; Physics <b>Rapier</b> &ensp; Drawn with <b>three.js</b></div></div>
+</div>
 
-<style>
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px #000a;font-variant-numeric:tabular-nums}
-#hud>*{position:absolute}
-#score{left:24px;top:18px;font-weight:800;font-size:clamp(34px,5vw,56px);line-height:1}#score small{display:block;font-size:16px;font-weight:700;color:var(--cream);margin-top:4px}
-#clock{left:50%;top:16px;transform:translateX(-50%);font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1}#clock.low{color:#ff5b41}
-#tally{right:24px;top:20px;text-align:right;font-weight:700;font-size:17px;line-height:1.4}
-#tod{right:24px;top:18px;font-weight:800;font-size:22px;line-height:1.1}#tally{top:48px!important}#stars{left:50%;top:14px;transform:translateX(-50%);font-size:38px;letter-spacing:4px;color:#ffd23f}#stars.far{opacity:.55}#use{left:50%;bottom:24%;transform:translateX(-50%);font-weight:800;font-size:20px;background:#20120ad0;border-radius:8px;padding:8px 16px}
-#speed{right:24px;bottom:20px;text-align:right}#speed b{display:block;font-weight:800;font-size:clamp(58px,9vw,104px);line-height:.85}#speed span{font-weight:700;font-size:18px}
-.bars{margin-top:10px;width:clamp(170px,22vw,250px);margin-left:auto}.bars div{height:9px;border-radius:5px;background:#0008;margin-top:6px;overflow:hidden}.bars i{display:block;height:100%;width:100%;transform-origin:0 50%}.bars label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:6px}
-#dmg{background:var(--cream)}#nos{background:#ff7a1c}
-#map{left:20px;bottom:20px;width:clamp(120px,15vw,176px);height:auto}
-#pop{left:50%;top:21%;transform:translateX(-50%);text-align:center;width:min(720px,92vw)}
-#pop div{font-weight:800;line-height:1.05;animation:pop 1.7s forwards}#pop .big{font-size:clamp(28px,5.2vw,58px);color:#fff}#pop .sub{font-size:clamp(17px,2.2vw,24px);color:#ffd27a}
-@keyframes pop{0%{transform:scale(1.7);opacity:0}9%{transform:scale(1);opacity:1}72%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
-#way{left:24px;bottom:calc(clamp(120px,15vw,176px) + 28px);font-weight:800;font-size:17px;color:#ffb37a}#skill{left:50%;bottom:30%;transform:translateX(-50%);font-weight:800;font-size:clamp(20px,2.6vw,30px);color:#ffd27a;white-space:nowrap}
-#hint{left:50%;bottom:26px;transform:translateX(-50%);font-weight:700;background:#20120ad0;border-radius:8px;padding:8px 14px;text-align:center;max-width:46vw}
-@media(max-height:860px){body:not(.touch) #go{position:sticky;bottom:10px;z-index:1}}
-/* ---- touch: every size follows --b, the width of a thumb button */
-.touch{--b:clamp(64px,19vmin,92px);--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--u:max(14px,env(safe-area-inset-top));--d:max(16px,env(safe-area-inset-bottom));--g:10px}
-#touch{position:fixed;inset:0;pointer-events:none;touch-action:none}
-#touch .cl,#tu,#tt{position:absolute;display:flex;gap:var(--g)}
-#touch button{pointer-events:auto;touch-action:none;width:var(--b);height:var(--b);min-height:0;border-radius:22%;background:#160d07a6;color:#fff;box-shadow:inset 0 0 0 2px #ffffff52;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;font-size:13px;line-height:1;text-shadow:0 1px 2px #000}
-#touch button svg{width:46%;height:46%;filter:drop-shadow(0 1px 2px #000a)}#touch [data-k=left] svg,#touch [data-k=right] svg{width:64%;height:64%}#touch [data-k=left] span,#touch [data-k=right] span,#touch .ic span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#touch button.on{background:#f4e2b8ee;color:#1c110a;text-shadow:none;transform:scale(.95);box-shadow:none}#touch button.go{background:#c31f0dcc;height:calc(var(--b)*1.38)}#touch button.go.on{background:#ff4a30}
-#touch button.sm{width:calc(var(--b)*.78);height:calc(var(--b)*.78);border-radius:50%;font-size:12px}#touch button.ic{width:46px;height:46px;border-radius:50%}#touch button.ic svg{width:24px;height:24px}
-#touch button.pill{width:auto;height:48px;padding:0 16px 0 12px;border-radius:24px;flex-direction:row;gap:7px;font-size:16px}#touch button.pill svg{width:24px;height:24px}
-#tl{left:var(--l);bottom:var(--d);align-items:flex-end}#tr{right:var(--r);bottom:var(--d);display:grid!important;grid-template-columns:auto auto;justify-items:center;align-items:end}#tw{right:var(--r);bottom:var(--d)}
-#tu{left:var(--l);bottom:calc(var(--d) + var(--b) + 14px);align-items:center}#tt{right:var(--r);top:var(--u)}
-#tz{position:absolute;left:0;bottom:0;width:46%;height:58%;display:none;pointer-events:auto;touch-action:none}#ts{position:absolute;left:var(--l);bottom:var(--d);width:calc(var(--b)*1.72);height:calc(var(--b)*1.72);border-radius:50%;background:#160d0780;box-shadow:inset 0 0 0 2px #ffffff52}#ts i{position:absolute;inset:27%;border-radius:50%;background:#f4e2b8e6;box-shadow:0 3px 10px #000a}
-#touch.walk .drive,#touch:not(.walk) .foot{display:none!important}#touch.walk #tz,#touch.stick #tz{display:block}#touch.stick #tl{display:none}#touch.walk #tz,#touch.stick #tz{z-index:0}#touch .cl,#tu,#tt{z-index:1}
-#touch.stick #tu{bottom:calc(var(--d) + var(--b)*1.72 + 12px)}#touch.walk #tu{left:auto;right:var(--r);bottom:calc(var(--d) + var(--b) + 14px)}#touch.walk #ts,#touch.stick #ts{will-change:transform}#touch.walk .pill{opacity:.45}#touch.walk.near .pill{opacity:1;background:#c31f0dee;font-size:19px;height:58px;padding:0 22px 0 16px;border-radius:29px}
-/* HUD on touch screens */
-.touch #map{left:var(--l);top:var(--u);bottom:auto;width:clamp(76px,22vmin,120px)}.touch #tod{right:calc(var(--r) + 2px);top:calc(var(--u) + 54px);font-size:17px}.touch #tally{right:calc(var(--r) + 2px);top:calc(var(--u) + 78px)!important;font-size:14px}
-.touch #score{left:calc(var(--l) + clamp(76px,22vmin,120px) + 12px);top:var(--u);font-size:clamp(24px,6vmin,38px)}.touch #score small{font-size:14px;margin-top:2px}.touch #clock{top:var(--u);font-size:clamp(28px,7.5vmin,44px)}.touch #stars{top:calc(var(--u) - 4px);font-size:clamp(24px,7vmin,34px)}
-.touch #hint,.touch #use{width:max-content}.touch #hint{bottom:auto;top:calc(var(--u) + 100px);max-width:min(420px,56vw);font-size:15px;padding:7px 12px}.touch #use{bottom:auto;top:calc(var(--u) + 100px);font-size:17px;padding:7px 14px}.touch #pop{top:27%}
-.touch #speed{text-align:left;right:auto;bottom:auto;left:calc(var(--l) + clamp(76px,22vmin,120px) + 12px);top:calc(var(--u) + 24px)}.touch #speed b{display:inline;font-size:clamp(36px,11vmin,58px);margin-right:6px}.touch #speed span{font-size:14px}.touch .bars{width:clamp(120px,34vmin,190px);margin:2px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}.touch .bars label{margin:0;line-height:1.1}.touch .bars label span{font-size:12px}.touch .bars div{height:6px;margin:0}
-.touch #way{left:var(--l);bottom:auto;top:calc(var(--u) + clamp(76px,22vmin,120px) + 4px);font-size:14px}.touch.port #way{top:calc(var(--u) + clamp(76px,22vmin,120px) + 58px)}.touch #skill{bottom:auto;top:44%}.touch #map{pointer-events:auto}
-.touch.port #speed{left:auto;right:calc(var(--r) + 2px);transform:none;text-align:right;bottom:auto;top:calc(var(--u) + 84px)}.touch.port #speed b{display:block;margin:0}.touch.port .bars{margin:5px 0 0 auto;width:128px}.touch.port #tally{top:calc(var(--u) + 186px)!important}.touch.port #score{left:var(--l);top:calc(var(--u) + clamp(76px,22vmin,120px) + 8px)}.touch.port #clock,.touch.port #stars{top:calc(var(--u) + 52px)}.touch.port #hint,.touch.port #use{top:auto;bottom:calc(var(--d) + var(--b)*2.5 + 26px);max-width:84vw}.touch.port #touch,.touch.port{--b:clamp(64px,19.5vw,92px)}
-/* menu on phones and tablets */
-.touch #menu{overflow:hidden}.touch #menu .s{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;flex:1 1 auto;min-height:0;padding:2px 2px 10px;gap:12px}.touch #menu .s2{gap:10px;padding-top:4px}.touch #go{flex:none;min-height:56px}.touch #menu h1{font-size:34px;text-shadow:0 2px 12px #000}.touch #menu h1 span{font-size:16px}
-.touch.port #menu{align-items:flex-end;background:linear-gradient(0deg,#1a0f07f5 0,#1a0f07ee 52%,#1a0f0700 76%)}.touch.port #menu .p{width:min(620px,100%);max-height:66%;margin:0 auto;padding:0 18px max(16px,env(safe-area-inset-bottom))}.touch.port #menu h1{position:fixed;left:18px;top:max(16px,env(safe-area-inset-top))}
-.touch.land #menu{background:linear-gradient(90deg,#1a0f07f2 0,#1a0f07e0 44%,#1a0f0700 66%)}.touch.land #menu .p{width:min(480px,54vw);height:100%;margin:0;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px}.touch.land.small #menu h1{font-size:26px}.touch.land.small #menu h1 span{display:inline;font-size:14px;margin-left:8px}.touch.small .opt{padding:8px 12px}.touch.small .opt b{font-size:16px}.touch.small .line .opt{padding:6px 4px}.touch.small .opt small{font-size:13px}
-</style>
 <div id="hud" hidden>
-  <div id="score"><span>0</span><small></small></div><div id="clock"></div><div id="tod"></div><div id="stars" role="status" aria-label="Wanted level" hidden></div><div id="tally"></div><div id="way" hidden></div><div id="skill" hidden></div><div id="use" hidden></div>
-  <canvas id="map" width="352" height="352"></canvas><div id="pop" aria-live="polite"></div><div id="hint" hidden></div>
-  <div id="speed"><b>0</b><span>km/h <em id="gear" style="font-style:normal">1</em></span><div class="bars"><label><span>Car</span></label><div><i id="dmg"></i></div><label><span>Nitro</span></label><div><i id="nos"></i></div></div></div>
+  <div id="purse2"><span id="cash">$0</span><div id="goal" hidden>Park pass $1,000<i><u></u></i></div><div id="job" hidden><b></b><span></span><i><u></u></i></div></div>
+  <div id="clock" hidden></div><div id="tod"></div><div id="stars" role="status" aria-label="Wanted level" hidden></div><div id="tally"></div><div id="way" hidden></div><div id="skill" hidden></div><div id="use" hidden><kbd></kbd><span></span></div>
+  <canvas id="map" width="352" height="352"></canvas><div id="pop" aria-live="polite"></div><div id="hint" hidden></div><div id="say" aria-live="polite" hidden></div>
+  <div id="speed"><b>0</b><span>km/h <em id="gear" style="font-style:normal">1</em></span><div class="bars"><label>Car</label><div><i id="dmg"></i></div><label>Nitro</label><div><i id="nos"></i></div></div></div>
 </div>
 <div id="black" aria-hidden="true" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none"></div>
 <div id="touch" hidden></div>
+<div id="reel" hidden role="group" aria-label="Film controls"><button id="rp">Pause</button><input id="rs" type="range" min="0" max="1000" value="0" aria-label="Position in the film"><output id="rt">0:00 / 0:00</output><input id="rv" type="range" min="0" max="100" value="100" aria-label="Volume"><button id="rf">Fill the view</button><button id="rx">Stop film</button></div>
 
-<style>
-#over{position:fixed;inset:0;display:grid;place-items:center;background:#170c06a8;padding:20px;overflow-y:auto}
-#over .c{background:var(--cream);color:var(--ink);width:min(520px,100%);border-radius:6px;padding:28px 30px;box-shadow:0 20px 60px #000a;position:relative}
-#over h2{margin:0 0 4px;font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.05}#over p{margin:0 0 14px}
-#over table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}#over td{padding:7px 0;border-bottom:1px solid #1c110a33}#over td:last-child{text-align:right;font-weight:800}
-#over .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:22px;margin:14px 0 18px}#over .tot b{font-size:46px;line-height:1;color:#b01908}
-#over .row button{border-radius:8px;font-weight:800;font-size:18px;background:#3d2514;color:var(--cream)}#over .row button:first-child{background:var(--red);color:#fff}
-#pz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}#pz button{border-radius:8px;font-weight:700;font-size:15px;line-height:1.15;padding:6px;box-shadow:inset 0 0 0 2px #1c110a55}#pz button:active{background:#1c110a22}
-.touch #over{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.touch #over .c{padding:18px 20px;max-height:100%;overflow-y:auto;touch-action:pan-y}.touch.port #pz{grid-template-columns:repeat(2,minmax(0,1fr))}.touch.land.small #over .c{width:min(720px,100%);display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-content:start}.touch.land.small #over h2{font-size:26px}.touch.land.small #over p{margin:0;align-self:end;text-align:right}.touch.land.small #over table{font-size:15px;align-self:start;margin-top:8px}.touch.land.small #over td{padding:4px 0}.touch.land.small #over .tot{margin:8px 0;flex-direction:column;align-items:flex-end;justify-content:center}.touch.land.small #pz{grid-template-columns:1fr 1fr;margin:8px 0 0}.touch.land.small #over .row{grid-column:1/-1;margin-top:12px}
-#over button:focus-visible{outline-color:#000}
-</style>
-<style>
-#gm{position:fixed;inset:0;background:#170c06f2;display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-#gm header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}#gm h2{margin:0;font-weight:800;font-size:clamp(22px,3.4vw,32px);line-height:1.1}#gm p{margin:0;flex:1 1 220px;color:var(--dim);font-size:15px;line-height:1.3}#gm header button{border-radius:8px;font-weight:800;padding:8px 18px;background:#573721}#gm #gx{background:var(--red);color:#fff}
-#gs{flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y;border-radius:8px}#gs canvas{display:block;flex:none;margin:auto;cursor:crosshair;border-radius:8px}
-</style>
-<div id="gm" hidden role="dialog" aria-label="Map"><header><h2>Map</h2><p id="gt"></p><button id="gc">Clear marker</button><button id="gx">Close</button></header><div id="gs"><canvas id="gv"></canvas></div></div>
-<div id="over" hidden><div class="c" role="dialog" aria-labelledby="oh"><h2 id="oh"></h2><p id="os"></p><table id="ot"></table><div class="tot"><span id="ob"></span><b id="oc"></b></div><div id="pz" hidden><button data-v="map">Map</button><button data-v="sound"></button><button data-v="radio"></button><button data-v="rain"></button><button data-v="time">Skip 3 hours</button><button data-v="cam">Change camera</button><button data-v="reset">Reset position</button></div><div class="row"><button id="again"></button><button id="quit">Main menu</button></div></div></div>
-<style>#gone{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#170c06f5}#gone h2,#gone p{margin:0}#gone p{max-width:38ch;color:var(--dim)}#gone button{background:var(--red);color:#fff;border-radius:8px;font-weight:800;padding:12px 26px}</style>
-<script type="module" src="js/main.js?v=fdae6393"></script>
+<div id="gm" hidden role="dialog" aria-label="Map"><header><h2>Map</h2><p id="gt"></p><button id="gc">Clear marker</button><button id="gz" aria-pressed="false">Zoom in</button><button id="gx">Close</button></header><div id="gs"><canvas id="gv"></canvas></div><div id="gl"></div></div>
+<div id="over" class="sheet" hidden><div class="card" role="dialog" aria-labelledby="oh"><h2 id="oh"></h2><p id="os"></p><table id="ot"></table><div class="tot"><span id="ob"></span><b id="oc"></b></div><div id="pz" hidden><button data-v="map">Map and jobs</button><button data-v="sound"></button><button data-v="radio"></button><button data-v="rain"></button><button data-v="time">Skip 3 hours</button><button data-v="cam">Change camera</button><button data-v="reset">Reset position</button></div><div class="acts"><button id="again" class="main"></button><button id="quit">Main menu</button></div></div></div>
+<div id="film" class="sheet" hidden><div class="card" role="dialog" aria-labelledby="fh"><h2 id="fh">Your film, our screen</h2><p>Pick a video from this device. It plays straight from your disk and is never uploaded.</p><div class="drop"><b id="fn">Choose a video</b><span id="fd">or drop one here. MP4 and WebM work best.</span><input id="ff" type="file" accept="video/*,.mkv,.mov" aria-label="Choose a video"></div><p id="fe" class="err" hidden role="alert"></p><p id="fc"></p><div class="acts"><button id="fb" class="main" disabled>Buy ticket and play</button><button id="fx">Not now</button></div></div></div>
+<script type="module" src="js/main.js?v=7c2f6640"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', async () => { try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; setTimeout(() => r.active?.postMessage({ store: [location.href.split(/[?#]/)[0], ...performance.getEntriesByType('resource').map(e => e.name.split('?')[0])] }), 15000); } catch {} });</script>
 </body>
 </html>

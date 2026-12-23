@@ -1,6 +1,6 @@
 {
   "name": "blackpine-roadkill",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Open-world 3D driving game for browser and phone, built with three.js and Rapier",
   "type": "module",

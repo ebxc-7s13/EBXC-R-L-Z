@@ -36,3 +36,5 @@ City concrete and paving textures: Poly Haven (CC0).
 City, vehicles, signs, music and sound effects: made for this game. All brands and places are invented.
 
 Distant versions of the animals, people and tree trunks were simplified with meshoptimizer by Arseny Kapoulkine (MIT).
+
+Typefaces: League Gothic (The League of Moveable Type), National Park (Andrea Herstowski, Ben Hoepner, Jeremy Shellhorn), Orbitron (Matt McInerney), Monoton (Vernon Adams), Pacifico (Vernon Adams and others), Audiowide (Astigmatic). SIL Open Font License 1.1. Full notices are in fonts/LICENSES.txt.

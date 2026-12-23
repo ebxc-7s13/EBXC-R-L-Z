@@ -5,6 +5,7 @@ import { clamp, lerp, smooth, fbm, ridge, vnoise, rng, GLSL_NOISE } from './lib.
 export const SIZE = 2048, N = 512, CELL = SIZE / N, HW = 5.2, WATER = 23.4;
 import { env, ENV, CY } from './env.js';
 
+/* the valley road, from its junction with the loop to the city limits */ export const VALLEY = [[515, -425], [560, -500], [612, -585], [604, -690], [660, -780], [762, -820], [858, -772], [884, -664], [838, -556], [862, -450], [926, -352], [902, -238], [886, -126], [934, -38], [992, -3], [1040, 0], [1090, 0]];
 const CP = [[-620, -100], [-560, -400], [-330, -610], [-20, -560], [170, -390], [390, -470], [640, -370], [690, -70], [560, 150], [620, 390], [390, 620], [70, 545], [-50, 350], [-250, 310], [-420, 500], [-650, 420], [-705, 150]];
 export class World {
   constructor() {
@@ -16,9 +17,10 @@ export class World {
     let y = new Float32Array(n); for (let i = 0; i < n; i++)y[i] = Math.max(this.base(this.rx[i], this.rz[i]), WATER + 3.2);
     for (let k = 0; k < 3; k++) { const o = new Float32Array(n), R = 34; let s = 0; for (let j = -R; j <= R; j++)s += y[(j + n) % n]; for (let i = 0; i < n; i++) { o[i] = s / (2 * R + 1); s += y[(i + R + 1) % n] - y[(i - R + n) % n]; } y = o; }
     this.ry.set(y);
-    { // the pass: a branch from the loop's eastern side, through the ridge to the city
-      let j = 0; for (let i = 0; i < n; i++)if (this.rx[i] > this.rx[j]) j = i; this.js = j * this.step; const jx = this.rx[j], jz = this.rz[j]; const c2 = new THREE.CatmullRomCurve3([[jx, jz], [jx + 60, jz + 6], [840, jz * .5 + 14], [930, 2], [1024, 0], [1056, 0], [1090, 0]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), m = Math.round(c2.getLength() / 2), Q = c2.getSpacedPoints(m), gr = a => { const b = new Float32Array(n + m + 1); b.set(a); return b; }; this.rx = gr(this.rx); this.rz = gr(this.rz); this.ry = gr(this.ry); this.tx = gr(this.tx); this.tz = gr(this.tz); this.nT = n + m + 1;
-      for (let i = 0; i <= m; i++) { const k = n + i, a = Q[Math.min(m, i + 1)], b = Q[Math.max(0, i - 1)], l = Math.hypot(a.x - b.x, a.z - b.z); this.rx[k] = Q[i].x; this.rz[k] = Q[i].z; this.tx[k] = (a.x - b.x) / l; this.tz[k] = (a.z - b.z) / l; this.ry[k] = lerp(this.ry[j], CY, smooth(4, m - 34, i)); } }
+    { // the Narrows: the only road between the city and the park. It follows a valley north from the city and joins the loop on its northern side.
+      let j = 0, jd = 1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(this.rx[i] - VALLEY[0][0], this.rz[i] - VALLEY[0][1]); if (d < jd) { jd = d; j = i; } } this.js = j * this.step; const pts = VALLEY.map(p => [...p]); pts[0] = [this.rx[j], this.rz[j]];
+      const c2 = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'); c2.arcLengthDivisions = 1200; const m = Math.round(c2.getLength() / 2), Q = c2.getSpacedPoints(m), gr = a => { const b = new Float32Array(n + m + 1); b.set(a); return b; }; this.rx = gr(this.rx); this.rz = gr(this.rz); this.ry = gr(this.ry); this.tx = gr(this.tx); this.tz = gr(this.tz); this.nT = n + m + 1; this.ls = c2.getLength() / m; this.ll = this.ls * m;
+      for (let i = 0; i <= m; i++) { const k = n + i, a = Q[Math.min(m, i + 1)], b = Q[Math.max(0, i - 1)], l = Math.hypot(a.x - b.x, a.z - b.z), u = i / m; this.rx[k] = Q[i].x; this.rz[k] = Q[i].z; this.tx[k] = (a.x - b.x) / l; this.tz[k] = (a.z - b.z) / l; this.ry[k] = lerp(this.ry[j], CY, smooth(.02, .93, u)) + Math.sin(Math.PI * smooth(.03, .9, u)) * 13 + Math.sin(Math.PI * 3 * smooth(.05, .85, u)) * 3.5; } }
     this.H = new Float32Array((N + 1) ** 2); this.D = new Float32Array((N + 1) ** 2).fill(999); this.I = new Int32Array((N + 1) ** 2).fill(-1); this.F = new Float32Array((N + 1) ** 2);
     const S = N + 1;
     for (let i = 0; i < this.nT; i++) {
@@ -27,7 +29,7 @@ export class World {
     }
     for (let b = 0; b <= N; b++)for (let a = 0; a <= N; a++) {
       const k = b * S + a, x = a * CELL - SIZE / 2, z = b * CELL - SIZE / 2; let h = this.base(x, z); const d = this.D[k];
-      if (d < 104) { const r = this.road(x, z), w = smooth(10, 78, d); h = lerp(r.y, h, w); if (d > 10) h += (vnoise(x * .045, z * .045) - .45) * 5 * smooth(10, 30, d) * (1 - w); }
+      if (d < 104) { const r = this.road(x, z), w = smooth(10, 78, d); h = lerp(r.y, h, w); if (d > 10) h += (vnoise(x * .045, z * .045) - .45) * 5 * smooth(10, 30, d) * (1 - w); if (r.link) h = this.gorge(x, z, d, r, h); }
       this.H[k] = h;
     }
     for (let b = 0; b <= N; b++)for (let a = 0; a <= N; a++) { // forest cover 0..1
@@ -35,6 +37,12 @@ export class World {
       f *= smooth(WATER + .8, WATER + 3.5, h) * (1 - smooth(150, 215, h)); const gx = this.H[k + (a < N ? 1 : 0)] - h, gz = this.H[k + (b < N ? S : 0)] - h; f *= 1 - smooth(.75, 1.25, Math.hypot(gx, gz) / CELL); this.F[k] = f;
     }
   }
+  // Valley walls beside the Narrows, with a stream bed along one side
+  gorge(x, z, d, r, h) {
+    const u = r.l / this.ll, k = smooth(.05, .12, u) * (1 - smooth(.86, .94, u)) * (1 - smooth(935, 992, x)), rough = ridge(x * .011, z * .011, 4), wall = smooth(15, 66, d) * (30 + rough * 62) + smooth(30, 50, d) * (vnoise(x * .07, z * .07) - .5) * 9, far = smooth(66, 104, d);
+    h = lerp(h, Math.max(h, lerp(r.y + wall, h, far)), k); const o = r.off - this.stream(r.l); return lerp(h, r.y - 3.5, Math.exp(-o * o / 24) * smooth(.08, .13, u) * (1 - smooth(.82, .88, u)));
+  }
+  stream(l) { return 17 + Math.sin(l * .021) * 3.2; } // how far from the middle of the road the water runs
   base(x, z) {
     const nz = (vnoise(x * .006, z * .006) - .5) * 160, cz = 1 - smooth(690, 900, Math.abs(z)), e = Math.max(smooth(690, 1010, Math.max(-x, Math.abs(z)) + nz), smooth(705, 835, x + nz * .4) * .8) * (1 - smooth(870, 1012, x) * cz), lake = 1 - smooth(110, 250, Math.hypot(x - 170, (z - 95) * 1.15) + (vnoise(x * .012, z * .012) - .5) * 90);
     let h = 30 + (fbm(x * .0031 + 7, z * .0031 + 3, 5) - .42) * 62; h = lerp(h, 15, lake); return lerp(h + e * (40 + ridge(x * .0036, z * .0036, 5) * 175), CY - .4, smooth(880, 1014, x) * cz);
@@ -47,13 +55,16 @@ export class World {
       const L = c >= n; if (L && (k < n || k > this.nT - 2)) continue; const a = L ? k : (k + n) % n, b = L ? k + 1 : (k + 1 + n) % n, ax = this.rx[a], az = this.rz[a], ex = this.rx[b] - ax, ez = this.rz[b] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)), qx = ax + ex * t - x, qz = az + ez * t - z, d = qx * qx + qz * qz;
       if (d < bd) { bd = d; o.i = a; o.t = t; o.y = lerp(this.ry[a], this.ry[b], t); o.tx = lerp(this.tx[a], this.tx[b], t); o.tz = lerp(this.tz[a], this.tz[b], t); }
     }
-    o.link = c >= n; const i2 = o.link ? o.i + 1 : (o.i + 1) % n; o.d = Math.sqrt(bd); o.s = o.link ? this.js : (o.i + o.t) * this.step; const px = lerp(this.rx[o.i], this.rx[i2], o.t), pz = lerp(this.rz[o.i], this.rz[i2], o.t); o.off = (x - px) * o.tz - (z - pz) * o.tx; return o;
+    o.link = c >= n; const i2 = o.link ? o.i + 1 : (o.i + 1) % n; o.d = Math.sqrt(bd); o.s = o.link ? this.js : (o.i + o.t) * this.step; o.l = o.link ? (o.i - n + o.t) * this.ls : 0; /* metres from the junction, on the valley road */ const px = lerp(this.rx[o.i], this.rx[i2], o.t), pz = lerp(this.rz[o.i], this.rz[i2], o.t); o.off = (x - px) * o.tz - (z - pz) * o.tx; return o;
   }
   // How far from tarmac, for tyre grip
   rough(x, z) { return x > 1020 ? this.city?.rough(x, z) ?? 0 : this.grid(this.D, x, z); }
   height(x, z) { if (x > 1020 && this.city) return this.city.height(x, z); const S = N + 1, i = clamp(Math.round((x + SIZE / 2) / CELL), 0, N), j = clamp(Math.round((z + SIZE / 2) / CELL), 0, N); if (this.D[j * S + i] < 11) { const r = this.road(x, z); if (r.d < HW + 1.4) return r.y; const t = this.grid(this.H, x, z); return r.d < HW + 3 ? lerp(r.y, t, (r.d - HW - 1.4) / 1.6) : t; } return this.grid(this.H, x, z); }
   normal(x, z, v, e = 1) { return v.set(this.height(x - e, z) - this.height(x + e, z), 2 * e, this.height(x, z - e) - this.height(x, z + e)).normalize(); }
   at(s, off = 0, v = new THREE.Vector3()) { const f = ((s / this.step) % this.rn + this.rn) % this.rn, i = f | 0, j = (i + 1) % this.rn, t = f - i, tx = lerp(this.tx[i], this.tx[j], t), tz = lerp(this.tz[i], this.tz[j], t); v.set(lerp(this.rx[i], this.rx[j], t) + tz * off, 0, lerp(this.rz[i], this.rz[j], t) - tx * off); v.y = this.height(v.x, v.z); v.tx = tx; v.tz = tz; return v; }
+  // The same for the valley road: l metres from the junction, up to ll at the city
+  linkAt(l, off = 0, v = new THREE.Vector3()) { const f = clamp(l / this.ls, 0, this.nT - this.rn - 1.001), i = this.rn + (f | 0), t = f - (f | 0), tx = lerp(this.tx[i], this.tx[i + 1], t), tz = lerp(this.tz[i], this.tz[i + 1], t); v.set(lerp(this.rx[i], this.rx[i + 1], t) + tz * off, 0, lerp(this.rz[i], this.rz[i + 1], t) - tx * off); v.y = this.height(v.x, v.z); v.tx = tx; v.tz = tz; return v; }
+  linkBend(l) { const a = this.linkAt(l - 12, 0, this._b1 ??= new THREE.Vector3()), ax = a.tx, az = a.tz, b = this.linkAt(l + 12, 0, this._b1); return Math.asin(clamp(ax * b.tz - az * b.tx, -1, 1)) / 24; }
   curvature(s) { const i = ((Math.round(s / this.step) % this.rn) + this.rn) % this.rn, a = (i + 6) % this.rn, b = (i - 6 + this.rn) % this.rn; return Math.asin(clamp(this.tx[b] * this.tz[a] - this.tz[b] * this.tx[a], -1, 1)) / (12 * this.step); }
 
   build(scene, T, q, R) {

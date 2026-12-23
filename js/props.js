@@ -26,9 +26,6 @@ export class Props {
     slogans.forEach((l, i) => { const s = 260 + i * L / 4.1, p = world.at(s, HW + 3.2), a = Math.atan2(-p.tx, -p.tz); grp([box(2.4, 1.2, .1, [wood, wood, wood, wood, plate(l), wood], 0, 1.45, .08), cyl(.09, 2.2, wood, -.95, 1.1, 0), cyl(.09, 2.2, wood, .95, 1.1, 0)], p.x, p.z, a, { h: 2, m: 40, rad: 1.2 }); });
     // marker posts on the outside of bends
     const pm = new THREE.MeshStandardMaterial({ color: '#e9e4d6', roughness: .7 }), rm = new THREE.MeshStandardMaterial({ color: '#c9301c', roughness: .4, emissive: '#5a0d06' }); for (let s = 0; s < L; s += 17) { const c = world.curvature(s); if (Math.abs(c) < .0052) continue; const p = world.at(s, -Math.sign(c) * -1 * (HW + 1.25)), a = Math.atan2(p.tx, p.tz); grp([box(.11, 1.0, .08, pm, 0, .5, 0), box(.115, .12, .085, rm, 0, .82, 0)], p.x, p.z, a, { h: 1, m: 4, rad: .3 }); }
-    // the gate
-    const p = world.at(42, 0), a = Math.atan2(-p.tx, -p.tz), g = new THREE.Group(), W = HW + 2.1; const gate = plate([['BLACKPINE', 165, 190], ['NATIONAL PARK', 345, 118]]); const bd = box(7.2, 2.0, .16, [wood, wood, wood, wood, gate, gate], 0, 6.35, 0); g.add(cyl(.34, 7.6, wood, -W, 3.8, 0), cyl(.34, 7.6, wood, W, 3.8, 0), bd); for (const [y, r2] of [[7.5, .24], [5.15, .19]]) { const l = cyl(r2, W * 2 + 1.6, wood, 0, y, 0); l.rotation.z = Math.PI / 2; g.add(l); } g.traverse(m => m.castShadow = m.receiveShadow = true); g.position.copy(p); g.rotation.y = a; g.userData.still = true; scene.add(g);
-    for (const o of [-W, W]) { const q = world.at(42, o); phys.createCollider(R.ColliderDesc.cylinder(3, .36).setTranslation(q.x, q.y + 3, q.z).setCollisionGroups(G.world)); }
     this.v = new THREE.Vector3();
   }
   update(car, onHit, eye) {

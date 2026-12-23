@@ -37,7 +37,7 @@ export class Flora {
   place(trees) {
     const w = this.w, r = rng(77), P = this.P = [], names = this.names = Object.keys(trees).filter(n => trees[n].cell !== null && trees[n].cell !== undefined), id = n => names.indexOf(n), pines = ['pineA', 'pineB', 'pineC', 'pineD'].map(id), st = 5.6, half = SIZE / 2 - 8;
     for (let z = -half; z < half; z += st)for (let x = -half; x < half; x += st) {
-      const X = x + (r() - .5) * st * .95, Z = z + (r() - .5) * st * .95, D = w.grid(w.D, X, Z), a = r(), b = r(), c = r(), h1 = r(); if (D < HW + 4.6) continue;
+      const X = x + (r() - .5) * st * .95, Z = z + (r() - .5) * st * .95, D = w.grid(w.D, X, Z), a = r(), b = r(), c = r(), h1 = r(); if (D < HW + 4.6) continue; if (D < 26 && X > 480 && Z < 60) { const o = w.road(X, Z); if (o.link && Math.abs(o.off - w.stream(o.l)) < 5.5) continue; }
       const f = w.grid(w.F, X, Z), h = w.grid(w.H, X, Z); if (h < WATER + 1) continue;
       let p = f * f * .40; if (D < 60) p = Math.max(p, .16 * smooth(.25, .6, vnoise(X * .02 + 5, Z * .02))) * 1.25; if (f < .1) p = Math.max(p, .006); if (a > p) continue;
       const g = fbm(X * .008 + 90, Z * .008 + 30, 3), low = smooth(60, 34, h); let t, H;

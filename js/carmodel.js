@@ -84,19 +84,21 @@ export function buildCar(kind, pack, paintHex) {
     paint: h => paint.color.set(h),
     // Push panels in around a hit, in car space.
     dent(p, dir, depth, radius) {
-      for (const m of deform) {
-        const a = m.geometry.attributes.position, A = a.array, R = m.geometry.userData.rest; let hit = false;
-        for (let i = 0; i < A.length; i += 3) {
-          const dx = A[i] - p.x, dy = (A[i + 1] - p.y) * 1.2, dz = A[i + 2] - p.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > radius) continue; hit = true;
-          const f = (1 - d / radius) ** 1.4, n = Math.sin(R[i] * 23 + R[i + 2] * 17) * .5 + Math.sin(R[i + 1] * 41 + R[i] * 31) * .5, k = depth * f * (1 + n * .55);
-          s.set(A[i] + dir.x * k, A[i + 1] + dir.y * k + n * f * depth * .3, A[i + 2] + dir.z * k); const mx = .42; // never fold further than this
-          for (let c = 0; c < 3; c++)A[i + c] = Math.min(R[i + c] + mx, Math.max(R[i + c] - mx, s.getComponent(c)));
-        }
-        if (hit) { a.needsUpdate = true; m.geometry.computeVertexNormals(); const N = m.geometry.attributes.normal, Nr = m.geometry.userData.nrm; for (let i = 0; i < A.length; i += 3) if (Math.abs(A[i] - R[i]) + Math.abs(A[i + 1] - R[i + 1]) + Math.abs(A[i + 2] - R[i + 2]) < .004 || !(N.array[i] ** 2 + N.array[i + 1] ** 2 + N.array[i + 2] ** 2 > .5)) { N.array[i] = Nr[i]; N.array[i + 1] = Nr[i + 1]; N.array[i + 2] = Nr[i + 2]; } }
+      const px = p.x, py = p.y, pz = p.z, r2 = radius * radius, mx = .42; /* never fold further than this */
+      for (const m of deform) { // only the panels that moved get new normals and are sent again, so a crash costs well under a millisecond
+        const G = m.geometry, a = G.attributes.position, A = a.array, R = G.userData.rest, Nr = G.userData.nrm, nA = G.attributes.normal, N = nA.array, n = A.length / 3, mark = G.userData.mark ??= new Uint8Array(n); let lo = n, hi = -1;
+        for (let v = 0, i = 0; v < n; v++, i += 3) {
+          const dx = A[i] - px, dy = (A[i + 1] - py) * 1.2, dz = A[i + 2] - pz, q = dx * dx + dy * dy + dz * dz; if (q > r2) continue; if (v < lo) lo = v; hi = v; mark[v] = 1;
+          const f = (1 - Math.sqrt(q) / radius) ** 1.4, w = Math.sin(R[i] * 23 + R[i + 2] * 17) * .5 + Math.sin(R[i + 1] * 41 + R[i] * 31) * .5, k = depth * f * (1 + w * .55), x = A[i] + dir.x * k, y = A[i + 1] + dir.y * k + w * f * depth * .3, z = A[i + 2] + dir.z * k;
+          A[i] = Math.min(R[i] + mx, Math.max(R[i] - mx, x)); A[i + 1] = Math.min(R[i + 1] + mx, Math.max(R[i + 1] - mx, y)); A[i + 2] = Math.min(R[i + 2] + mx, Math.max(R[i + 2] - mx, z)); N[i] = N[i + 1] = N[i + 2] = 0;
+        } if (hi < 0) continue;
+        const I = G.index.array; for (let t = 0; t < I.length; t += 3) { const u = I[t], v = I[t + 1], w = I[t + 2]; if (!(mark[u] | mark[v] | mark[w])) continue; const a0 = u * 3, b0 = v * 3, c0 = w * 3, ex = A[c0] - A[b0], ey = A[c0 + 1] - A[b0 + 1], ez = A[c0 + 2] - A[b0 + 2], fx = A[a0] - A[b0], fy = A[a0 + 1] - A[b0 + 1], fz = A[a0 + 2] - A[b0 + 2], nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx; if (mark[u]) { N[a0] += nx; N[a0 + 1] += ny; N[a0 + 2] += nz; } if (mark[v]) { N[b0] += nx; N[b0 + 1] += ny; N[b0 + 2] += nz; } if (mark[w]) { N[c0] += nx; N[c0 + 1] += ny; N[c0 + 2] += nz; } }
+        for (let v = lo, i = lo * 3; v <= hi; v++, i += 3) { if (!mark[v]) continue; mark[v] = 0; const l = Math.hypot(N[i], N[i + 1], N[i + 2]); if (l < 1e-9 || Math.abs(A[i] - R[i]) + Math.abs(A[i + 1] - R[i + 1]) + Math.abs(A[i + 2] - R[i + 2]) < .004) { N[i] = Nr[i]; N[i + 1] = Nr[i + 1]; N[i + 2] = Nr[i + 2]; } else { N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } }
+        for (const q of [a, nA]) { q.addUpdateRange(lo * 3, (hi - lo + 1) * 3); q.needsUpdate = true; }
       }
     },
     dispose() { root.removeFromParent(); root.traverse(o => o.geometry?.dispose()); for (const k in M) M[k]?.dispose?.(); if (shared[kind] === tex && kind !== 'police') { tex.free(); delete shared[kind]; } },
     n: 0, splat(p, r) { gore.hits.value[this.n++ % 8].set(p.x, p.y, p.z, r); },
-    clean() { gore.hits.value.forEach(v => v.w = 0); for (const m of deform) { m.geometry.attributes.position.array.set(m.geometry.userData.rest); m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.normal.array.set(m.geometry.userData.nrm); m.geometry.attributes.normal.needsUpdate = true; } },
+    clean() { gore.hits.value.forEach(v => v.w = 0); for (const m of deform) { m.geometry.attributes.position.clearUpdateRanges(); m.geometry.attributes.normal.clearUpdateRanges(); m.geometry.attributes.position.array.set(m.geometry.userData.rest); m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.normal.array.set(m.geometry.userData.nrm); m.geometry.attributes.normal.needsUpdate = true; } },
   };
 }
