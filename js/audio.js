@@ -46,6 +46,16 @@ export class Sound {
   spray() { for (let i = 0; i < 4; i++) setTimeout(() => this.burst('highpass', 3800, 5200, .6, .16, .34), i * 420); }
   scream(k) { // someone nearby sees it happen
     if (!this.on || k <= 0 || this.ctx.currentTime - (this.sc || -9) < .7) return; this.sc = this.ctx.currentTime; const n = 1 + (Math.random() < .5); for (let i = 0; i < n; i++) setTimeout(() => { const h = R(.75, 1.25); for (const [m, a, f] of [[1, .05, 1150], [1, .035, 2700], [2.01, .012, 3300]]) this.tone1('sawtooth', [[0, 520 * m * h], [.12, 860 * m * h], [.55, 800 * m * h], [1, 420 * m * h]], R(.45, .8), a * k, .03, ['bandpass', f, 5]); }, 120 + i * R(150, 420)); }
+  // Weapons. s: [crack frequency, body frequency, length, volume]
+  shot(s, k = 1, kind = 'ray') {
+    if (!this.on || k <= .02) return; const [hi, lo, len, v] = s, r = R(.94, 1.06); if (kind === 'flame') { if ((this.fl = (this.fl || 0) + 1) % 3 === 0) this.burst('lowpass', 900, 380, .5, .3 * k, .22); return; } if (kind === 'arc') { this.burst('bandpass', hi * R(.7, 1.3), 1800, 6, .4 * k, .07); this.tone1('sawtooth', [[0, 120 * r], [.5, 240 * r], [1, 90 * r]], .09, .12 * k, .003, ['bandpass', 1500, 2]); return; } if (kind === 'bolt') { this.tone1('triangle', [[0, 190], [1, 90]], .12, .3 * k, .002); this.burst('bandpass', 1900, 700, 2, .25 * k, .09); return; }
+    this.burst('highpass', hi * r, hi * .4, .5, .42 * v * k, .05 + len * .12); this.burst('lowpass', lo * 9 * r, lo, .8, 1.15 * v * k, len, .8); this.tone1('sine', [[0, lo * r], [1, 38]], len * .7, .6 * v * k, .001); if (len > .18) this.burst('bandpass', 620, 180, .5, .2 * v * k, len * 2.6, .6); if (kind === 'rail') this.tone1('sawtooth', [[0, 2600], [.25, 420], [1, 90]], .55, .2 * k, .002, ['bandpass', 1700, 1.2]); if (kind === 'rocket') this.burst('bandpass', 500, 1400, .7, .35 * k, .8); if (kind === 'air') this.burst('bandpass', 260, 900, .6, .8 * k, .45);
+  }
+  ping(k) { if (this.on && Math.random() < .7) { const f = R(1500, 3400); this.tone1('triangle', [[0, f], [1, f * .8]], .12, .06 * k, .001); this.burst('highpass', 4200, 2600, 1, .14 * k, .05); } }
+  chip(k) { if (this.on && Math.random() < .6) this.burst('bandpass', R(900, 2200), 500, 1.2, .16 * k, .08); }
+  tinkle() { const f = R(4200, 6400); this.tone1('sine', [[0, f], [1, f * .97]], .09, .014, .001); }
+  tick() { this.burst('bandpass', 2400, 1500, 3, .2, .035); setTimeout(() => this.burst('bandpass', 1500, 1100, 3, .16, .04), 45); }
+  blast(k) { if (!this.on) return; this.burst('highpass', 2400, 500, .4, .5 * k, .2); this.burst('lowpass', 1100, 48, .6, 1.5 * k, 1.1, .5); this.tone1('sine', [[0, 82], [1, 24]], .9, .9 * k, .003); setTimeout(() => this.burst('lowpass', 420, 60, .5, .6 * k, 2.4, .35), 90); }
   door() { this.burst('lowpass', 900, 120, .8, .4, .09); setTimeout(() => this.burst('lowpass', 500, 90, 1, .55, .12), 170); }
   alarm() { for (let i = 0; i < 8; i++)setTimeout(() => this.tone1('square', [[0, i % 2 ? 880 : 1180], [1, i % 2 ? 880 : 1180]], .2, .03, .01, ['bandpass', 1500, 1]), i * 240); }
   station() { this.st = ((this.st || 0) + 1) % 3; if (this.on) { this.nt = this.ctx.currentTime + .1; this.bar = 0; } return ['Radio off', 'Pulse FM 88.8', 'Tidewater Radio'][this.st]; }
