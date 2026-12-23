@@ -19,7 +19,7 @@ export class Pace {
       else if (!step([.56, .5, .42][this.level]) && this.level < 2) this.apply(++this.level);
       if (this.clk - (this.lu ?? -99) < 9) this.hold = Math.min(60, this.hold * 2.5); this.rest(1.1);
     }
-    else if (this.half && this.clk - this.hc > this.hw && (!timed || this.gpu < 20)) { this.half = false; this.hw = Math.min(900, this.hw * 3); this.hc = this.clk; this.rest(1.5); } /* now and then, see if 60 works after all */
+    else if (this.half && this.clk - this.hc > this.hw && (!timed || this.gpu < 10) && this.cpu < 6) { this.half = false; this.hw = Math.min(900, this.hw * 3); this.hc = this.clk; this.rest(1.5); } /* plenty of room at 30: see if 60 works after all */
     else if (spare) { if (sixty && this.clk - this.hc > 40) { this.hc = this.clk; this.note?.(false); } if ((this.up = (this.up || 0) + 1) > 2) { const hi = [this.k + (this.slim ? 0 : .1), .64, .56][this.level]; if (P.scale < hi - .01) P.setScale(Math.min(hi, P.scale + .06)); else if (this.level > 0) this.apply(--this.level); this.lu = this.clk; this.up = 0; R.length = 0; } this.wait = this.hold; } else this.wait = .8;
   }
 }
