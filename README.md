@@ -48,6 +48,7 @@ Then open http://localhost:8080.
 ## How it stays light
 
 - The world is drawn at a reduced size and rebuilt to full sharpness from earlier frames, using the motion of the camera and of each moving car, person and animal (`js/post.js`).
+- The game aims for 60 frames a second. If a thin laptop or phone cannot hold that, it settles on a steady 30 at full sharpness and remembers it (`js/pace.js`). **Low** quality is the choice for 60 on integrated graphics.
 - Shadows of trees and buildings are kept and reused; only moving things are redrawn (`js/shadows.js`).
 - A bare depth pass finds the front leaves, so each forest pixel is lit about once (`js/flora.js`).
 - All animals share one pose texture and are drawn in batches (`js/herd.js`).
@@ -64,7 +65,7 @@ Then open http://localhost:8080.
 | `build/` | Scripts that made the assets. The downloaded source files are not included; `credits.txt` says where they come from |
 | `tests/` | Browser tests with playwright-core and Chrome: `npm install`, then `npm test` |
 
-After changing anything in `assets/` or `lib/`, run `node build/release.mjs` so returning players get the new files.
+Before each push, run `node build/release.mjs`. It stamps the code and the offline copy with a new version, so returning players get the new files.
 
 ## Credits
 
