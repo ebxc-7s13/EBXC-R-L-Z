@@ -8,21 +8,22 @@ const DITHER = 'uniform float uFr;float ign(vec2 p){p+=5.588238*uFr;return fract
 export const wind = { value: 0 }, eye = { value: new THREE.Vector3() }, treeR = { value: 95 };
 
 function leafy(m, { bark = false, fade = true, sway = 1, back = .5 } = {}) {
+  const lf = { value: new THREE.Vector3(sway, back, fade ? 1 : 0) }; /* wind, light through the leaf, fades with distance */
   m.onBeforeCompile = s => { env(s);
-    Object.assign(s.uniforms, { uT: wind, uR: treeR, uE: eye });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao;varying float vA,vF,vTn;uniform float uT,uR;uniform vec3 uE;')
+    Object.assign(s.uniforms, { uT: wind, uR: treeR, uE: eye, uLf: lf });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao;varying float vA,vF,vTn;uniform float uT,uR;uniform vec3 uE,uLf;')
       .replace('#include <project_vertex>', `
         vec3 io=vec3(instanceMatrix[3]);float hh=length(vec3(instanceMatrix[1]));vec4 mw=instanceMatrix*vec4(transformed,1.);float bend=position.y*position.y;
-        mw.xz+=vec2(.8,.5)*(sin(uT*.9+io.x*.13+io.z*.07)*.5+.4)*bend*hh*.012*${sway.toFixed(2)};${bark ? '' : `mw.xyz+=vec3(sin(uT*2.7+mw.y*1.7+mw.x*1.1),cos(uT*3.1+mw.z*1.3)*.5,sin(uT*2.3+mw.x*1.9))*.035*${sway.toFixed(2)};`}
-        vTn=fract(sin(dot(io.xz,vec2(12.9,78.2)))*43758.5);vF=${fade ? 'smoothstep(uR-9.,uR,distance(io.xz,uE.xz))' : '0.'};vA=ao;vec4 mvPosition=viewMatrix*modelMatrix*mw;gl_Position=projectionMatrix*mvPosition;`)
+        mw.xz+=vec2(.8,.5)*(sin(uT*.9+io.x*.13+io.z*.07)*.5+.4)*bend*hh*.012*uLf.x;${bark ? '' : `mw.xyz+=vec3(sin(uT*2.7+mw.y*1.7+mw.x*1.1),cos(uT*3.1+mw.z*1.3)*.5,sin(uT*2.3+mw.x*1.9))*.035*uLf.x;`}
+        vTn=fract(sin(dot(io.xz,vec2(12.9,78.2)))*43758.5);vF=uLf.z*smoothstep(uR-9.,uR,distance(io.xz,uE.xz));vA=ao;vec4 mvPosition=viewMatrix*modelMatrix*mw;gl_Position=projectionMatrix*mvPosition;`)
       .replace('#include <worldpos_vertex>', '#if defined(USE_ENVMAP)||defined(USE_SHADOWMAP)\nvec4 worldPosition=modelMatrix*mw;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vA,vF,vTn;${DITHER}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vA,vF,vTn;uniform vec3 uLf;${DITHER}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\nif(vF>ign(gl_FragCoord.xy))discard;diffuseColor.rgb*=mix(.30,1.,vA);${bark ? '' : 'diffuseColor.rgb*=mix(vec3(.82,.90,.86),vec3(1.16,1.10,.95),vTn);'}`);
     if (!bark) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        {vec3 L=normalize((viewMatrix*vec4(${sunG},0.)).xyz),V=normalize(vViewPosition);float b=pow(clamp(dot(-V,L)*.6+.4,0.,1.),2.6)+.18;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*vec3(.23,.27,.27)*b*vA*vA*${back.toFixed(2)};}`);
+        {vec3 L=normalize((viewMatrix*vec4(${sunG},0.)).xyz),V=normalize(vViewPosition);float b=pow(clamp(dot(-V,L)*.6+.4,0.,1.),2.6)+.18;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*vec3(.23,.27,.27)*b*vA*vA*uLf.y;}`);
   };
-  m.customProgramCacheKey = () => 'leafy' + [bark, fade, sway, back]; return m;
+  m.customProgramCacheKey = () => 'leafy' + bark; return m;
 }
 // Leaves overlap many layers deep. A bare depth pass finds the front ones, so the costly lighting runs about once per pixel.
 const veils = new Map(); let exact = true;
