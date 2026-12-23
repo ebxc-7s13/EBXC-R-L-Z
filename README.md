@@ -10,7 +10,7 @@ An open-world 3D driving game that runs in the browser, on a computer or a phone
 
 ![The title screen](docs/title.jpg)
 
-> For adults. People and animals can be hit, and there is blood, which can be switched off in Settings. Children in the game stay inside fenced playgrounds and cannot be hurt.
+> For adults. People and animals can be hit, and there is blood, which can be switched off in Settings. Children in the game stay inside fenced playgrounds, cannot be hurt, and guns do not fire at them.
 
 ## What is in it
 
@@ -19,12 +19,16 @@ An open-world 3D driving game that runs in the browser, on a computer or a phone
 - **The Narrows**, 1.5 km of valley road between the two, with a stream, a waterfall and a railway trestle.
 - **The Meridian**, a cinema you can walk into. Look round, take a seat, and for $100 show a video from your own device on the big screen. The file is never uploaded.
 - Ways to earn: give people rides, take contracts, hit and run (and get away), jumps, drifts, near misses, speed cameras, new places, hidden lanterns, and a two-minute rampage in the park. The map lists all of them, and everything you can spend money on.
+- **22 guns with unlimited bullets**, from pistols and shotguns to a crossbow, a flamethrower and a rocket launcher. All of them are invented.
+- **Halyard**, a dock worker who swings between the towers on cables. Type SWING on foot.
+- **20 code words** that change the game: flying vehicles, a jetpack, slow motion, dancing crowds and more.
 - Ten invented film characters who need a lift or a favor.
 - 14 kinds of vehicle. Get out, walk up to any of them and drive it away.
 - Day and night, with mist, rain and thunderstorms that come and go.
 
 | | |
 |---|---|
+| ![Halyard swinging over a street](docs/halyard.jpg) | ![Aiming a carbine](docs/guns.jpg) |
 | ![The park gate](docs/gate.jpg) | ![Inside the cinema](docs/hall.jpg) |
 | ![A contract at the docks](docs/contract.jpg) | ![The map](docs/map.jpg) |
 | ![Bison beside the park road](docs/park-morning.jpg) | ![The city at night](docs/city-night.jpg) |
@@ -34,7 +38,7 @@ An open-world 3D driving game that runs in the browser, on a computer or a phone
 | | Computer | Phone or tablet |
 |---|---|---|
 | Drive or walk | W A S D or arrow keys | Buttons or stick at the bottom of the screen |
-| Handbrake | Space | Drift |
+| Handbrake, or jump on foot | Space | Drift, Jump |
 | Nitro, or run | Shift | Nitro, or push the stick fully |
 | Do what the prompt says | E | The amber button |
 | Get in or out | F | Get in, Get out |
@@ -43,6 +47,54 @@ An open-world 3D driving game that runs in the browser, on a computer or a phone
 | Weather, skip time, reset | K, T, R | Pause screen |
 | Pause, sound | P, M | Pause |
 | In the cinema | Space: pause. Arrows: skip and volume. F: fill the view | Tap the screen for the film controls |
+
+### Guns
+
+| | Computer | Phone or tablet |
+|---|---|---|
+| Take out or put away | Left Shift + G | The gun button at the top |
+| Change gun | Scroll, or 1 to 0 | Next |
+| Fire | Left click | Hold Fire, and slide to aim |
+| Aim | Right click | Aim |
+
+### Halyard
+
+| | Computer | Phone or tablet |
+|---|---|---|
+| Become Halyard, or stop | Type SWING on foot | Pause, Codes and controls, SWING |
+| Swing | Hold Space in the air, let go to launch | Hold Jump in the air, let go to launch |
+| Zip to the point you look at | Q or right click | Zip |
+| Dive | Shift in the air | Run in the air |
+| Run along or up a wall | Fly into it with W held. Space jumps off | Fly into it with the stick forward. Jump leaves it |
+
+### Codes
+
+Type the word while playing, or press it under **Codes and controls** in the main menu or the pause screen. Type it again to switch it off.
+
+| Code | What it does |
+|---|---|
+| SWING | Become Halyard and cross the city on cables |
+| BOUNCE | Jump six meters high |
+| JETPACK | Hold Space to fly on foot |
+| ARMOR | Nothing hurts you or your vehicle |
+| ARSENAL | Draw your guns |
+| BANG | Every bullet explodes |
+| SKYWARD | Vehicles fly. Hold Space to rise |
+| ZOOM | Nitro never runs out |
+| VALET | A random vehicle is delivered to you |
+| OVERHAUL | Repair your vehicle on the spot |
+| BULLION | Paint your vehicle gold |
+| LAWLESS | The police look away |
+| WARRANT | Full wanted level, right now |
+| SLOWMO | Slow motion |
+| LOWGRAV | Gravity like the moon |
+| DISCO | Everybody dances |
+| JUBILEE | Confetti instead of blood |
+| OPENROAD | No traffic |
+| STORM | Heavy rain at night |
+| SUNSHINE | Clear sky at noon |
+
+![The list of codes](docs/codes.jpg)
 
 The phone version works upright and sideways. For full screen on an iPhone, open the page in Safari, tap Share, then Add to Home Screen.
 
