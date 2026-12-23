@@ -53,12 +53,14 @@ if(envp<.5)c+=vec3(60.,46.,30.)*smoothstep(.99985,.99993,mu)*smoothstep(-.02,.03
 {float s=max(dot(d,uSun),0.);vec3 hz=mix(uHz,uHg,(.18+.82*pow(s,5.))*(1.-uNight*.7));c=mix(c,hz,clamp(uMist*1.25,0.,1.)*exp(-max(d.y,0.)*3.6));}if(d.y<0.)c=mix(hor*.8,envp>.5?mix(vec3(.006,.007,.009),vec3(.11,.12,.055),day):uHz,smoothstep(0.,-.08,d.y));
 if(envp>.5){float a=atan(d.z,d.x);float t=.05+.13*n3(vec3(a*9.,1.,2.))+.07*n3(vec3(a*40.,5.,2.));c=mix(mix(vec3(.003,.004,.004),vec3(.05,.065,.028),day)*(.6+1.2*pow(mu,2.)),c,smoothstep(t-.012,t+.012,d.y));}
 gl_FragColor=vec4(c,1.);}`;
+// The filters that turn the sky into soft light take a graphics driver seconds to translate. Asked for at the very start, that time is spent while files download.
+let early = null; export const primeSky = R => { const pm = new THREE.PMREMGenerator(R), rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter }); early = { pm, pr: pm.fromCubemap(rt.texture) }; rt.dispose(); };
 export class Env {
   constructor(R, scene, q, sun) { this.slim = q.slim;
     this.R = R; this.scene = scene; this.sun = sun; this.hour = 16.2; this.speed = 0; this.over = 0; this.mist = 0; this.exposure = .8; const u = this.u = { envp: { value: 0 }, uTrue: { value: v3(0, 1, 0) }, uMoon: { value: v3(.42, .55, -.72).normalize() }, ...ENV };
     const m = new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: DECL + SKY }); m.onBeforeCompile = () => { }; const s = this.s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), m));
     const mk = (z, f) => { const rt = new THREE.WebGLCubeRenderTarget(z, { ...f, generateMipmaps: false, minFilter: THREE.LinearFilter }), c = new THREE.CubeCamera(.1, 50, rt); c.coordinateSystem = R.coordinateSystem; c.updateCoordinateSystem(); c.updateMatrixWorld(true); return { rt, c }; };
-    this.sky = mk(q.cube, HDR(R)); this.em = mk(128, { type: THREE.HalfFloatType }); this.pm = new THREE.PMREMGenerator(R); this.hemi = new THREE.HemisphereLight('#a9c8f5', '#6a6038', .8); scene.add(this.hemi); this.face = 0; this.last = -99; this.apply(); this.full();
+    this.sky = mk(q.cube, HDR(R)); this.em = mk(128, { type: THREE.HalfFloatType }); this.pm = early?.pm ?? new THREE.PMREMGenerator(R); this.pr = early?.pr; this.hemi = new THREE.HemisphereLight('#a9c8f5', '#6a6038', .8); scene.add(this.hemi); this.face = 0; this.last = -99; this.apply(); this.full();
   }
   draw(o, f, e, a = 0, n = 1) { const R = this.R, t = R.getRenderTarget(), tm = R.toneMapping, z = o.rt.width; o.rt.scissorTest = n > 1; o.rt.scissor.set(0, Math.floor(z * a / n), z, Math.ceil(z / n)); R.toneMapping = 0; this.u.envp.value = e; R.setRenderTarget(o.rt, f); R.render(this.s, o.c.children[f]); R.setRenderTarget(t); R.toneMapping = tm; }
   full() { for (let i = 0; i < 6; i++)this.draw(this.sky, i, 0); this.scene.background = this.sky.rt.texture; this.bakeEnv(); }

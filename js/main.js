@@ -12,7 +12,7 @@ import { FX } from './fx.js';
 import { Sound } from './audio.js';
 import { Props } from './props.js';
 import { Post } from './post.js';
-import { Env, ENV, CY } from './env.js';
+import { Env, ENV, CY, primeSky } from './env.js';
 import { City } from './city.js';
 import { generate, AV, ST, blockRect } from './citygen.js';
 import { People } from './people.js';
@@ -57,7 +57,7 @@ async function boot() {
   $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); if ($('gone')) return; document.exitPointerLock?.(); const d = document.createElement('div'); d.id = 'gone'; d.innerHTML = '<h2>The graphics were reset</h2><p>Your device closed the game to free up memory. Settings and discoveries are saved.</p><button>Reload the game</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.append(d); d.querySelector('button').focus(); });
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; document.body.classList.add(device.kind); cfg.small = device.touch && save.q === 'low'; $('lt').textContent = device.phone ? 'Loading the phone version' : device.touch ? 'Loading the tablet version' : 'Opening the park gates'; initGPU(R, save.q === 'low' ? 1024 : 4096); R.info.autoReset = false;
   onProgress(p => { const b = $('bar'); if (b) b.firstChild.style.width = p * 88 + '%'; });
-  const [D] = await Promise.all([loadAll(), RAPIER.init(), Promise.all(['800 40px "National Park"', '800 40px Orbitron', '40px Monoton', '40px Pacifico', '40px Audiowide', '40px "League Gothic"', '800 40px "Noto Sans JP"'].map(f => document.fonts?.load(f, f.includes('Noto') ? 'ラーメン寿司' : undefined).catch(() => 0)))]);
+  const files = Promise.all([loadAll(), RAPIER.init(), Promise.all(['800 40px "National Park"', '800 40px Orbitron', '40px Monoton', '40px Pacifico', '40px Audiowide', '40px "League Gothic"', '800 40px "Noto Sans JP"'].map(f => document.fonts?.load(f, f.includes('Noto') ? 'ラーメン寿司' : undefined).catch(() => 0)))]); await new Promise(r => setTimeout(r, 30)); primeSky(R); const [D] = await files;
   $('lt').textContent = 'Planting 25,000 trees'; await new Promise(r => setTimeout(r, 30));
   const q = { ...QUALITY[save.q], ...(device.phone && save.q === 'low' ? { traffic: 34, walkers: 54, grass: 10000, crowdR: 66, treeR: 50, treeR0: 9, treeR1: 20, cube: 256, k: .62, loop: 7, herd: .42 } : {}) }; if (slim && !device.touch) { q.mp = Math.min(q.mp, 1.3); q.px = .85; q.shadow = Math.min(q.shadow, 2048); q.cube = Math.min(q.cube, 768); q.grass = Math.round(q.grass * .75); q.slim = true; } const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .2, 6000), world = new World(); world.build(scene, D.T, q, R); const sky = new Env(R, scene, q, world.sun); let fn = 0;
   const phys = new RAPIER.World({ x: 0, y: -10.8, z: 0 });
