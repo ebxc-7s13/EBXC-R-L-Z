@@ -6,7 +6,7 @@
 @font-face{font-family:"Monoton";src:url(../fonts/monoton.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Pacifico";src:url(../fonts/pacifico.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Audiowide";src:url(../fonts/audiowide.woff2) format("woff2");font-weight:400;font-display:swap}
-/* Blackpine. Two families: League Gothic for anything that belongs on a film poster, National Park for anything you read.
+/* R L Z. Two families: League Gothic for anything that belongs on a film poster, National Park for anything you read.
    Colours come from the road at night: moonlit white, sodium lamps, tail lights, and the green-black of pines. */
 :root{color-scheme:dark;--moon:#e8f1ee;--fog:#9dbab5;--sodium:#ffc247;--tail:#e5382a;--pine:#0f2c2b;--pine2:#1b4441;--ink:#07191b;--ok:#7fe3a4;
   --poster:"League Gothic","Arial Narrow",Impact,sans-serif;--text:"National Park","Trebuchet MS",sans-serif}
@@ -21,7 +21,8 @@ h1,h2,h3{font-family:var(--poster);font-weight:400;line-height:.92;margin:0;text
 
 /* ---------- loading: the title card before the picture starts */
 #load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;background:#000;transition:opacity .9s;text-align:center;padding:24px}
-#load h1{font-size:clamp(84px,24vmin,220px);letter-spacing:.01em}
+#load h1{font-size:clamp(72px,18vmin,170px)}.logo{display:block;height:auto}#load .logo{width:min(52vmin,440px)}
+.by{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0;font:400 clamp(20px,3.1vh,28px)/1.1 var(--poster);color:var(--sodium)}.by span+span{color:var(--moon)}#load .by{justify-content:center;margin-top:8px}
 #lt{color:var(--fog)}
 #bar{width:min(300px,70vw);height:4px;background:#ffffff26;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--sodium)}
 
@@ -34,8 +35,8 @@ body.title{--lb:clamp(34px,8.5vh,92px)}body.scene{--lb:clamp(26px,7vh,76px)}
 #menu::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030d0fd9 0,#030d0f8c 30%,#030d0f00 60%);pointer-events:none}
 #line{position:absolute;top:var(--lb);bottom:var(--lb);left:clamp(20px,5vw,84px);width:12px;border:solid var(--sodium);border-width:0 4px;opacity:.95}
 .page{position:absolute;top:var(--lb);bottom:var(--lb);left:calc(clamp(20px,5vw,84px) + 40px);width:min(560px,calc(100vw - 100px));display:flex;flex-direction:column;justify-content:safe center;gap:clamp(14px,3vh,30px)}
-#home h1{font-size:clamp(92px,min(35vh,21vw),380px);line-height:.8;margin-left:-.03em;white-space:nowrap}
-#home h1 small{display:block;font-size:.3em;line-height:1.05;color:var(--sodium);margin:.18em 0 0 .06em}
+#home{gap:clamp(10px,2.2vh,22px)}#mast{display:flex;align-items:center;gap:clamp(18px,2.4vw,40px)}#mast .logo{width:clamp(150px,min(44vh,26vw),440px);margin-left:-6px;filter:drop-shadow(0 10px 26px #000c)}
+#home h1{font-size:clamp(72px,min(26vh,16vw),290px);line-height:.8;white-space:nowrap}
 nav{display:flex;flex-direction:column;align-items:flex-start;gap:0}
 nav button{font:400 clamp(30px,5.4vh,50px)/1.12 var(--poster);position:relative;padding:2px 14px 2px 0;transition:color .15s,transform .18s}
 nav button::before{content:"";position:absolute;left:-46px;top:50%;width:34px;height:4px;margin-top:-2px;background:var(--sodium);transform:scaleX(0);transform-origin:0 50%;transition:transform .18s}
@@ -99,7 +100,7 @@ body.scene #hud>:not(#say):not(#pop):not(#hint):not(#use){opacity:0}#hud>*{trans
 #gone{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--ink)}#gone h2{font-size:56px}#gone p{margin:0;max-width:38ch;color:var(--fog)}#gone button{background:var(--sodium);color:var(--ink);font:400 28px/1 var(--poster);padding:12px 26px}
 
 @media(max-width:900px){#rating{display:none}}
-@media(max-height:620px){#prefs .keys{display:none}#home h1{font-size:clamp(64px,min(28vh,20vw),170px)}}
+@media(max-height:620px){#prefs .keys{display:none}#home h1{font-size:clamp(56px,min(26vh,16vw),150px)}}
 @media(max-width:900px),(max-height:520px){#gm{grid-template-columns:minmax(0,1fr) minmax(210px,34%);gap:8px 10px}#gm h2{font-size:34px}#gl h3{font-size:25px}}
 @media(max-width:640px){#gm{grid-template:auto minmax(0,1fr) minmax(0,.9fr)/minmax(0,1fr)}}
 

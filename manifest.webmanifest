@@ -1,7 +1,7 @@
 {
-  "name": "Blackpine: Roadkill",
-  "short_name": "Blackpine",
-  "description": "Open-world 3D driving game: a neon city and a mountain national park.",
+  "name": "R L Z",
+  "short_name": "R L Z",
+  "description": "Open-world 3D game: a neon city, a mountain national park, guns, contracts and a swinging hero.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
