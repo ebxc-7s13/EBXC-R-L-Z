@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { loadGPU, grab } from './texgpu.js';
 export const A = 'assets/';
+/* send only the first n entries of a per-copy buffer to the graphics chip, and nothing at all when there are none */
+export const sent = (a, n) => { const b = a.data || a; b.clearUpdateRanges(); if (n > 0) { b.addUpdateRange(0, n * (a.data ? b.stride : a.itemSize)); b.needsUpdate = true; } };
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };

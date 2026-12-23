@@ -1,6 +1,6 @@
 // The small things: knockable furniture, hydrants, contact shadows, light glow, pigeons, umbrellas.
 import * as THREE from 'three';
-import { clamp, lerp, damp } from './lib.js';
+import { sent, clamp, lerp, damp } from './lib.js';
 import { env, ENV, CY } from './env.js';
 import { KERB } from './citygen.js';
 import { G } from './vehicle.js';
@@ -14,7 +14,7 @@ const mesh = (g, m, order) => { const o = new THREE.Mesh(g, m); m.onBeforeCompil
 export class Blobs {
   constructor(scene, n = 170) { this.n = n; this.c = 0; const g = this.g = quad(); this.a = inst(g, n, 0, { iP: 4, iS: 3 }); scene.add(this.m = mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'attribute vec4 iP;attribute vec3 iS;varying vec2 u;varying float k;void main(){u=position.xy;k=iS.z;float c=cos(iP.w),s=sin(iP.w);vec2 q=position.xy*iS.xy;vec4 v=viewMatrix*vec4(iP.x+c*q.x+s*q.y,iP.y+.025,iP.z-s*q.x+c*q.y,1.);gl_Position=projectionMatrix*v;}', fragmentShader: 'varying vec2 u;varying float k;void main(){vec2 d=abs(u);float a=(1.-smoothstep(.3,1.,d.x))*(1.-smoothstep(.45,1.,d.y));gl_FragColor=vec4(0.,0.,0.,a*k);}', side: 2 }), 3)); }
   add(x, y, z, yaw, w, l, k) { if (this.c >= this.n) return; const i = this.c++; this.a.iP.setXYZW(i, x, y, z, yaw); this.a.iS.setXYZ(i, w, l, k); }
-  flush() { this.g.instanceCount = this.c; this.m.visible = this.c > 0; this.a.iP.needsUpdate = this.a.iS.needsUpdate = true; this.c = 0; }
+  flush() { this.g.instanceCount = this.c; this.m.visible = this.c > 0; sent(this.a.iP, this.c); sent(this.a.iS, this.c); this.c = 0; }
 }
 // Lens glow around lamps, and faint cones of lit air beneath them
 export class Glow {
@@ -24,7 +24,7 @@ export class Glow {
   }
   add(x, y, z, s, r, g, b) { if (this.c >= this.n) return; const i = this.c++; this.a.iP.setXYZW(i, x, y, z, s); this.a.iC.setXYZ(i, r, g, b); }
   lamp(x, y, z) { if (this.cc < 26) this.ca.iP.setXYZ(this.cc++, x, y, z); }
-  flush(k) { this.g.instanceCount = this.c; this.m.visible = this.c > 0; this.a.iP.needsUpdate = this.a.iC.needsUpdate = true; this.c = 0; this.cg.instanceCount = this.cc; this.cm.visible = this.cc > 0; this.cm.material.uniforms.k.value = k; this.ca.iP.needsUpdate = true; this.cc = 0; }
+  flush(k) { this.g.instanceCount = this.c; this.m.visible = this.c > 0; sent(this.a.iP, this.c); sent(this.a.iC, this.c); this.c = 0; this.cg.instanceCount = this.cc; this.cm.visible = this.cc > 0; this.cm.material.uniforms.k.value = k; sent(this.ca.iP, this.cc); this.cc = 0; }
 }
 class Birds {
   constructor(scene, city, cits, snd) {
@@ -44,7 +44,7 @@ class Birds {
         else { b.t -= dt; if (b.t < 0) { b.t = R(.3, 1.8); const r = Math.random(); b.sp = r < .4 ? R(.25, .55) : 0; b.pe = r > .6; if (b.sp) b.yaw = Math.hypot(b.x - f.x, b.z - f.z) > 2.6 ? Math.atan2(f.x - b.x, f.z - b.z) : b.yaw + R(-1.2, 1.2); } if (b.sp) { b.x += Math.sin(b.yaw) * b.sp * dt; b.z += Math.cos(b.yaw) * b.sp * dt; b.y = this.c.height(b.x, b.z); } b.pk = b.pe ? Math.max(0, Math.sin(ENV.uClock.value * 9 + b.ph)) : b.sp ? .25 + .25 * Math.sin(ENV.uClock.value * 16 + b.ph) : 0; }
         this.a.iP.setXYZW(n, b.x, b.y, b.z, b.yaw); this.a.iF.setXYZ(n++, b.ph, b.fl, b.pk);
       } }
-    this.g.instanceCount = n; this.m.visible = n > 0; this.a.iP.needsUpdate = this.a.iF.needsUpdate = true;
+    this.g.instanceCount = n; this.m.visible = n > 0; sent(this.a.iP, n); sent(this.a.iF, n);
   }
 }
 const KN = { cone: [.2, .62, 3], bin: [.28, 1, 18], hydrant: [.18, .7, 70], mail: [.3, 1.4, 60], bench: [.85, .95, 45], planter: [.7, .9, 130], table: [.95, .8, 16], news: [.28, 1.1, 22], meter: [.09, 1.3, 12], barrier: [.85, 1.05, 14], bags: [.5, .55, 9], crate: [.38, .62, 10], vend: [.5, 1.9, 160], rack: [1.1, .7, 30], lamp: [.13, 7.3, 120], parasol: [.8, 2.4, 14] };
@@ -63,11 +63,11 @@ export class Street {
   clear() { while (this.dyn.length) this.drop(this.dyn[0]); this.jets = []; for (const f of this.birds.f) f.on = false; }
   update(dt, me, cam, fwd, on, rain) {
     const c = cam.position, night = ENV.uNight.value; for (let i = this.dyn.length - 1; i >= 0; i--) { const d = this.dyn[i], p = d.b.translation(); if (Math.hypot(p.x - c.x, p.z - c.z) > 130) { this.drop(d); continue; } }
-    const cnt = {}; for (const d of this.dyn) { const m = this.dm[d.t] ??= (() => { const o = new THREE.InstancedMesh(d.F.m.geometry, d.F.m.material, 27); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; this.scene.add(o); return o; })(), p = d.b.translation(), r = d.b.rotation(), i = cnt[d.t] = (cnt[d.t] ?? -1) + 1; m.setMatrixAt(i, M.compose(V.set(p.x, p.y, p.z), Q.set(r.x, r.y, r.z, r.w), S.setScalar(d.e.s))); } S.setScalar(1); for (const t in this.dm) { const m = this.dm[t]; m.count = (cnt[t] ?? -1) + 1; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
+    const cnt = {}; for (const d of this.dyn) { const m = this.dm[d.t] ??= (() => { const o = new THREE.InstancedMesh(d.F.m.geometry, d.F.m.material, 27); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; this.scene.add(o); return o; })(), p = d.b.translation(), r = d.b.rotation(), i = cnt[d.t] = (cnt[d.t] ?? -1) + 1; m.setMatrixAt(i, M.compose(V.set(p.x, p.y, p.z), Q.set(r.x, r.y, r.z, r.w), S.setScalar(d.e.s))); } S.setScalar(1); for (const t in this.dm) { const m = this.dm[t]; m.count = (cnt[t] ?? -1) + 1; m.visible = m.count > 0; sent(m.instanceMatrix, m.count); }
     for (let i = this.jets.length - 1; i >= 0; i--) { const j = this.jets[i]; j.t -= dt; if (j.t < 0) { this.jets.splice(i, 1); continue; } const d = Math.hypot(j.x - c.x, j.z - c.z); if (d > 90) continue; const k = Math.min(1, j.t / 4); if (Math.random() < dt * 60) for (let q = 0; q < 2; q++)this.fx.puff({ x: j.x, y: j.y + .3 + q * .3, z: j.z }, { x: R(-.9, .9), y: R(8, 12) * k, z: R(-.9, .9) }, .10, 1.5, [.78, .86, .94], .34, R(1, 1.5), -9); this.snd.jet = Math.max(this.snd.jet || 0, clamp(1 - d / 45) * k); }
     if (on) { // lamps
       if (night > .25) { const L = this.city.by.lamp.vis; for (const e of L) { const el = e.M.elements, x = el[12] + el[8] * 2.3 + el[4] * 7.36, y = el[13] + 7.34, z = el[14] + el[10] * 2.3, d = Math.hypot(x - c.x, z - c.z); if (d > 170) continue; this.glow.add(x, y, z, .85, 1.5 * night, 1.15 * night, .72 * night); if (d < 62) this.glow.lamp(x, y, z); } }
     } this.glow.flush(night * (.55 + rain * 1.1)); this.birds.update(dt, me.pos, me.vel, fwd, on, 1 - night); this.blob.flush();
-    let n = 0; if (rain > .3 && on) for (const w of this.cits.walk) { if (n >= 46) break; const p = w.p; if (p.rag || w.nerve < .42 || p.clip === 'run' || w.mode === 'down') continue; if ((p.x - c.x) ** 2 + (p.z - c.z) ** 2 > 3600) continue; const s = Math.sin(p.yaw), k = Math.cos(p.yaw); this.um.setMatrixAt(n++, M.compose(V.set(p.x + k * .12 + s * .16, p.y + 2.12, p.z - s * .12 + k * .16), Q.setFromAxisAngle(V2.set(k, 0, -s), .10), S)); } this.um.count = n; this.um.visible = n > 0; this.um.instanceMatrix.needsUpdate = true;
+    let n = 0; if (rain > .3 && on) for (const w of this.cits.walk) { if (n >= 46) break; const p = w.p; if (p.rag || w.nerve < .42 || p.clip === 'run' || w.mode === 'down') continue; if ((p.x - c.x) ** 2 + (p.z - c.z) ** 2 > 3600) continue; const s = Math.sin(p.yaw), k = Math.cos(p.yaw); this.um.setMatrixAt(n++, M.compose(V.set(p.x + k * .12 + s * .16, p.y + 2.12, p.z - s * .12 + k * .16), Q.setFromAxisAngle(V2.set(k, 0, -s), .10), S)); } this.um.count = n; this.um.visible = n > 0; sent(this.um.instanceMatrix, n);
   }
 }

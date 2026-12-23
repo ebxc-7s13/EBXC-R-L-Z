@@ -1,7 +1,7 @@
 // Crowds of realistic people: baked skeletal animation, drawn with instancing, plus ragdolls.
 // Characters and motion: Microsoft Rocketbox (MIT).
 import * as THREE from 'three';
-import { clamp, lerp, get, tex, bin } from './lib.js';
+import { sent, clamp, lerp, get, tex, bin } from './lib.js';
 import { env, ENV } from './env.js';
 import { G } from './vehicle.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), M = () => new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0);
@@ -33,7 +33,7 @@ export class People {
       mat.onBeforeCompile = s => { env(s); Object.assign(s.uniforms, un); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SKIN).replace('#include <beginnormal_vertex>', 'mat4 pm=pose();mat3 ym=yaw();vec3 objectNormal=normalize(ym*(mat3(pm)*normal));').replace('#include <begin_vertex>', 'vec3 transformed=ym*((pm*vec4(position,1.)).xyz*iB.z)+iP.xyz;vSk=step(.6667,uv.x)*step(.5,uv.y);');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSk;').replace('#include <roughnessmap_fragment>', 'float skn=vSk*smoothstep(.02,.16,diffuseColor.r-diffuseColor.b);float roughnessFactor=mix(roughness,.46,skn);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.55,.16,.09)*skn*uSunC*.10*clamp(dot(geometryNormal,(viewMatrix*vec4(uSun,0.)).xyz)*.5+.5,0.,1.);'); }; mat.customProgramCacheKey = () => 'person';
       dm.onBeforeCompile = s => { Object.assign(s.uniforms, un); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SKIN).replace('#include <begin_vertex>', 'mat4 pm=pose();vec3 transformed=yaw()*((pm*vec4(position,1.)).xyz*iB.z)+iP.xyz;vSk=0.;'); }; dm.customProgramCacheKey = () => 'personD';
-      A.lod = [...p.lod, null].map((e, L) => { const [c, o, src] = e ? [...e, b] : [...this.far.j[n], this.far.b], cap = [14, 26, 40, 70][L], g = new THREE.InstancedBufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(new THREE.BufferAttribute(new Uint16Array(src, o, c).slice(), 1)); const I = { iP: new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), iA: new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), iB: new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4) }; for (const k in I) { I[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, I[k]); } g.instanceCount = 0; const m = new THREE.Mesh(g, mat); m.customDepthMaterial = dm; m.frustumCulled = false; m.castShadow = L < 2; m.receiveShadow = true; m.visible = false; scene.add(m); return { m, g, I, cap, n: 0 }; });
+      A.lod = [...p.lod, null].map((e, L) => { const [c, o, src] = e ? [...e, b] : [...this.far.j[n], this.far.b], cap = [14, 26, 40, 70][L], g = new THREE.InstancedBufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(new THREE.BufferAttribute(new Uint16Array(src, o, c).slice(), 1)); const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * 12), 12), at3 = o => new THREE.InterleavedBufferAttribute(ib, 4, o), I = { iP: at3(0), iA: at3(4), iB: at3(8) }; ib.setUsage(THREE.DynamicDrawUsage); for (const k in I) g.setAttribute(k, I[k]); g.instanceCount = 0; const m = new THREE.Mesh(g, mat); m.customDepthMaterial = dm; m.frustumCulled = false; m.castShadow = L < 2; m.receiveShadow = true; m.visible = false; scene.add(m); return { m, g, I, cap, n: 0 }; });
       const gone = function () { this.array = null; }; for (const k in at) at[k].onUpload(gone); for (const l of A.lod) { l.g.index.onUpload(gone); l.g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); } return this.av[n] = A;
   }
   // Pose a skeleton from local rotations; fills world matrices.
@@ -61,7 +61,7 @@ export class People {
       l.I.iP.setXYZW(i, p.x, p.y, p.z, p.yaw); if (p.dyn) { l.I.iA.setXYZW(i, -p.dyn, -p.dyn, 0, 0); l.I.iB.setXYZW(i, 0, 0, p.s, 0); continue; }
       const k = p.A.clips[p.clip], f = ((p.t / k.T) % 1 + 1) % 1 * k.N, a = Math.floor(f) % k.N; l.I.iA.setXYZW(i, k.r + a, k.r + (a + 1) % k.N, L < 2 ? f - Math.floor(f) : 0, 0); let o = 0, w = 0; if (p.fade > 0 && p.old && L < 2) { const e = p.A.clips[p.old]; o = e.r + Math.floor(((p.oldT / e.T) % 1 + 1) % 1 * e.N) % e.N; w = clamp(p.fade); } l.I.iB.setXYZW(i, o, p.lean || 0, p.s, w);
     }
-    for (const n in this.av) for (const l of this.av[n].lod) { l.g.instanceCount = l.n; l.m.visible = l.n > 0; if (l.n) for (const k in l.I) { const a = l.I[k]; a.clearUpdateRanges(); a.addUpdateRange(0, l.n * 4); a.needsUpdate = true; } } if (this.dirty) { this.dT.needsUpdate = true; this.dirty = false; }
+    for (const n in this.av) for (const l of this.av[n].lod) { l.g.instanceCount = l.n; l.m.visible = l.n > 0; sent(l.I.iP, l.n); } if (this.dirty) { this.dT.needsUpdate = true; this.dirty = false; }
   }
   // Knocked over: swap the baked pose for jointed bodies.
   ragdoll(R, phys, p, vfn) {

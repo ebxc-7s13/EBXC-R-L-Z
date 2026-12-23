@@ -31,9 +31,9 @@ export class Props {
     for (const o of [-W, W]) { const q = world.at(42, o); phys.createCollider(R.ColliderDesc.cylinder(3, .36).setTranslation(q.x, q.y + 3, q.z).setCollisionGroups(G.world)); }
     this.v = new THREE.Vector3();
   }
-  update(car, onHit) {
+  update(car, onHit, eye) {
     for (const o of this.list) {
-      const dx = o.x - car.pos.x, dz = o.z - car.pos.z, d2 = dx * dx + dz * dz;
+      const dx = o.x - car.pos.x, dz = o.z - car.pos.z, d2 = dx * dx + dz * dz, sees = (o.x - eye.x) ** 2 + (o.z - eye.z) ** 2 < 52900; if (o.g.visible !== sees) o.g.visible = sees; /* a road sign is a speck beyond 230 m */
       if (!o.body) { if (d2 > 30 || car.vel.length() < 2.5) continue; car.toLocal(o.home, this.v); if (Math.abs(this.v.x) < .95 + o.rad && this.v.z < 2.45 + car.speed * .02 + o.rad * .4 && this.v.z > -2.3) { o.g.userData.still = false; shade.dirty = true; const b = o.body = this.phys.createRigidBody(this.R.RigidBodyDesc.dynamic().setTranslation(o.home.x, o.home.y, o.home.z).setRotation(o.hq).setLinearDamping(.1).setAngularDamping(.4)); this.phys.createCollider(this.R.ColliderDesc.cuboid(o.rad * .8, o.h / 2, .06).setTranslation(0, o.h / 2, 0).setMass(o.m).setFriction(.8).setCollisionGroups(G.prop), b); const v = car.vel, k = Math.random(); b.setLinvel({ x: v.x * 1.02, y: 2 + v.length() * .13, z: v.z * 1.02 }, true); b.setAngvel({ x: v.z * .35 + k, y: (k - .5) * 9, z: -v.x * .35 }, true); onHit(o, v.length()); } }
       else { if (d2 > 260 ** 2) { this.phys.removeRigidBody(o.body); o.body = null; o.g.userData.still = shade.dirty = true; o.g.position.copy(o.home); o.g.quaternion.copy(o.hq); o.x = o.home.x; o.z = o.home.z; continue; } if (o.body.isSleeping()) continue; const t = o.body.translation(), r = o.body.rotation(); o.g.position.set(t.x, t.y, t.z); o.g.quaternion.set(r.x, r.y, r.z, r.w); o.x = t.x; o.z = t.z; }
     }

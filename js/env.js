@@ -54,7 +54,7 @@ if(envp<.5)c+=vec3(60.,46.,30.)*smoothstep(.99985,.99993,mu)*smoothstep(-.02,.03
 if(envp>.5){float a=atan(d.z,d.x);float t=.05+.13*n3(vec3(a*9.,1.,2.))+.07*n3(vec3(a*40.,5.,2.));c=mix(mix(vec3(.003,.004,.004),vec3(.05,.065,.028),day)*(.6+1.2*pow(mu,2.)),c,smoothstep(t-.012,t+.012,d.y));}
 gl_FragColor=vec4(c,1.);}`;
 export class Env {
-  constructor(R, scene, q, sun) {
+  constructor(R, scene, q, sun) { this.slim = q.slim;
     this.R = R; this.scene = scene; this.sun = sun; this.hour = 16.2; this.speed = 0; this.over = 0; this.mist = 0; this.exposure = .8; const u = this.u = { envp: { value: 0 }, uTrue: { value: v3(0, 1, 0) }, uMoon: { value: v3(.42, .55, -.72).normalize() }, ...ENV };
     const m = new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: DECL + SKY }); m.onBeforeCompile = () => { }; const s = this.s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), m));
     const mk = (z, f) => { const rt = new THREE.WebGLCubeRenderTarget(z, { ...f, generateMipmaps: false, minFilter: THREE.LinearFilter }), c = new THREE.CubeCamera(.1, 50, rt); c.coordinateSystem = R.coordinateSystem; c.updateCoordinateSystem(); c.updateMatrixWorld(true); return { rt, c }; };
@@ -66,7 +66,7 @@ export class Env {
   // A small reflection probe that follows the player, so paint and glass pick up nearby neon
   probe(pos, mats, on) {
     const R = this.R; if (!this.pb) { const rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false }), c = new THREE.CubeCamera(.6, 900, rt); c.coordinateSystem = R.coordinateSystem; c.updateCoordinateSystem(); c.children.forEach(k => k.layers.set(1)); this.pb = { rt, c, f: 0, w: 0 }; }
-    const b = this.pb; if (!on) { if (b.on) { b.on = false; for (const m of mats) m.envMap = null; } return; } b.k = (b.k || 0) + 1; if (b.f === 0 && b.on && b.k < 150 && Math.hypot(pos.x - b.c.position.x, pos.z - b.c.position.z) < 7) return; if (b.k & 1 && b.on) return; if (b.f === 0) { b.k = 0; b.c.position.copy(pos); b.c.position.y += 1.3; b.c.updateMatrixWorld(true); }
+    const b = this.pb; if (!on) { if (b.on) { b.on = false; for (const m of mats) m.envMap = null; } return; } b.k = (b.k || 0) + 1; if (b.f === 0 && b.on && b.k < 150 && Math.hypot(pos.x - b.c.position.x, pos.z - b.c.position.z) < (this.slim ? 16 : 7)) return; if (b.on && b.k % (this.slim ? 3 : 2)) return; if (b.f === 0) { b.k = 0; b.c.position.copy(pos); b.c.position.y += 1.3; b.c.updateMatrixWorld(true); }
     if (b.f < 6) { const t = R.getRenderTarget(), sh = R.shadowMap.autoUpdate, tm = R.toneMapping; R.toneMapping = 0; R.shadowMap.autoUpdate = false; const k = b.c.children[b.f]; k.matrixWorldInverse.copy(k.matrixWorld).invert(); R.setRenderTarget(b.rt, b.f); R.clear(); R.render(this.scene, k); R.setRenderTarget(t); R.shadowMap.autoUpdate = sh; R.toneMapping = tm; b.f++; return; }
     const sh = R.shadowMap.enabled; b.pr = this.pm.fromCubemap(b.rt.texture, b.pr); b.f = 0; b.on = true; for (const m of mats) m.envMap = b.pr.texture;
   }
