@@ -61,6 +61,8 @@ Then open http://localhost:8080.
 - All animals share one pose texture and are drawn in batches (`js/herd.js`).
 - Textures are compressed on the graphics card while loading (`js/texgpu.js`).
 - A crash only recalculates the panels that moved (`js/carmodel.js`), and inside the cinema the whole city stops being drawn (`js/main.js`).
+- Small car parts are joined into one piece, so a car takes about 10 drawing steps instead of 33 (`js/carmodel.js`).
+- Shaders are prepared in the background and anything not ready yet is left out for a moment, so new things do not freeze the picture (`js/warm.js`).
 - The picture size follows the measured load of the graphics chip (`js/pace.js`).
 
 ## Folders

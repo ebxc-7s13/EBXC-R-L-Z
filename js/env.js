@@ -16,6 +16,8 @@ vec3 cityLight(vec3 p,vec3 n){vec2 c=(p.xz-uCityR.xy)*uCityR.z;if(uCityR.w<=0.||
 #endif
 `;
 const C = THREE.ShaderChunk;
+/* headlights are the only lamps with a range: whatever stands closer than 9 m gets no more light than at 9 m, so people and walls at the bumper keep their colours */
+C.lights_pars_begin = C.lights_pars_begin.replace('pow( lightDistance, decayExponent )', 'pow( max( lightDistance, 9. ), decayExponent )');
 C.common = C.common + DECL;
 C.normal_fragment_maps = C.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0', 'nmZ( texture2D( normalMap, vNormalMapUv ) )');
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogP;\n#endif';
