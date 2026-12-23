@@ -1,0 +1,9 @@
+import {open} from './play.mjs';let p=await open('?test&auto=40&q=medium&where=park&time=day',1280,720);
+const cam=async(n)=>{await p.evaluate(()=>window.game.frame(0,.001));await p.screenshot({path:n,type:'jpeg',quality:88,timeout:120000})};
+await p.evaluate(()=>{document.getElementById('load')?.remove();game.fast(20)});await cam('/tmp/v0.jpg');
+// full game loop until the results screen appears
+const r=await p.evaluate(()=>{game.play();const o=[];let n=0;while(game.S.mode==='play'&&n++<30*240){game.fast(1);if(n%900===0)o.push([n/30,game.S.score,game.S.hp|0,JSON.stringify(game.wild.kills),game.S.clock|0].join(' '))}o.push('END '+game.S.why+' '+(n/30|0)+'s score '+game.S.score);return o});console.log(r.join('\n'));await cam('/tmp/v1.jpg');
+// tree crash
+console.log(await p.evaluate(()=>{const g=game;g.save.mode='free';g.play();g.wild.update=()=>{};const c=g.car();g.fast(60);const t=g.flora.P.filter(t=>{const d=Math.hypot(t.x-c.pos.x,t.z-c.pos.z);return d>20&&d<60}).sort((a,b)=>b.r-a.r)[0];const dx=t.x-c.pos.x,dz=t.z-c.pos.z,l=Math.hypot(dx,dz),a=Math.atan2(dx,dz);const px=t.x-dx/l*9,pz=t.z-dz/l*9;c.body.setTranslation({x:px,y:g.world.height(px,pz)+.1,z:pz},true);c.body.setRotation({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)},true);c.body.setLinvel({x:dx/l*28,y:0,z:dz/l*28},true);const h=g.S.hp;g.fast(12);const cc=g.S.hp;g.fast(20);return `tree: hp ${h|0} -> ${cc|0}, speed ${(c.speed*3.6)|0}, up ${c.up.y.toFixed(2)}, y ${(c.pos.y-g.world.height(c.pos.x,c.pos.z)).toFixed(2)}`}));await cam('/tmp/v2.jpg');
+console.log(p.logs.filter(l=>!/ERR_FAILED/.test(l)).slice(0,8).join('\n')||'no errors');await p.done();
+p=await open('?test&q=low',390,780);await p.evaluate(()=>{document.getElementById('load')?.remove();game.fast(10);game.frame(0,.001)});await p.screenshot({path:'/tmp/v3.jpg',type:'jpeg'});await p.done();

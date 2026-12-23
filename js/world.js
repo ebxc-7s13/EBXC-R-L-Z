@@ -1,0 +1,144 @@
+// The park: terrain, road, lake, sky, mountains, light.
+import * as THREE from 'three';
+import { clamp, lerp, smooth, fbm, ridge, vnoise, rng, GLSL_NOISE } from './lib.js';
+
+export const SIZE = 2048, N = 512, CELL = SIZE / N, HW = 5.2, WATER = 23.4;
+import { env, ENV, CY } from './env.js';
+
+const CP = [[-620, -100], [-560, -400], [-330, -610], [-20, -560], [170, -390], [390, -470], [640, -370], [690, -70], [560, 150], [620, 390], [390, 620], [70, 545], [-50, 350], [-250, 310], [-420, 500], [-650, 420], [-705, 150]];
+export class World {
+  constructor() {
+    const curve = new THREE.CatmullRomCurve3(CP.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal'); curve.arcLengthDivisions = 2000;
+    this.len = curve.getLength(); const n = this.rn = Math.round(this.len / 2); this.step = this.len / n;
+    const P = curve.getSpacedPoints(n); this.rx = new Float32Array(n); this.rz = new Float32Array(n); this.ry = new Float32Array(n); this.tx = new Float32Array(n); this.tz = new Float32Array(n);
+    for (let i = 0; i < n; i++) { this.rx[i] = P[i].x; this.rz[i] = P[i].z; }
+    for (let i = 0; i < n; i++) { const a = (i + 1) % n, b = (i + n - 1) % n, dx = this.rx[a] - this.rx[b], dz = this.rz[a] - this.rz[b], l = Math.hypot(dx, dz); this.tx[i] = dx / l; this.tz[i] = dz / l; }
+    let y = new Float32Array(n); for (let i = 0; i < n; i++)y[i] = Math.max(this.base(this.rx[i], this.rz[i]), WATER + 3.2);
+    for (let k = 0; k < 3; k++) { const o = new Float32Array(n), R = 34; let s = 0; for (let j = -R; j <= R; j++)s += y[(j + n) % n]; for (let i = 0; i < n; i++) { o[i] = s / (2 * R + 1); s += y[(i + R + 1) % n] - y[(i - R + n) % n]; } y = o; }
+    this.ry.set(y);
+    { // the pass: a branch from the loop's eastern side, through the ridge to the city
+      let j = 0; for (let i = 0; i < n; i++)if (this.rx[i] > this.rx[j]) j = i; this.js = j * this.step; const jx = this.rx[j], jz = this.rz[j]; const c2 = new THREE.CatmullRomCurve3([[jx, jz], [jx + 60, jz + 6], [840, jz * .5 + 14], [930, 2], [1024, 0], [1056, 0], [1090, 0]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), m = Math.round(c2.getLength() / 2), Q = c2.getSpacedPoints(m), gr = a => { const b = new Float32Array(n + m + 1); b.set(a); return b; }; this.rx = gr(this.rx); this.rz = gr(this.rz); this.ry = gr(this.ry); this.tx = gr(this.tx); this.tz = gr(this.tz); this.nT = n + m + 1;
+      for (let i = 0; i <= m; i++) { const k = n + i, a = Q[Math.min(m, i + 1)], b = Q[Math.max(0, i - 1)], l = Math.hypot(a.x - b.x, a.z - b.z); this.rx[k] = Q[i].x; this.rz[k] = Q[i].z; this.tx[k] = (a.x - b.x) / l; this.tz[k] = (a.z - b.z) / l; this.ry[k] = lerp(this.ry[j], CY, smooth(4, m - 34, i)); } }
+    this.H = new Float32Array((N + 1) ** 2); this.D = new Float32Array((N + 1) ** 2).fill(999); this.I = new Int32Array((N + 1) ** 2).fill(-1); this.F = new Float32Array((N + 1) ** 2);
+    const S = N + 1;
+    for (let i = 0; i < this.nT; i++) {
+      const cx = Math.round((this.rx[i] + SIZE / 2) / CELL), cz = Math.round((this.rz[i] + SIZE / 2) / CELL);
+      for (let b = Math.max(0, cz - 26); b <= Math.min(N, cz + 26); b++)for (let a = Math.max(0, cx - 26); a <= Math.min(N, cx + 26); a++) { const d = Math.hypot(a * CELL - SIZE / 2 - this.rx[i], b * CELL - SIZE / 2 - this.rz[i]), k = b * S + a; if (d < this.D[k]) { this.D[k] = d; this.I[k] = i; } }
+    }
+    for (let b = 0; b <= N; b++)for (let a = 0; a <= N; a++) {
+      const k = b * S + a, x = a * CELL - SIZE / 2, z = b * CELL - SIZE / 2; let h = this.base(x, z); const d = this.D[k];
+      if (d < 104) { const r = this.road(x, z), w = smooth(10, 78, d); h = lerp(r.y, h, w); if (d > 10) h += (vnoise(x * .045, z * .045) - .45) * 5 * smooth(10, 30, d) * (1 - w); }
+      this.H[k] = h;
+    }
+    for (let b = 0; b <= N; b++)for (let a = 0; a <= N; a++) { // forest cover 0..1
+      const x = a * CELL - SIZE / 2, z = b * CELL - SIZE / 2, k = b * S + a, h = this.H[k]; let f = smooth(.40, .58, fbm(x * .0052 + 40, z * .0052 - 11, 4) + .06);
+      f *= smooth(WATER + .8, WATER + 3.5, h) * (1 - smooth(150, 215, h)); const gx = this.H[k + (a < N ? 1 : 0)] - h, gz = this.H[k + (b < N ? S : 0)] - h; f *= 1 - smooth(.75, 1.25, Math.hypot(gx, gz) / CELL); this.F[k] = f;
+    }
+  }
+  base(x, z) {
+    const nz = (vnoise(x * .006, z * .006) - .5) * 160, cz = 1 - smooth(690, 900, Math.abs(z)), e = Math.max(smooth(690, 1010, Math.max(-x, Math.abs(z)) + nz), smooth(705, 835, x + nz * .4) * .8) * (1 - smooth(870, 1012, x) * cz), lake = 1 - smooth(110, 250, Math.hypot(x - 170, (z - 95) * 1.15) + (vnoise(x * .012, z * .012) - .5) * 90);
+    let h = 30 + (fbm(x * .0031 + 7, z * .0031 + 3, 5) - .42) * 62; h = lerp(h, 15, lake); return lerp(h + e * (40 + ridge(x * .0036, z * .0036, 5) * 175), CY - .4, smooth(880, 1014, x) * cz);
+  }
+  grid(A, x, z) { const S = N + 1; x = clamp((x + SIZE / 2) / CELL, 0, N - .001); z = clamp((z + SIZE / 2) / CELL, 0, N - .001); const i = x | 0, j = z | 0, u = x - i, v = z - j, k = j * S + i, a = A[k], b = A[k + 1], c = A[k + S], d = A[k + S + 1]; return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v); }
+  // Closest point on the road: distance, arc position, height, direction, side (+1 = left of travel)
+  road(x, z, o = this._r ??= {}) {
+    const S = N + 1, i = clamp(Math.round((x + SIZE / 2) / CELL), 0, N), j = clamp(Math.round((z + SIZE / 2) / CELL), 0, N); let c = this.I[j * S + i], n = this.rn; o.d = 999; o.i = c; if (c < 0) { o.y = 0; return o; }
+    let bd = 1e9; for (let k = c - 5; k <= c + 5; k++) {
+      const L = c >= n; if (L && (k < n || k > this.nT - 2)) continue; const a = L ? k : (k + n) % n, b = L ? k + 1 : (k + 1 + n) % n, ax = this.rx[a], az = this.rz[a], ex = this.rx[b] - ax, ez = this.rz[b] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)), qx = ax + ex * t - x, qz = az + ez * t - z, d = qx * qx + qz * qz;
+      if (d < bd) { bd = d; o.i = a; o.t = t; o.y = lerp(this.ry[a], this.ry[b], t); o.tx = lerp(this.tx[a], this.tx[b], t); o.tz = lerp(this.tz[a], this.tz[b], t); }
+    }
+    o.link = c >= n; const i2 = o.link ? o.i + 1 : (o.i + 1) % n; o.d = Math.sqrt(bd); o.s = o.link ? this.js : (o.i + o.t) * this.step; const px = lerp(this.rx[o.i], this.rx[i2], o.t), pz = lerp(this.rz[o.i], this.rz[i2], o.t); o.off = (x - px) * o.tz - (z - pz) * o.tx; return o;
+  }
+  // How far from tarmac, for tyre grip
+  rough(x, z) { return x > 1020 ? this.city?.rough(x, z) ?? 0 : this.grid(this.D, x, z); }
+  height(x, z) { if (x > 1020 && this.city) return this.city.height(x, z); const S = N + 1, i = clamp(Math.round((x + SIZE / 2) / CELL), 0, N), j = clamp(Math.round((z + SIZE / 2) / CELL), 0, N); if (this.D[j * S + i] < 11) { const r = this.road(x, z); if (r.d < HW + 1.4) return r.y; const t = this.grid(this.H, x, z); return r.d < HW + 3 ? lerp(r.y, t, (r.d - HW - 1.4) / 1.6) : t; } return this.grid(this.H, x, z); }
+  normal(x, z, v, e = 1) { return v.set(this.height(x - e, z) - this.height(x + e, z), 2 * e, this.height(x, z - e) - this.height(x, z + e)).normalize(); }
+  at(s, off = 0, v = new THREE.Vector3()) { const f = ((s / this.step) % this.rn + this.rn) % this.rn, i = f | 0, j = (i + 1) % this.rn, t = f - i, tx = lerp(this.tx[i], this.tx[j], t), tz = lerp(this.tz[i], this.tz[j], t); v.set(lerp(this.rx[i], this.rx[j], t) + tz * off, 0, lerp(this.rz[i], this.rz[j], t) - tx * off); v.y = this.height(v.x, v.z); v.tx = tx; v.tz = tz; return v; }
+  curvature(s) { const i = ((Math.round(s / this.step) % this.rn) + this.rn) % this.rn, a = (i + 6) % this.rn, b = (i - 6 + this.rn) % this.rn; return Math.asin(clamp(this.tx[b] * this.tz[a] - this.tz[b] * this.tx[a], -1, 1)) / (12 * this.step); }
+
+  build(scene, T, q, R) {
+    const S = N + 1; this.scene = scene;
+    // Height, road distance and forest cover, for shaders that place grass and shorelines.
+    const d = new Float32Array(S * S * 4); for (let k = 0; k < S * S; k++) { d[k * 4] = this.H[k]; d[k * 4 + 1] = this.D[k]; d[k * 4 + 2] = this.F[k]; }
+    const map = this.map = new THREE.DataTexture(d, S, S, THREE.RGBAFormat, THREE.FloatType); map.needsUpdate = true;
+    this.mapGLSL = `uniform sampler2D wMap;vec4 wAt(vec2 p){vec2 q=clamp((p+${(SIZE / 2).toFixed(1)})/${CELL.toFixed(1)},vec2(0.),vec2(${N}.-.001));ivec2 i=ivec2(q);vec2 f=q-vec2(i);vec4 a=texelFetch(wMap,i,0),b=texelFetch(wMap,i+ivec2(1,0),0),c=texelFetch(wMap,i+ivec2(0,1),0),d=texelFetch(wMap,i+ivec2(1,1),0);return f.x+f.y<1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}`;
+    this.terrain(scene, T, q); this.roadMesh(scene, T); this.water(scene);
+    scene.fog = new THREE.FogExp2(0xffffff, .00074);
+    const sun = this.sun = new THREE.DirectionalLight('#ffdcae', 4.6); sun.castShadow = true; sun.shadow.mapSize.setScalar(q.shadow); const c = sun.shadow.camera, E = this.sE = q.shadowR; c.left = c.bottom = -E; c.right = c.top = E; c.near = 10; c.far = 520; c.updateProjectionMatrix(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; scene.add(sun, sun.target);
+  }
+  terrain(scene, T, q) {
+    const S = N + 1, mat = this.tMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .55 }), far = q.name === 'low';
+    mat.onBeforeCompile = s => { env(s);
+      Object.assign(s.uniforms, { tG: { value: T.grass }, tGn: { value: T.grassN }, tL: { value: T.litter }, tLn: { value: T.litterN }, tR: { value: T.rock }, tRn: { value: T.rockN }, tV: { value: T.gravel } });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 splat;varying vec3 vS,vW,vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=splat;vW=position;vN2=normal;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vS,vW,vN2;uniform sampler2D tG,tGn,tL,tLn,tR,tRn,tV;vec3 gNm;float gR;${GLSL_NOISE}
+float ridgeN(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*(1.-abs(n3(p)*2.-1.));p=p*2.1+3.7;a*=.5;}return s;}
+        vec3 tw(sampler2D t,vec2 u,float k){return mix(texture2D(t,u).rgb,texture2D(t,u.yx*.23+.37).rgb,k);}`)
+        .replace('#include <map_fragment>', `
+        float ds=length(vViewPosition),fk=smoothstep(12.,120.,ds);vec2 u=vW.xz;float nz=n3(vec3(u*.035,1.))*.6+n3(vec3(u*.16,4.))*.4,n1=n3(vec3(u*.9,2.));vec3 fn=normalize(vN2);
+        float sl=1.-fn.y,rw=smoothstep(.16,.34,sl+(nz-.5)*.16),gv=smoothstep(8.6,5.6,vS.y+(n1-.5)*2.6),fw=smoothstep(.18,.62,vS.x+(nz-.5)*.5+(n1-.5)*.25);vec3 c=vec3(0.),nm=vec3(.5,.5,1.);bool nr=ds<140.;
+        if(rw<.995){float gk=.35+.4*fk;vec3 g=tw(tG,u*.31,gk);float lum=dot(g,vec3(.33));c=mix(vec3(.115,.170,.030),vec3(.27,.245,.072),smoothstep(.25,.75,nz))*(.35+2.1*lum)*1.05;if(nr)nm=nm01(texture2D(tGn,u*.31));if(fw>.004){c=mix(c,tw(tL,u*.26,.3+.4*fk)*vec3(.736,.64,.496),fw*.85);if(nr)nm=mix(nm,nm01(texture2D(tLn,u*.26)),fw);}}
+        float big=ds>80.||vW.y>130.?ridgeN(vW*.022):.5;
+        if(rw>.004){vec3 an=abs(fn);vec2 q=an.y>.62?u:an.x>an.z?vW.zy:vW.xy;vec3 r=ds<320.?tw(tR,q*.07,.4):vec3(0.);if(ds>60.)r=mix(r,mix(texture2D(tR,q*.0131).rgb,texture2D(tR,q.yx*.0047+.3).rgb,.5)*vec3(.95,.92,.92),ds<320.?smoothstep(60.,320.,ds)*.92:1.);r*=vec3(1.05,1.,.96)*mix(1.,.35+1.0*big,smoothstep(80.,400.,ds));c=mix(c,r,rw);if(nr)nm=mix(nm,nm01(texture2D(tRn,q*.07)),rw);}
+        float far=smoothstep(120.,520.,ds);if(far>0.&&vS.x>0.){vec3 trees=mix(vec3(.030,.052,.018),vec3(.10,.085,.02),smoothstep(.55,.8,nz));c=mix(c,trees*(.6+.8*n3(vec3(u*.12,9.))),far*vS.x*.8*(1.-rw*.6));}
+        if(gv>.004)c=mix(c,tw(tV,u*.42,.2)*vec3(.92,.84,.72),gv);
+        float wet=smoothstep(1.5,-.3,vS.z+(nz-.5)*1.4);c=mix(c,vec3(.30,.25,.17)*(.7+.6*n1),wet*.9);c*=1.-.45*smoothstep(.6,-.4,vS.z);
+        float sn=vW.y>100.?smoothstep(215.,330.,vW.y+(nz-.5)*70.+(big-.5)*150.)*smoothstep(.66,.40,sl+(big-.5)*.55):0.;c=mix(c,vec3(.86,.90,.97),sn);
+        c*=1.-.34*vS.x*(1.-gv);diffuseColor.rgb*=c;
+        gNm=mix(nm*2.-1.,vec3(0.,0.,1.),fk*.75*(1.-rw)+sn*.7*(1.-fk));gR=mix(mix(.95,.6,wet),.55,sn);diffuseColor.rgb*=1.-.30*uPud*(1.-sn);gR=mix(gR,.62,uPud*.7);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
+        .replace('#include <normal_fragment_maps>', '{vec3 wn=normalize(vN2);wn=normalize(vec3(wn.x+gNm.x*wn.y,wn.y*max(gNm.z,.2),wn.z-gNm.y*wn.y));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}');
+    };
+    const M = 16, C = N / M, idx = [1, 2, 4].map(st => { const a = [], W = C + 1, v = (i, j) => j * W + i, sk = W * W; for (let j = 0; j < C; j += st)for (let i = 0; i < C; i += st) { const p = v(i, j), r = v(i + st, j), t = v(i, j + st), w = v(i + st, j + st); a.push(p, t, r, r, t, w); } for (let i = 0; i < C; i += st) { const e = [[v(i, 0), v(i + st, 0), 0], [v(i, C), v(i + st, C), 1], [v(0, i), v(0, i + st), 2], [v(C, i), v(C, i + st), 3]]; for (const [p, r, k] of e) { const p2 = sk + k * W + i, r2 = p2 + st; k === 0 || k === 3 ? a.push(p, r, p2, r, r2, p2) : a.push(p, p2, r, r, p2, r2); } } return new THREE.BufferAttribute(new Uint16Array(a), 1); });
+    const nor = (i, j) => { const g = (a, b) => this.H[clamp(b, 0, N) * S + clamp(a, 0, N)]; const x = g(i - 1, j) - g(i + 1, j), z = g(i, j - 1) - g(i, j + 1), l = Math.hypot(x, 2 * CELL, z); return [x / l, 2 * CELL / l, z / l]; };
+    this.chunks = [];
+    for (let cz = 0; cz < M; cz++)for (let cx = 0; cx < M; cx++) {
+      const W = C + 1, n = W * W + 4 * W, p = new Float32Array(n * 3), no = new Float32Array(n * 3), sp = new Float32Array(n * 3);
+      const set = (o, i, j, dy) => { const k = j * S + i, h = this.H[k], D = this.D[k], x = i * CELL - SIZE / 2, z = j * CELL - SIZE / 2; p[o * 3] = x; p[o * 3 + 1] = h + dy - (D < HW + 1 ? .5 : D < 10 ? .16 : 0); p[o * 3 + 2] = z; const m = nor(i, j); no.set(m, o * 3); sp[o * 3] = this.F[k] * smooth(8, 16, D); sp[o * 3 + 1] = Math.min(D, 50); sp[o * 3 + 2] = h - WATER; };
+      for (let j = 0; j < W; j++)for (let i = 0; i < W; i++)set(j * W + i, cx * C + i, cz * C + j, 0);
+      for (let i = 0; i < W; i++) { set(W * W + i, cx * C + i, cz * C, -7); set(W * W + W + i, cx * C + i, cz * C + C, -7); set(W * W + 2 * W + i, cx * C, cz * C + i, -7); set(W * W + 3 * W + i, cx * C + C, cz * C + i, -7); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('splat', new THREE.BufferAttribute(sp, 3)); g.setIndex(idx[0]); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 60; m.L = 0; scene.add(m); this.chunks.push(m);
+    }
+    this.lod = c => { for (const m of this.chunks) { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - c.x, s.center.z - c.z) - 90, L = d < (far ? 60 : 170) ? 0 : d < (far ? 260 : 480) ? 1 : 2; if (L !== m.L) { m.L = L; m.geometry.setIndex(idx[L]); } } };
+    // Mountains beyond the map edge
+    const A = 220, B = 22, p = [], sp = [], ix = []; for (let b = 0; b <= B; b++)for (let a = 0; a <= A; a++) {
+      const t = a / A * Math.PI * 2, u = b / B, r = 985 + u * u * 3600, cx = Math.cos(t), sz = Math.sin(t), sq = 1 / Math.max(Math.abs(cx), Math.abs(sz)), rr = r * lerp(sq, 1, smooth(0, .35, u)), x = cx * rr, z = sz * rr;
+      let h = b === 0 ? this.base(clamp(x, -1020, 1020), clamp(z, -1020, 1020)) - 12 : 70 + ridge(x * .00125 + 3, z * .00125, 6) * 640 * smooth(0, .42, u) * (1 - .35 * smooth(.6, 1, u)) + ridge(x * .0036, z * .0036, 4) * 130; { const f = x > 700 ? smooth(720, 1250, Math.abs(z)) * (1 - smooth(1900, 2700, x)) : 1; h = lerp(-30, h, f); } p.push(x, h, z); sp.push(1 - smooth(130, 260, h), 50, 40); if (b < B && a < A) { const k = b * (A + 1) + a; ix.push(k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('splat', new THREE.Float32BufferAttribute(sp, 3)); g.setIndex(ix); g.computeVertexNormals(); if (g.attributes.normal.getY(A * 5) < 0) { const i = g.index.array; for (let k = 0; k < i.length; k += 3) { const t = i[k]; i[k] = i[k + 1]; i[k + 1] = t; } g.computeVertexNormals(); } const far0 = new THREE.Mesh(g, mat); far0.renderOrder = 70; scene.add(far0);
+  }
+  roadMesh(scene, T) {
+    const n = this.rn, prof = [[-HW - 1.5, -.55], [-HW - .25, -.03], [-HW, .012], [0, .022], [HW, .012], [HW + .25, -.03], [HW + 1.5, -.55]], W = prof.length, seg = 60;
+    const mat = this.rMat = new THREE.MeshStandardMaterial({ map: T.asphalt, normalMap: T.asphaltN, normalScale: new THREE.Vector2(.7, .7), roughness: .86, envMapIntensity: .7 }); mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -1;
+    mat.onBeforeCompile = s => { env(s);
+      s.uniforms.tV = { value: T.gravel }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 rd;varying vec2 vRd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRd=rd;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vRd;uniform sampler2D tV;float rR;${GLSL_NOISE}`).replace('#include <map_fragment>', `
+        vec2 q=vRd;float x=abs(q.x),nz=n3(vec3(q*vec2(.5,.13),3.)),nf=n3(vec3(q*vec2(6.,6.),1.)),nh=n3(vec3(q*22.,7.));vec3 a=mix(texture2D(map,q*.19).rgb,texture2D(map,q.yx*.071).rgb,.45);a*=mix(.62,1.02,nz);
+        float tr=exp(-pow((x-1.75),2.)*2.2)*.0+exp(-pow(abs(x-2.55)-.82,2.)*7.);a*=1.-.20*tr;a=mix(a,a*vec3(1.08,1.02,.92),.5);
+        float wr=smoothstep(.30,.62,nf*.55+nh*.45+.18);float yl=(1.-smoothstep(.055,.075,abs(x-.17)));float ed=1.-smoothstep(.055,.075,abs(x-${(HW - .45).toFixed(2)}));
+        a=mix(a,vec3(.72,.44,.05),yl*wr*.92);a=mix(a,vec3(.70,.69,.64),ed*wr*.85);
+        float gv=smoothstep(${(HW - .22).toFixed(2)},${(HW + .1).toFixed(2)},x+(nf-.5)*.55);a=mix(a,mix(texture2D(tV,q*.42).rgb,texture2D(tV,q.yx*.1).rgb,.3)*vec3(.92,.84,.72),gv);rR=mix(.62+.30*nz-.12*tr,.97,gv);if(uPud>.01){float pd=uPud*(1.-gv)*mix(.45,1.,smoothstep(.42,.62,nz+tr*.25));a*=1.-.42*pd;rR=mix(rR,.10,pd*.92);}diffuseColor.rgb*=a;`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rR;');
+    };
+    const parts = []; for (let c = 0; c < n; c += seg) parts.push([c, Math.min(seg, n - c), false]); for (let c = n + 3; c < this.nT - 1; c += seg) parts.push([c, Math.min(seg, this.nT - 1 - c), true]);
+    for (const [c, m, link] of parts) {
+      const _ = 0, p = [], no = [], uv = [], rd = [], ix = [];
+      for (let k = 0; k <= m; k++) { const i = link ? c + k : (c + k) % n, a = link ? Math.min(this.nT - 1, i + 1) : (i + 1) % n, b = link ? Math.max(n, i - 1) : (i + n - 1) % n, gy = (this.ry[a] - this.ry[b]) / (2 * this.step); prof.forEach(([o, y], w) => { const x = this.rx[i] + this.tz[i] * o, z = this.rz[i] - this.tx[i] * o; p.push(x, this.ry[i] + y, z); const sl = w === 0 ? -.4 : w === W - 1 ? .4 : 0, nx = -gy * this.tx[i] + sl * this.tz[i], nz = -gy * this.tz[i] - sl * this.tx[i], l = Math.hypot(nx, 1, nz); no.push(nx / l, 1 / l, nz / l); uv.push(o * .19, (c + k) * this.step * .19); rd.push(o, (c + k) * this.step); if (k < m && w < W - 1) { const q = k * W + w; ix.push(q, q + W, q + 1, q + 1, q + W, q + W + 1); } }); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('rd', new THREE.Float32BufferAttribute(rd, 2)); g.setIndex(ix); const t = new THREE.Vector3().fromArray(p, 0), u = new THREE.Vector3().fromArray(p, W * 3), v = new THREE.Vector3().fromArray(p, 3); if (u.sub(t).cross(v.sub(t)).y < 0) { for (let k = 0; k < ix.length; k += 3) { const h = ix[k]; ix[k] = ix[k + 1]; ix[k + 1] = h; } g.setIndex(ix); }
+      const me = new THREE.Mesh(g, mat); me.receiveShadow = true; me.renderOrder = 1; scene.add(me);
+    }
+  }
+  water(scene) {
+    const K = 256, d = new Uint8Array(K * K * 4), h = (x, y) => { let s = 0; for (const [a, b, c, p] of [[1, 2, 1, 0], [3, -1, .7, 1.3], [-2, 5, .5, 2.1], [7, 4, .32, .4], [-6, 9, .25, 4.2], [13, -5, .16, 3.3], [9, 14, .12, 5.1], [-17, 11, .09, 1.9]]) s += c * Math.sin((a * x + b * y) / K * Math.PI * 2 + p); return s; };
+    for (let j = 0; j < K; j++)for (let i = 0; i < K; i++) { const x = h(i - 1, j) - h(i + 1, j), y = h(i, j - 1) - h(i, j + 1), l = Math.hypot(x, y, .35), k = (j * K + i) * 4; d[k] = (x / l * .5 + .5) * 255; d[k + 1] = (y / l * .5 + .5) * 255; d[k + 2] = (.35 / l * .5 + .5) * 255; d[k + 3] = 255; }
+    const nt = this.nt = new THREE.DataTexture(d, K, K); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.generateMipmaps = true; nt.minFilter = THREE.LinearMipmapLinearFilter; nt.magFilter = THREE.LinearFilter; nt.needsUpdate = true;
+    const m = new THREE.MeshStandardMaterial({ color: '#0d2a2b', roughness: .06, metalness: .05, transparent: true, envMapIntensity: 1.5 }); this.wT = { value: 0 };
+    m.onBeforeCompile = s => { env(s);
+      Object.assign(s.uniforms, { wMap: { value: this.map }, nt: { value: nt }, uT: this.wT }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform sampler2D nt;uniform float uT;${this.mapGLSL}`).replace('#include <map_fragment>', `float dp=${WATER.toFixed(2)}-wAt(vW.xz).x;float fo=smoothstep(.34,.05,dp+.09*sin(uT*1.3+vW.x*.7+vW.z*.5));diffuseColor.rgb=mix(mix(vec3(.10,.17,.12),diffuseColor.rgb,smoothstep(0.,3.2,dp)),vec3(.8),fo*.55);diffuseColor.a=max(smoothstep(-.02,1.5,dp)*.94,fo*.5);`)
+        .replace('#include <normal_fragment_maps>', `vec3 a=texture2D(nt,vW.xz*.045+uT*vec2(.010,.006)).xyz*2.-1.,b=texture2D(nt,vW.zx*.13-uT*vec2(.013,.02)).xyz*2.-1.;float k=.30/(1.+length(vViewPosition)*.006);vec3 wn=normalize(vec3((a.x+b.x)*k,1.,(a.y+b.y)*k));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`);
+    };
+    const g = new THREE.PlaneGeometry(760, 700); g.rotateX(-Math.PI / 2); const w = new THREE.Mesh(g, m); w.position.set(170, WATER, 95); w.receiveShadow = true; w.renderOrder = 2; scene.add(w);
+  }
+}

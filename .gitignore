@@ -1,0 +1,5 @@
+node_modules/
+build/raw/
+package-lock.json
+.DS_Store
+*.log

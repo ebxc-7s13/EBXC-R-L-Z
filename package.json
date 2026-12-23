@@ -1,0 +1,22 @@
+{
+  "name": "blackpine-roadkill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open-world 3D driving game for browser and phone, built with three.js and Rapier",
+  "type": "module",
+  "scripts": {
+    "start": "node build/serve.mjs",
+    "release": "node build/release.mjs",
+    "test": "node tests/t0.mjs && node tests/act.mjs && node tests/skill.mjs && node tests/mt.mjs && node tests/pc.mjs"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "three": "0.187.0"
+  }
+}

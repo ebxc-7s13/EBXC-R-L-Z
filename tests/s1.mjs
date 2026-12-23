@@ -1,0 +1,7 @@
+// still frames: node build/s1.mjs out.jpg "qs" "js||fastframes||renders" ...
+import {open} from './play.mjs';import {execSync} from 'child_process';
+const [,,out,qs,...st]=process.argv;const [W,H]=(process.env.WH||'1280x720').split('x').map(Number);
+const p=await open('?test&'+qs,W,H);p.setDefaultTimeout(400000);await p.evaluate(()=>document.getElementById('load')?.remove());
+let i=0;const fs=[];for(const s of st){const [js,n,m]=s.split('||');const r=await p.evaluate(async([js,n,m])=>{const g=game;if(g.pace)g.pace.auto=false;let o;try{o=await eval('(async()=>{'+js+'})()')}catch(e){o='ERR '+e.stack.slice(0,500)}for(let k=0;k<n;k+=10){g.fast(Math.min(10,n-k));await new Promise(r=>setTimeout(r,20))}const t=performance.now();for(let k=0;k<m;k++)g.frame(0,.016);g.R.getContext().finish();const px=new Uint8Array(4);g.R.getContext().readPixels(0,0,1,1,6408,5121,px);return JSON.stringify(o)+' '+g.R.info.render.calls+' calls '+(g.R.info.render.triangles/1e6).toFixed(2)+'M veh '+g.traffic.list.length+' walk '+g.cits.walk.length+' shown '+g.people.shown+' ms/frame '+((performance.now()-t)/m|0)},[js,+n||0,+(m||10)]).catch(e=>e.message.slice(0,900));const f=`/tmp/S${i++}.png`;fs.push(f);await p.screenshot({path:f,timeout:200000});console.log(r)}
+console.log(p.logs.filter(l=>!/ERR_FAILED/.test(l)).slice(0,5).join('\n').slice(0,3000)||'clean');await p.done();
+if(fs.length>1)execSync(`montage ${fs.join(' ')} -tile 2x -geometry +3+3 -quality 90 ${out}`);else execSync(`convert ${fs[0]} -quality 92 ${out}`);

@@ -1,0 +1,4 @@
+import {serve} from './server.mjs';import {chromium} from 'playwright-core';
+const vs=process.argv.slice(2);const s=await serve('.',8125);const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+let i=0;for(const v of vs){const p=await b.newPage({viewport:{width:1000,height:560}});p.on('console',m=>{const t=m.text();if(/rror/.test(t))console.log(t.slice(0,900))});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8125/scene.html?v='+v);await p.waitForFunction(()=>document.title==='done',null,{timeout:120000}).catch(e=>console.log(e.message));await p.screenshot({path:`/tmp/m${i++}.jpg`,type:'jpeg',quality:88,timeout:120000});await p.close()}
+await b.close();s.close();

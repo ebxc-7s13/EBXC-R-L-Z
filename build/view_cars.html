@@ -1,0 +1,11 @@
+<!DOCTYPE html><body style="margin:0"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">
+import * as THREE from 'three';import {loadCars} from '/js/lib.js';import {buildCar} from '/js/carmodel.js';
+const of=fetch;self.fetch=(u,o)=>of(typeof u==='string'&&u.startsWith('assets/')?'/'+u:u,o);
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(1600,1100);R.setPixelRatio(1);document.body.append(R.domElement);R.toneMapping=THREE.ACESFilmicToneMapping;R.autoClear=false;
+const S=new THREE.Scene();const sky=new THREE.Scene();sky.add(new THREE.Mesh(new THREE.SphereGeometry(50),new THREE.ShaderMaterial({side:1,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){vec3 d=normalize(p);vec3 c=d.y>0.?mix(vec3(1.3,1.1,.9),vec3(.25,.45,.9),pow(d.y,.5)):vec3(.12,.12,.09);if(d.y>0.&&d.y<.16+.06*sin(d.x*20.)*sin(d.z*13.))c=vec3(.05,.07,.03);gl_FragColor=vec4(c+pow(max(0.,dot(d,normalize(vec3(4.,5.,6.)))),200.)*20.,1.);}'})));
+S.environment=new THREE.PMREMGenerator(R).fromScene(sky,.0).texture;S.background=new THREE.Color('#8fa0a8');
+const d=new THREE.DirectionalLight('#ffe2b8',2.6);d.position.set(4,5,6);S.add(d);const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#55565a',roughness:.9}));fl.rotation.x=-Math.PI/2;S.add(fl);
+const P=await loadCars();const cs=['vandal','marlow'].map(k=>buildCar(k,P));
+const Z=location.hash==='#c';const views=Z?[[2.9,.9,3.9,.4,.45,1.3],[2.2,1.0,-3.6,.3,.55,-1.4],[2.6,1.5,3.2,.2,.7,.3]]:[[5,1.7,5.4,0,.5,0],[-5.2,1.6,-5.2,0,.5,0],[7.5,.7,0,0,.55,0]].concat(location.hash==='#c'?[]:[]);
+R.clear();views.forEach((v,i)=>cs.forEach((c,j)=>{cs.forEach(x=>S.remove(x.root));S.add(c.root);if(location.hash==='#d'&&i==0){c.dent(new THREE.Vector3(.3,.5,2.2),new THREE.Vector3(0,0,-1),.3,.8);c.splat(new THREE.Vector3(.2,.6,1.9),1.1)}
+const cam=new THREE.PerspectiveCamera(Z?40:32,800/366,.1,100);cam.position.set(v[0],v[1],v[2]);cam.lookAt(v[3],v[4],v[5]);R.setViewport(j*800,(2-i)*366,800,366);R.setScissor(j*800,(2-i)*366,800,366);R.setScissorTest(true);R.render(S,cam)}));document.title='done';</script>

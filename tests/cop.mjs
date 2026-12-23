@@ -1,0 +1,4 @@
+import {open} from './play.mjs';const p=await open('?test&q=low&where=city&time=day',640,360);p.setDefaultTimeout(200000);const ev=(f,a)=>p.evaluate(f,a).catch(e=>'EV '+e.message.slice(0,500));
+await ev(()=>{document.getElementById('load')?.remove();game.play();game.fast(5);game.cops.add(3)});
+for(let i=0;i<14;i++)console.log(JSON.stringify(await ev(()=>{const g=game;g.fast(30);const c=g.car();return {me:[c.pos.x|0,c.pos.z|0],u:g.cops.units.map(u=>({d:u.d|0,v:+u.v.speed.toFixed(1),p:[u.v.pos.x|0,+u.v.pos.y.toFixed(1),u.v.pos.z|0],wp:u.wp,th:+u.inp.throttle.toFixed(2),br:u.inp.brake,st:+u.inp.steer.toFixed(2),rev:+u.rev.toFixed(1),fw:[+u.v.fwd.x.toFixed(1),+u.v.fwd.z.toFixed(1)],up:+u.v.up.y.toFixed(2)})),b:g.cops.bust,f:g.S.foot}})));
+console.log(p.logs.filter(l=>!/ERR_FAILED/.test(l)).slice(0,4).join('\n'));await p.done();

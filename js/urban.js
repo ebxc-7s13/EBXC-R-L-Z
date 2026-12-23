@@ -1,0 +1,42 @@
+// On foot, police and wanted level.
+import * as THREE from 'three';
+import { clamp, lerp, damp, smooth } from './lib.js';
+import { ENV, CY } from './env.js';
+import { AV, ST } from './citygen.js';
+import { G, Vehicle } from './vehicle.js';
+import { buildCar } from './carmodel.js';
+const V = () => new THREE.Vector3(), R = (a, b) => a + Math.random() * (b - a), Y = new THREE.Vector3(0, 1, 0);
+export class Hero {
+  constructor(RP, phys, world, people) {
+    this.phys = phys; this.RP = RP; this.w = world; this.people = people; this.pos = V(); this.vel = V(); this.fwd = V().set(0, 0, 1); this.speed = 0; this.vy = 0; this.yaw = 0; this.on = false; this.p = people.add('Male_Adult_20', 0, -50, 0, 0, { hide: true, lod: 0 });
+    this.body = phys.createRigidBody(RP.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -60, 0)); this.col = phys.createCollider(RP.ColliderDesc.capsule(.55, .28).setCollisionGroups(G.hero), this.body); const c = this.cc = phys.createCharacterController(.03); c.enableAutostep(.38, .2, true); c.enableSnapToGround(.45); c.setApplyImpulsesToDynamicBodies(true); c.setCharacterMass(80); this.v = V();
+  }
+  place(x, z, yaw) { this.on = true; this.yaw = yaw; this.pos.set(x, this.w.height(x, z), z); this.body.setTranslation({ x, y: this.pos.y + .86, z }, true); this.vel.set(0, 0, 0); this.p.hide = false; this.vy = 0; this.sync(); }
+  off() { this.on = false; this.p.hide = true; this.body.setTranslation({ x: 0, y: -60, z: 0 }, true); }
+  sync() { const p = this.p; p.x = this.pos.x; p.y = this.pos.y; p.z = this.pos.z; p.yaw = this.yaw; this.fwd.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
+  update(dt, k, camYaw) {
+    let x = k.side, z = k.fwd; const l = Math.hypot(x, z), sp = l > .1 ? (k.run ? 6.3 : k.slow ? 1.5 : 3.5) : 0; this.speed = damp(this.speed, sp, sp > this.speed ? 7 : 11, dt); if (l > .1) { const a = camYaw + Math.atan2(x, z), d = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw)); this.yaw += d * Math.min(1, dt * 11); }
+    this.vy = Math.max(-20, this.vy - 18 * dt); const m = { x: Math.sin(this.yaw) * this.speed * dt, y: this.vy * dt, z: Math.cos(this.yaw) * this.speed * dt }; this.cc.computeColliderMovement(this.col, m, undefined, G.hero); const c = this.cc.computedMovement(), t = this.body.translation(); let nx = t.x + c.x, ny = t.y + c.y, nz = t.z + c.z; const g = this.w.height(nx, nz) + .86; if (ny < g) { ny = g; this.vy = 0; } if (this.cc.computedGrounded()) this.vy = Math.max(this.vy, -1); this.vel.set((nx - t.x) / dt, 0, (nz - t.z) / dt); this.body.setNextKinematicTranslation({ x: nx, y: ny, z: nz }); this.body.setTranslation({ x: nx, y: ny, z: nz }, true); this.pos.set(nx, ny - .86, nz);
+    const v = Math.min(this.speed, this.vel.length() + .4), C = this.p.A.clips; if (v < .35) this.people.play(this.p, 'idle', 1); else if (v < 2.1) this.people.play(this.p, 'walk', v / C.walk.speed); else this.people.play(this.p, 'run', v / C.run.speed); this.sync();
+  }
+}
+export class Police {
+  constructor(RP, phys, world, scene, pack, q) { this.a = [RP, phys, world, scene, pack]; this.max = q.name === 'low' ? 2 : 3; this.units = []; this.heat = 0; this.lvl = 0; this.cool = 0; this.pool = []; this.bust = 0; }
+  add(h) { this.heat = Math.min(3.9, this.heat + h); this.cool = 14; }
+  spawn(f) { if (!this.a[4].police.have) { this.a[4].police.need(); return; } const [RP, phys, world, scene, pack] = this.a; let best = null; for (let k = 0; k < 30; k++) { const v = Math.random() < .5, x = v ? AV[Math.random() * 9 | 0].c : f.pos.x + R(-160, 160), z = v ? f.pos.z + R(-160, 160) : ST[Math.random() * 11 | 0].c, d = Math.hypot(x - f.pos.x, z - f.pos.z); if (d < 85 || d > 175 || x < AV[0].c || x > AV[8].c || Math.abs(z) > 600) continue; best = [x, z, v]; break; } if (!best) return; let m = this.pool.pop(); if (!m) { m = buildCar('police', pack, '#e8e9ea'); scene.add(m.root); } m.root.visible = true; const u = { v: new Vehicle(RP, phys, world, m), m, stuck: 0, n: 0, rev: 0, wp: null, inp: { steer: 0, throttle: 0, brake: 0, hand: 0, nitro: 0 } }; const [x, z, vv] = best; u.v.placeAt(x + (vv ? -2 : 0), z + (vv ? 0 : 2), vv ? (f.pos.z > z ? 0 : Math.PI) : (f.pos.x > x ? Math.PI / 2 : -Math.PI / 2), 12); u.v.lights = 1; this.units.push(u); }
+  drop(u) { this.a[1].removeRigidBody(u.v.body); u.m.root.visible = false; u.m.clean(); this.pool.push(u.m); this.units.splice(this.units.indexOf(u), 1); }
+  clear() { while (this.units.length) this.drop(this.units[0]); this.heat = 0; this.lvl = 0; this.bust = 0; }
+  think(u, f, dt) {
+    const v = u.v, p = v.pos, dx = f.pos.x + f.vel.x * .5 - p.x, dz = f.pos.z + f.vel.z * .5 - p.z, d = u.d = Math.hypot(f.pos.x - p.x, f.pos.z - p.z); let tx, tz, sp; const onRoad = Math.min(...AV.map(a => Math.abs(a.c - f.pos.x) - a.h), ...ST.map(s => Math.abs(s.c - f.pos.z) - s.h)) < 2, same = AV.some(a => Math.abs(a.c - p.x) < a.h && Math.abs(a.c - f.pos.x) < a.h + 3) || ST.some(s => Math.abs(s.c - p.z) < s.h && Math.abs(s.c - f.pos.z) < s.h + 3);
+    if (d < 26 || same) { tx = p.x + dx; tz = p.z + dz; const fs = f.vel.length(); sp = d < 7.5 ? (fs > 9 ? fs - 1.5 : 0) : d < 14 ? (fs > 9 ? fs + 3 : 4) : Math.min(46, fs + 9 + d * .16, fs < 4 ? 5 + (d - 9) * .45 : 99); u.wp = null; }
+    else { if (!u.wp) { // join the grid at the end of the road we are on, whichever end is nearer the target
+        let b = 1e9; for (const a of AV) if (Math.abs(a.c - p.x) < a.h + 3) for (const s of ST) { const q = Math.abs(s.c - p.z), t = q + Math.abs(s.c - f.pos.z) + Math.abs(a.c - f.pos.x) + (q < 9 ? 40 : 0) + ((s.c - p.z) * v.fwd.z < 0 ? 25 : 0); if (q < 140 && t < b) { b = t; u.wp = [a.c, s.c]; } } for (const s of ST) if (Math.abs(s.c - p.z) < s.h + 3) for (const a of AV) { const q = Math.abs(a.c - p.x), t = q + Math.abs(a.c - f.pos.x) + Math.abs(s.c - f.pos.z) + (q < 9 ? 40 : 0) + ((a.c - p.x) * v.fwd.x < 0 ? 25 : 0); if (q < 150 && t < b) { b = t; u.wp = [a.c, s.c]; } }
+      } if (!u.wp || Math.hypot(u.wp[0] - p.x, u.wp[1] - p.z) < 9.5) { let i = 0, j = 0; const [ax, az] = u.wp || [p.x, p.z]; AV.forEach((a, n) => { if (Math.abs(a.c - ax) < Math.abs(AV[i].c - ax)) i = n; }); ST.forEach((s, n) => { if (Math.abs(s.c - az) < Math.abs(ST[j].c - az)) j = n; }); let b = 1e9; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + a, J = j + c; if (I < 0 || J < 0 || I > 8 || J > 10) continue; const X = AV[I].c, Z = ST[J].c, back = (X - p.x) * v.fwd.x + (Z - p.z) * v.fwd.z < 0 ? 60 : 0, q = Math.abs(X - f.pos.x) + Math.abs(Z - f.pos.z) + back; if (q < b) { b = q; u.wp = [X, Z]; } } } [tx, tz] = u.wp; sp = Math.hypot(tx - p.x, tz - p.z) < 36 ? 10 : 30; }
+    const a = Math.atan2(tx - p.x, tz - p.z), h = Math.atan2(v.fwd.x, v.fwd.z), e = Math.atan2(Math.sin(a - h), Math.cos(a - h)), I = u.inp; if (u.rev > 0) { u.rev -= dt; I.throttle = 0; I.brake = 1; I.steer = -Math.sign(e); I.hand = 0; return; } I.steer = clamp(e * 2.6, -1, 1); if (Math.abs(e) > .7) sp = Math.min(sp, 9); I.throttle = v.speed < sp ? clamp((sp - v.speed) * .35, .15, 1) : 0; I.brake = v.speed > sp + 3 ? .8 : sp === 0 && v.speed > .5 ? 1 : 0; I.hand = sp === 0 && v.speed < 1 ? 1 : 0; if (sp > 3 && v.vel.length() < (d > 45 ? 4 : 1.2)) { u.stuck += dt; if (u.stuck > 1.2) { u.stuck = 0; u.rev = 1.3; u.wp = null; if (++u.n > 2 && d > 45) u.gone = true; } } else { u.stuck = 0; if (v.speed > 12) u.n = 0; }
+  }
+  step(H) { for (const u of this.units) u.v.pre(H, u.inp); } post(H) { for (const u of this.units) u.v.post(H); }
+  update(dt, f, a, rdt, inCity) {
+    this.lvl = inCity || this.units.length ? Math.floor(this.heat) : Math.floor(this.heat); const want = this.lvl > 0 && inCity ? Math.min(this.max, this.lvl) : 0; this.sp = (this.sp || 0) - dt; if (this.units.length < want && this.sp < 0) { this.spawn(f); this.sp = 3.5; } let near = 1e9; for (const u of [...this.units]) { this.think(u, f, dt); near = Math.min(near, u.d); u.v.render(a, rdt); const t = ENV.uClock.value * 2.4 % 1; u.m.M.barR.emissiveIntensity = t < .5 ? 16 : 0; u.m.M.barB.emissiveIntensity = t < .5 ? 0 : 20; if (u.d > 260 || (this.lvl === 0 && u.d > 60) || u.v.flip > 4 || u.gone) this.drop(u); }
+    this.near = near; if (near > 75) this.cool -= dt * 1.6; else this.cool -= dt * .12; if (this.cool <= 0 && this.heat > 0) { this.heat = Math.max(0, this.heat - dt * .5); if (this.heat < 1) this.heat = 0; } this.bust = near < 8.5 && f.vel.length() < 1.3 && this.lvl > 0 ? this.bust + dt : Math.max(0, this.bust - dt * 2); return this.bust > 2.8;
+  }
+}

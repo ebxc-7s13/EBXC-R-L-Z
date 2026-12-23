@@ -1,0 +1,2 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {textureCompress,quantize,dedup,prune} from '@gltf-transform/functions';import sharp from 'sharp';
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS),d=await io.read('/tmp/boulder.glb');await d.transform(dedup(),prune(),textureCompress({encoder:sharp,targetFormat:'webp',resize:[1024,1024],quality:80}),quantize());await io.write('assets/boulder_01.glb',d);

@@ -1,0 +1,6 @@
+import {serve} from './server.mjs';import {chromium} from 'playwright-core';import fs from 'fs';import path from 'path';
+export async function open(qs='?test&auto=45',w=1280,h=720){
+ const port=8130+(Math.random()*300|0),s=await serve(process.env.SITE||'.',port),b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const p=await b.newPage({viewport:{width:w,height:h}});p.logs=[];p.on('console',m=>{const t=m.text();if(!/GPU stall|swiftshader/i.test(t)){p.logs.push(m.type()+': '+t.slice(0,1500))}});p.on('pageerror',e=>p.logs.push('ERR '+e.message+'\n'+(e.stack||'').split('\n').slice(0,4).join('\n')));
+ await p.route(/^https:/,r=>{const u=r.request().url(),m=u.match(/cdn\.jsdelivr\.net\/npm\/(@dimforge\/rapier3d-compat|three)@[\d.]+\/(.*)/);if(m)return r.fulfill({body:fs.readFileSync(path.join('node_modules',m[1],m[2])),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});return r.abort()});
+ await p.goto(`http://localhost:${port}/index.html${qs}`);await p.waitForFunction(()=>window.ready,null,{timeout:60000}).catch(e=>p.logs.push('TIMEOUT'));p.done=async()=>{await b.close();s.close()};return p}

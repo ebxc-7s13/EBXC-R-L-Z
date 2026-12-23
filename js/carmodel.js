@@ -1,0 +1,102 @@
+// Builds a car from the packed meshes, with paint, glass, lamps and blood/dirt shading.
+import * as THREE from 'three';
+import { toGPU } from './texgpu.js';
+import { env } from './env.js';
+import { GLSL_NOISE } from './lib.js';
+const std = (color, roughness, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
+// Shut lines, handles and stripes, drawn in the body's own (length, girth) coordinates.
+function detail(kind, info) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.scale(.5, .5); const nP = 7;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 2048, 1024);
+  const [z0, z1] = kind === 'vandal' ? [-2.36, 2.40] : kind === 'marlow' ? [-2.25, 2.28] : info.z, X = z => (z - z0) / (z1 - z0) * 2048, Y = t => (1 - t / nP) * 1024;
+  const line = (pts, w = 4, s = '#0b0b0c') => { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([z, t], i) => i ? g.lineTo(X(z), Y(t)) : g.moveTo(X(z), Y(t))); g.stroke(); };
+  if (!info.door || kind === 'nyx') { if (kind === 'nyx') { line([[.95, 5], [.9, 2.1], [-.8, 2.1], [-.95, 5]]); line([[1.34, 5.05], [1.34, 7]], 4); line([[-.4, 6.1], [-1.8, 6.1]], 4); } }
+  else if (kind !== 'vandal' && kind !== 'marlow') { const d = info.door, n = d.length; for (let i = 0; i < n; i++) { const z = d[i], lean = i === n - 1 && n > 2 ? .28 : 0; line([[z, 5.0], [z - lean * .2, 3.4], [i === 0 ? z - .06 : z + lean, 2.1]], 4); } line([[d[0] - .06, 2.1], [d[n - 1] + (n > 2 ? .28 : 0), 2.1]], 4); line([[info.cowl + .05, 5.1], [info.cowl + .05, 7]], 4); line([[info.cowl + .05, 5.1], [z1 - .32, 5.0], [z1 - .06, 4.7]], 4); if (info.rgb > z0 + .2) { line([[info.rgb - .03, 5.1], [info.rgb - .03, 7]], 4); line([[info.rgb - .03, 5.1], [z0 + .06, 4.8]], 4); } line([[z0 + .30, 4.95], [z0 + .26, 3.2]], 3); line([[z1 - .34, 3.4], [z1 - .30, 2.2]], 3); if (kind === 'van') { line([[.30, 6.0], [.30, 2.1], [-1.2, 2.1], [-1.2, 6.0], [.30, 6.0]], 4); } if (kind === 'police') { g.fillStyle = '#0c0d10'; g.fillRect(X(z1 - 1.35), 0, X(z1) - X(z1 - 1.35), 1024); g.fillRect(X(z0), 0, X(z0 + 1.15) - X(z0), 1024); } if (kind === 'taxi') { g.fillStyle = '#111'; for (let i = 0; i < 60; i++) for (let k = 0; k < 2; k++) if ((i + k) % 2) g.fillRect(X(-1.35) + i * 19, Y(4.55) + k * 19, 19, 19); } }
+  else if (kind === 'vandal') {
+    line([[.86, 5.0], [.80, 3.6], [.66, 2.1], [-.50, 2.1], [-.60, 3.6], [-.58, 5.0]]); line([[.55, 6.02], [-.55, 6.02]], 3);
+    line([[1.16, 5.05], [1.16, 7]], 4); line([[1.16, 5.03], [2.22, 5.03]], 4); line([[-.62, 4.1], [-1.9, 4.5], [-1.9, 7]], 4);
+    g.fillStyle = '#111'; for (let i = 0; i < 5; i++) { g.save(); g.translate(X(1.36 + (i - 2) * .075), Y(4.55)); g.rotate(.15); g.fillRect(-5, -18, 10, 40); g.restore(); }
+    g.fillStyle = '#1a1a1c'; g.beginPath(); g.moveTo(X(1.95), Y(7)); g.lineTo(X(1.95), Y(6.2)); g.lineTo(X(1.62), Y(5.7)); g.lineTo(X(1.55), Y(7)); g.fill();
+    line([[.35, 4.35], [.12, 4.35]], 9, '#151517');
+  } else {
+    line([[.74, 5.0], [.78, 3.5], [.70, 2.1], [-.42, 2.1], [-.50, 3.4], [-.46, 5.0]]); line([[.90, 5.12], [.90, 7]], 4); line([[.90, 5.1], [2.2, 5.1]], 4); line([[-1.70, 5.1], [-1.70, 7]], 4); line([[-1.70, 5.1], [-2.2, 5.1]], 4);
+    line([[2.2, 5.1], [2.2, 7]], 3);
+    g.fillStyle = '#111'; for (let i = 0; i < 4; i++)g.fillRect(X(.98 + i * .06), Y(4.0), 12, 60);
+  }
+  return toGPU(c, 'c');
+}
+export const CARS = {
+  vandal: { name: 'Skarn Vandal', blurb: 'Gray track hypercar', paints: ['#8b9095', '#17181b', '#b3401a', '#d9d6cc', '#1f4a3a'], accent: '#ff5a14', mass: 1380, power: 980, grip: 1.42, top: 420, drag: .36, down: 2.6, brake: 1.35, steer: .52, gears: [3.1, 2.2, 1.68, 1.33, 1.08, .88, .74], final: 3.1, redline: 8800, com: .36, tone: 1.0, armor: 1 },
+  marlow: { name: 'Marlow Comet 77', blurb: 'Retro coupe that slides', paints: ['#b8521c', '#c9b27c', '#2d4d6e', '#6d7277', '#7a1712'], accent: '#c9c9c4', mass: 1240, power: 460, grip: 1.08, top: 285, drag: .44, down: .5, brake: 1.05, steer: .62, gears: [3.3, 2.15, 1.55, 1.2, .95], final: 3.6, redline: 7200, com: .44, tone: .72, armor: .8 },
+  // City fleet. Handling is tuned per body type; every one of these can be taken from traffic.
+  nyx: { name: 'Nyx Vector', blurb: 'Electric wedge', paints: ['#15171c', '#c9ccd2', '#5a1fb0', '#0f6f7d', '#b3123f'], accent: '#1fd8ff', mass: 1520, power: 820, grip: 1.34, top: 340, drag: .3, down: 1.8, brake: 1.25, steer: .54, gears: [3, 1.5, 1], final: 3, redline: 16000, com: .34, tone: .55, armor: 1.1, ev: 1 },
+  sedan: { name: 'Orla S', blurb: 'Family sedan', paints: ['#a9adb2', '#22252a', '#e9e8e4', '#27405f', '#6d1f1c', '#4b5a4a'], mass: 1480, power: 210, grip: .96, top: 220, down: .1, brake: .95, steer: .6, gears: [3.5, 2.1, 1.4, 1, .8], final: 3.7, redline: 6500, com: .46, tone: .62, armor: 1 },
+  taxi: { name: 'City Cab', blurb: 'Taxi', paints: ['#e8a912'], mass: 1500, power: 220, grip: .98, top: 215, down: .1, brake: .95, steer: .62, gears: [3.5, 2.1, 1.4, 1, .8], final: 3.7, redline: 6500, com: .46, tone: .6, armor: 1.1 },
+  police: { name: 'Interceptor', blurb: 'Police cruiser', paints: ['#e8e9ea'], mass: 1620, power: 430, grip: 1.12, top: 265, down: .4, brake: 1.1, steer: .6, gears: [3.3, 2.1, 1.5, 1.1, .85], final: 3.6, redline: 6800, com: .44, tone: .7, armor: 1.5 },
+  hatch: { name: 'Pico', blurb: 'Small hatchback', paints: ['#d9562a', '#e9e6df', '#3e7ea6', '#d5b13a', '#3a3d42', '#7c9a6d'], mass: 1080, power: 120, grip: .94, top: 185, down: .1, brake: .95, steer: .64, gears: [3.6, 2.1, 1.4, 1, .8], final: 3.9, redline: 6800, com: .45, tone: .7, armor: .8 },
+  suv: { name: 'Grove XL', blurb: 'Big SUV', paints: ['#1d1f22', '#dcdcd8', '#54606b', '#3c4a37', '#6b4a33'], mass: 2150, power: 340, grip: .94, top: 210, down: .1, brake: .95, steer: .58, gears: [3.6, 2.2, 1.5, 1, .8], final: 3.6, redline: 6000, com: .60, tone: .5, armor: 1.6 },
+  pickup: { name: 'Hauler 90', blurb: 'Pickup truck', paints: ['#8c2a1c', '#e4e2dc', '#2a4a6a', '#2b2d30', '#a58b5a'], mass: 2250, power: 330, grip: .9, top: 195, down: .1, brake: .9, steer: .58, gears: [3.7, 2.2, 1.5, 1, .8], final: 3.6, redline: 5600, com: .62, tone: .45, armor: 1.7 },
+  van: { name: 'Parcel Van', blurb: 'Delivery van', paints: ['#eceae4', '#c7a24a', '#51708a', '#9b9c9e'], mass: 2100, power: 170, grip: .86, top: 165, down: 0, brake: .85, steer: .58, gears: [3.8, 2.2, 1.4, 1, .8], final: 3.9, redline: 5000, com: .66, tone: .45, armor: 1.4 },
+  bus: { name: 'City Bus', blurb: 'Twelve tonnes of bus', paints: ['#e6e7e6', '#c8412b'], mass: 9500, power: 420, grip: .8, top: 110, down: 0, brake: .75, steer: .7, gears: [4, 2.4, 1.5, 1], final: 4, redline: 3200, com: .75, tone: .3, armor: 4 },
+  truck: { name: 'Box Truck', blurb: 'Box truck', paints: ['#dfe2e4', '#2c5b8c', '#b5402a', '#3a6b4a'], mass: 5200, power: 330, grip: .8, top: 135, down: 0, brake: .75, steer: .62, gears: [4, 2.4, 1.5, 1, .8], final: 4, redline: 3600, com: .8, tone: .32, armor: 3 },
+  moto: { name: 'Kite 900', blurb: 'Motorbike', paints: ['#b5160f', '#15171a', '#1f5fb8', '#d7b21f'], mass: 290, power: 140, grip: 1.12, top: 265, down: 0, brake: 1.05, steer: .6, gears: [2.8, 2, 1.6, 1.3, 1.1, 1], final: 3, redline: 11500, com: .30, tone: 1.15, armor: .7 },
+  bike: { name: 'Bicycle', blurb: 'Bicycle', paints: ['#c43a2a', '#2f7ac0', '#e3e0d8', '#2f8f5a', '#222428'], mass: 95, power: 2.4, grip: .85, top: 46, down: 0, brake: .7, steer: .7, gears: [1], final: 1, redline: 120, com: .28, tone: 0, armor: .5 },
+};
+const shared = {};
+export function buildCar(kind, pack, paintHex) {
+  const spec = CARS[kind], src = pack[kind], root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const tex = shared[kind] ??= detail(kind, src.info), B = src.body(), WH = src.wheels();
+  const gore = { hits: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, wet: { value: 0 }, dirt: { value: .12 }, stripe: { value: kind === 'marlow' ? 1 : 0 } };
+  const bloody = (m, stripe) => {
+    m.onBeforeCompile = s => { env(s);
+      Object.assign(s.uniforms, gore);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vR;uniform vec4 hits[8];uniform float dirt,stripe;float vBl;${GLSL_NOISE}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        ${stripe ? 'if(stripe>.5&&vR.y>.62&&!(vR.z>-1.66&&vR.z<-.72&&false)){float sx=abs(vR.x);float st=smoothstep(.095,.100,sx)-smoothstep(.235,.24,sx);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.72,.55),st);}' : ''}
+        vBl=0.;float bn=n3(vR*11.)*.5+n3(vR*vec3(34.,34.,9.))*.35+n3(vR*90.)*.15;
+        for(int i=0;i<8;i++){float r=hits[i].w;if(r>0.){vec3 d=vR-hits[i].xyz;d.z*=d.z<0.?.42:1.;vBl=max(vBl,smoothstep(1.02,.55,length(d)/r+(bn-.5)*1.7));}}
+        float dt=clamp((.62-vR.y)*1.7,0.,1.)*(.35+n3(vR*5.))*dirt;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.11,.07),clamp(dt,0.,.85));
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.004,.003),vec3(.07,.001,.001),bn),vBl);`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.9,clamp(dt,0.,1.)),.16,vBl);')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=(1.-vBl)*(1.-clamp(dt,0.,1.));')
+        .replace('#include <opaque_fragment>', 'diffuseColor.a=max(diffuseColor.a,vBl);\n#include <opaque_fragment>');
+    }; m.customProgramCacheKey = () => 'bloody' + (stripe ? 1 : 0); return m;
+  };
+  const paint = bloody(new THREE.MeshPhysicalMaterial({ color: paintHex ?? spec.paints[0], map: tex, metalness: kind === 'vandal' ? .5 : kind === 'taxi' || kind === 'police' || kind === 'bus' || kind === 'van' ? .05 : .32, roughness: .38, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.1 }), true);
+  const M = {
+    paint, carbon: bloody(std('#1d1d20', .42, .3, { envMapIntensity: 1.6 })), glass: bloody(new THREE.MeshPhysicalMaterial({ color: '#07090b', roughness: .05, metalness: 0, transparent: true, opacity: .80, clearcoat: 1, envMapIntensity: 1.5 })), louver: std('#0c0c0d', .5, .4),
+    ledF: std('#fff', .3, 0, { emissive: '#dfeaff', emissiveIntensity: 5 }), lampW: std('#fff6e0', .15, 0, { emissive: '#ffe3ad', emissiveIntensity: 2.4 }), lampglass: std('#0a0b0d', .08, .2), ledR: std('#500', .3, 0, { emissive: '#ff1208', emissiveIntensity: 2.2 }), lampO: std('#803800', .3, 0, { emissive: '#ff7a10', emissiveIntensity: .7 }),
+    accent: std(spec.accent || '#c9c9c4', .4, .2), accentB: std('#1d5fa8', .4, .1), plate: bloody(std('#dcdcd6', .5)), sign: std('#ffb63a', .5, 0, { emissive: '#ffa52a', emissiveIntensity: 1.6 }), barR: std('#ff1010', .3, 0, { emissive: '#ff1010', emissiveIntensity: 0 }), barB: std('#1040ff', .3, 0, { emissive: '#1a4bff', emissiveIntensity: 0 }), neon: std('#0a3038', .3, 0, { emissive: '#19d2ff', emissiveIntensity: 3 }), ac: std('#a5a5a5', .7), cabin: std('#fff', .6, 0, { emissive: '#ffe9c0', emissiveIntensity: 1.2 }), seat: std('#23406e', .8), well: std('#060606', 1), chrome: std('#dfe2e4', .12, 1), hot: std('#120a06', .6, .3), mirror: std('#aab4bb', .04, 1), inside: std('#1c1815', .85), rubber: std('#121212', .92), rim: std(kind === 'vandal' ? '#2a2b2e' : '#b9bbbd', .3, .9), disc: std('#77736e', .35, .9),
+  };
+  const deform = [];
+  for (const k in B) { const g = B[k], n8 = g.attributes.normal, nf = new Float32Array(n8.count * 3); for (let i = 0; i < n8.count; i++) { nf[i * 3] = n8.getX(i); nf[i * 3 + 1] = n8.getY(i); nf[i * 3 + 2] = n8.getZ(i); } g.setAttribute('normal', new THREE.BufferAttribute(nf, 3)); g.userData.rest = g.attributes.position.array.slice(); g.userData.nrm = nf.slice(); const m = new THREE.Mesh(g, M[k]); m.castShadow = k !== 'glass'; m.receiveShadow = true; m.name = k; if (k === 'glass') m.renderOrder = 3; body.add(m); deform.push(m); }
+  const wheels = [];
+  for (let i = 0; i < 4; i++) { // front-left, front-right, rear-left, rear-right (left is +x when looking along +z)
+    const ax = i >> 1, side = i % 2 ? -1 : 1, hub = new THREE.Group(), spin = new THREE.Group(), flip = new THREE.Group(); flip.rotation.y = side < 0 ? Math.PI : 0;
+    for (const k in WH[ax]) { const m = new THREE.Mesh(WH[ax][k], M[k]); m.castShadow = k === 'rubber'; m.receiveShadow = true; flip.add(m); }
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(.05, .15, .08), M.accent); cal.position.set(0, .06, -src.info.R[ax] * .5 * 1); spin.add(flip); if (!src.info.two || side > 0) hub.add(spin); if (!src.info.two && src.info.R[ax] < .4) hub.add(cal); if (src.info.two) flip.position.x = 0;
+    hub.position.set(src.info.two ? 0 : src.info.track[ax] * side, src.info.R[ax], src.info.wb[ax]); root.add(hub); wheels.push({ hub, spin, R: src.info.R[ax], side, front: !ax, x: src.info.track[ax] * side, z: src.info.wb[ax] });
+  }
+  const s = new THREE.Vector3();
+  return {
+    root, body, wheels, spec, kind, M, gore, info: src.info,
+    paint: h => paint.color.set(h),
+    // Push panels in around a hit, in car space.
+    dent(p, dir, depth, radius) {
+      for (const m of deform) {
+        const a = m.geometry.attributes.position, A = a.array, R = m.geometry.userData.rest; let hit = false;
+        for (let i = 0; i < A.length; i += 3) {
+          const dx = A[i] - p.x, dy = (A[i + 1] - p.y) * 1.2, dz = A[i + 2] - p.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > radius) continue; hit = true;
+          const f = (1 - d / radius) ** 1.4, n = Math.sin(R[i] * 23 + R[i + 2] * 17) * .5 + Math.sin(R[i + 1] * 41 + R[i] * 31) * .5, k = depth * f * (1 + n * .55);
+          s.set(A[i] + dir.x * k, A[i + 1] + dir.y * k + n * f * depth * .3, A[i + 2] + dir.z * k); const mx = .42; // never fold further than this
+          for (let c = 0; c < 3; c++)A[i + c] = Math.min(R[i + c] + mx, Math.max(R[i + c] - mx, s.getComponent(c)));
+        }
+        if (hit) { a.needsUpdate = true; m.geometry.computeVertexNormals(); const N = m.geometry.attributes.normal, Nr = m.geometry.userData.nrm; for (let i = 0; i < A.length; i += 3) if (Math.abs(A[i] - R[i]) + Math.abs(A[i + 1] - R[i + 1]) + Math.abs(A[i + 2] - R[i + 2]) < .004 || !(N.array[i] ** 2 + N.array[i + 1] ** 2 + N.array[i + 2] ** 2 > .5)) { N.array[i] = Nr[i]; N.array[i + 1] = Nr[i + 1]; N.array[i + 2] = Nr[i + 2]; } }
+      }
+    },
+    dispose() { root.removeFromParent(); root.traverse(o => o.geometry?.dispose()); for (const k in M) M[k]?.dispose?.(); if (shared[kind] === tex && kind !== 'police') { tex.free(); delete shared[kind]; } },
+    n: 0, splat(p, r) { gore.hits.value[this.n++ % 8].set(p.x, p.y, p.z, r); },
+    clean() { gore.hits.value.forEach(v => v.w = 0); for (const m of deform) { m.geometry.attributes.position.array.set(m.geometry.userData.rest); m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.normal.array.set(m.geometry.userData.nrm); m.geometry.attributes.normal.needsUpdate = true; } },
+  };
+}
