@@ -57,6 +57,7 @@ export class Property {
   mine(c) { return c && this.own.cars.includes(c.own); }
 
   // What E does here. The answer has the same form as for the jobs
+  /* under the roof of the Hangar? */ roofed(p) { return Math.abs(p.x - H.x) < H.d && Math.abs(p.z - H.z) < H.w && p.y < H.y + H.h - .5; }
   offer(S, car) {
     const foot = S.foot, me = foot ? this.hero.pos : car.pos, near = (x, z, r) => Math.hypot(x - me.x, z - me.z) < r, own = this.own; if (!foot && car.vel.length() > 3) return null;
     if (near(H.x, H.z, 46)) {
