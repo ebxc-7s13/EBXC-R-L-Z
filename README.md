@@ -10,7 +10,7 @@ An open-world 3D driving game that runs in the browser, on a computer or a phone
 
 Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.io/EBXC-R-L-Z/
 
-[![The title screen. Click to play](docs/title.jpg)](https://ebxc-7s13.github.io/EBXC-R-L-Z/)
+[![The title screen. Click to play](docs/cover.jpg)](https://ebxc-7s13.github.io/EBXC-R-L-Z/)
 
 > For adults. People and animals can be hit, and there is blood, which can be switched off in Settings. Children in the game stay inside fenced play areas, cannot be hurt, and guns do not fire at them.
 
