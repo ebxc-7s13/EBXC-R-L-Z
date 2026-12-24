@@ -2,15 +2,21 @@
 // the player holding a gun, jumping or swinging, and police officers taking aim.
 // Everybody else plays finished motion straight from the graphics card.
 import * as THREE from 'three';
-import { clamp, lerp } from './lib.js';
+import { clamp, lerp, smooth } from './lib.js';
 import { ID, NB } from './people.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), X = V().set(1, 0, 0), Y = V().set(0, 1, 0), Z = V().set(0, 0, 1);
-const a = V(), b = V(), c = V(), d = V(), piv = V(), q = Q(), q2 = Q(), m = new THREE.Matrix4(), KIDS = [];
+const a = V(), b = V(), c = V(), d = V(), piv = V(), q = Q(), q2 = Q(), q3 = Q(), b4 = Q(), b5 = Q(), m = new THREE.Matrix4(), KIDS = [];
 
 // Where a foot is during one stride: [ahead of the hip, below the hip, toes], in leg lengths, read off slow-motion film of sprinters
 const PATH = [[0, .42, -.88, 0], [.1, .04, -.975, 0], [.21, -.58, -.78, .25], [.33, -.84, -.42, .35], [.47, -.42, -.2, .3], [.63, .24, -.26, .1], [.79, .68, -.46, -.05], [.91, .66, -.71, -.1]];
 const stride = f => { const n = PATH.length; let i = n - 1; while (i > 0 && PATH[i][0] > f) i--; const A = PATH[(i + n - 1) % n], B = PATH[i], C = PATH[(i + 1) % n], D = PATH[(i + 2) % n], u = (f - B[0]) / ((C[0] - B[0] + 1) % 1), h = (p, q1, r, s) => .5 * (2 * q1 + (r - p) * u + (2 * p - 5 * q1 + 4 * r - s) * u * u + (3 * q1 - p - 3 * r + s) * u * u * u); return [h(A[1], B[1], C[1], D[1]), Math.max(-.985, h(A[2], B[2], C[2], D[2])), h(A[3], B[3], C[3], D[3])]; };
+
+/* how much of extra speed goes into longer steps; the rest into quicker ones */ const reach = r => r > 1 ? Math.min(1.75, r ** .58) : Math.max(.45, r ** .5), WALKS = ['walk', 'stride', 'run'], WALK = new Set(['walk', 'stride', 'stroll', 'run', 'idle']);
+
+// A diver's arms through one stroke: [when, out, towards the head, in front of the chest], in arm lengths from the shoulder
+const ARMS = [[0, .05, .98, .12], [.14, .55, .80, .2], [.30, .80, .05, .28], [.44, .34, -.62, .16], [.56, .06, -.2, .5], [.68, -.06, .45, .4], [.80, .02, .94, .16]];
+const along = (T, f) => { const n = T.length; let i = n - 1; while (i > 0 && T[i][0] > f) i--; const A = T[(i + n - 1) % n], B = T[i], C = T[(i + 1) % n], D = T[(i + 2) % n], u = (f - B[0]) / ((C[0] - B[0] + 1) % 1), h = k => .5 * (2 * B[k] + (C[k] - A[k]) * u + (2 * A[k] - 5 * B[k] + 4 * C[k] - D[k]) * u * u + (3 * B[k] - A[k] - 3 * C[k] + D[k]) * u * u * u); return [h(1), h(2), h(3)]; };
 
 export class Body {
   constructor(people, p) {
@@ -26,7 +32,29 @@ export class Body {
   clip(n) { const A = this.p.A, k = A.g + n; let r = this.clips.get(k); if (!r) { const s = this.pp.j.clips[A.g][n], B = this.pp.cb; r = { N: s.N, T: s.T, q: new Int16Array(B, s.q, s.N * NB * 4), p: new Float32Array(B, s.p, s.N * 3) }; this.clips.set(k, r); } return r; }
   sample(n, t, L, o) { const s = this.clip(n), f = ((t / s.T) % 1 + 1) % 1 * s.N, i = Math.floor(f) % s.N, j = (i + 1) % s.N, u = f - Math.floor(f); for (let k = 0; k < NB; k++) { L[k].fromArray(s.q, (i * NB + k) * 4).normalize(); q.fromArray(s.q, (j * NB + k) * 4).normalize(); L[k].slerp(q, u); } o.fromArray(s.p, i * 3).lerp(a.fromArray(s.p, j * 3), u).multiplyScalar(this.p.A.k); }
   // The pose the character would have anyway: current clip, still blending out of the last one
-  base(clip = this.p.clip, t = this.p.t) { const p = this.p; this.sample(clip, t, this.l, this.o); if (clip === p.clip && p.fade > 0 && p.old && p.A.clips[p.old].N) { this.sample(p.old in this.pp.j.clips[p.A.g] ? p.old : 'idle', p.oldT, this.l2, this.o2); const w = clamp(p.fade); for (let i = 0; i < NB; i++) this.l[i].slerp(this.l2[i], w); this.o.lerp(this.o2, w); } this.pp.fk(p.A, this.l, this.o, null, this.P, this.R); }
+  base(clip, t) { const p = this.p; if (!clip && this.go && WALK.has(p.clip)) return this.gait(this.go); clip ??= p.clip; t ??= p.t; this.sample(clip, t, this.l, this.o); if (clip === p.clip && p.fade > 0 && p.old && p.A.clips[p.old].N) { this.sample(p.old in this.pp.j.clips[p.A.g] ? p.old : 'idle', p.oldT, this.l2, this.o2); const w = clamp(p.fade); for (let i = 0; i < NB; i++) this.l[i].slerp(this.l2[i], w); this.o.lerp(this.o2, w); } this.pp.fk(p.A, this.l, this.o, null, this.P, this.R); }
+
+  /* One continuous way of moving, from standing still to the superhuman sprint. go: {v: speed, ph: place in the stride, 0 is the left foot furthest ahead, idle, low}.
+     Recorded steps are mixed by speed. Beyond the fastest recording the legs do what legs do: longer strides first, then quicker ones */
+  gait(go) {
+    const p = this.p, C = p.A.clips, S = WALKS.map(n => C[n].speed), v = Math.abs(go.v), i = v < S[1] ? 0 : 1, u = clamp((v - S[i]) / (S[i + 1] - S[i])), step = (n, L, o) => this.sample(n, (go.ph + C[n].o) * C[n].T, L, o); step(WALKS[i], this.l, this.o);
+    if (u > 0) { step(WALKS[i + 1], this.l2, this.o2); for (let k = 0; k < NB; k++) this.l[k].slerp(this.l2[k], u); this.o.lerp(this.o2, u); }
+    const st = smooth(1.1, .12, v); if (st > 0) { this.sample('idle', go.t ?? p.t, this.l2, this.o2); for (let k = 0; k < NB; k++) this.l[k].slerp(this.l2[k], st); this.o.lerp(this.o2, st); }
+    p.A && this.pp.fk(p.A, this.l, this.o, null, this.P, this.R); const { P, R } = this, LL = this.len ??= P[ID.L_Thigh].distanceTo(P[ID.L_Calf]) + P[ID.L_Calf].distanceTo(P[ID.L_Foot]), s = reach(v / lerp(S[i], S[i + 1], u)), run = smooth(S[1], S[2] * 1.4, v), up = smooth(5.2, 8.4, v);
+    if (s > 1.02 || s < .98) for (const L of ['L_', 'R_']) { const f = ID[L + 'Foot'], h = P[ID[L + 'Thigh']], t = this.t.copy(P[f]); t.z = h.z + (t.z - h.z) * s; t.y += Math.max(0, t.y - .1) * (s - 1) * .5; const qf = q2.copy(R[f]); this.limb(ID[L + 'Thigh'], ID[L + 'Calf'], f, t, (this._ks ??= V()).set(L === 'L_' ? .1 : -.1, .2, 1)); this.keepFoot(f, qf); }
+    /* arms swing against the legs, wider the faster it goes, and the shoulders against the hips */ if (run > 0) { const w = Math.cos(go.ph * Math.PI * 2) * run * Math.min(1, v / 7); this.turn(1, Y, -w * .10); this.turn(3, Y, w * .10); this.turn(4, Y, w * .12); this.turn(6, Y, -w * .12); this.turn(ID.L_UpperArm, X, w * .34); this.turn(ID.R_UpperArm, X, -w * .34); }
+    if (up > 0) { const LP = this.mP ??= Array.from({ length: NB }, V), LR = this.mR ??= Array.from({ length: NB }, Q); for (let k = 0; k < NB; k++) { LP[k].copy(P[k]); LR[k].copy(R[k]); } this.sprint((go.ph + .85) % 1, go.k || 0, 0, 0); if (up < 1) for (let k = 0; k < NB; k++) { P[k].lerpVectors(LP[k], P[k], up); R[k].slerpQuaternions(LR[k], R[k], up); } }
+  }
+  // Steps per second (both feet once) at this speed, so that no foot ever slides
+  beat(v) { const C = this.p.A.clips, S = WALKS.map(n => C[n].speed), i = v < S[1] ? 0 : 1, u = clamp((v - S[i]) / (S[i + 1] - S[i])), nat = lerp(S[i], S[i + 1], u), T = lerp(C[WALKS[i]].T, C[WALKS[i + 1]].T, u); return lerp(v / (nat * T * reach(v / nat)), lerp(1.75, 2.9, smooth(7.5, 23, v)), smooth(5.2, 8.4, v)); }
+  keepFoot(f, qf, r) { /* a foot keeps its own direction, whatever the shin does */ const T = f + 1; a.copy(this.P[T]).sub(this.P[f]).applyQuaternion(b4.copy(this.R[f]).invert()); const qt = b5.copy(b4).multiply(this.R[T]); this.R[f].copy(qf); if (r) this.R[f].premultiply(r); this.P[T].copy(a).applyQuaternion(this.R[f]).add(this.P[f]); this.R[T].copy(this.R[f]).multiply(qt); }
+  /* Feet on the ground that is really there. at(x, z): its height in the world. n: which way it faces. The hips sink towards the lower foot, each leg finds its own bend and each sole lies flat */
+  plant(at, n, dt) {
+    const { P, R } = this, p = this.p, s = Math.sin(p.yaw), c0 = Math.cos(p.yaw), G = this.gh ??= [0, 0, 0], k = 1 - Math.exp(-16 * dt), H = [0, 0]; for (let j = 0; j < 2; j++) { const f = P[j ? ID.R_Foot : ID.L_Foot], z = f.z + .06, h = clamp(at(p.x + f.x * c0 + z * s, p.z - f.x * s + z * c0) - p.y, -.42, .42); G[j] += (h - G[j]) * k; }
+    const low = Math.min(G[0], G[1]), hip = clamp(low, -.36, .1) - Math.max(0, Math.abs(G[0] - G[1]) - .1) * .12; G[2] += (hip - G[2]) * k; if (Math.abs(G[0]) + Math.abs(G[1]) + Math.abs(G[2]) < .008 && (!n || n.y > .9995)) return; const F = [this._f1 ??= V(), this._f2 ??= V()]; F[0].copy(P[ID.L_Foot]); F[1].copy(P[ID.R_Foot]); for (const q of P) q.y += G[2];
+    const r = this._sl ??= Q(); r.identity(); if (n && n.y > .7) { a.set(n.x * c0 - n.z * s, n.y, n.x * s + n.z * c0); r.setFromUnitVectors(Y, a.normalize()); }
+    for (let j = 0; j < 2; j++) { const f = j ? ID.R_Foot : ID.L_Foot, t = this.t.copy(F[j]); t.y += G[j]; const lift = clamp((F[j].y - .13) / .16), qf = q3.copy(R[f]), w = this._sw ??= Q(); w.identity().slerp(r, 1 - lift); this.leg(j ? -1 : 1, t, (this._ks ??= V()).set(j ? -.12 : .12, .2, 1)); this.keepFoot(f, qf, w); }
+  }
 
   // ---- bending it
   rot(i, r, at) { piv.copy(at || this.P[i]); for (const k of KIDS[i]) { this.P[k].sub(piv).applyQuaternion(r).add(piv); this.R[k].premultiply(r); } }
@@ -49,7 +77,7 @@ export class Body {
   /* Holding a gun. g: the weapon, pitch: up is positive, legs: which way the feet go relative to the chest, ready: 1 aimed, 0 carried low, kick: recoil */
   hold(g, pitch, legs, ready, kick, run, dash) {
     const { P, R } = this, long = g.hold === 'rifle' || g.hold === 'tube', hip = g.hold === 'hip', twist = (long ? -.62 : hip ? -.5 : -.18) * (hip ? 1 : ready);
-    /* dash: the superhuman sprint under a gun. The legs race, the chest stays with the sights */ if (dash) this.sprint(dash.ph, dash.k, lerp(.14 + dash.k * .24, .05 + dash.k * .06, ready), dash.tilt); else this.base(); if (legs) this.whole(q2.setFromAxisAngle(Y, legs), a.set(0, 0, 0)); const back = twist - legs; this.turn(3, Y, back * .5); this.turn(4, Y, back * .5);
+    /* dash: the superhuman sprint under a gun. The legs race, the chest stays with the sights */ if (dash) this.sprint(dash.ph, dash.k, lerp(.14 + dash.k * .24, .05 + dash.k * .06, ready), dash.tilt); else this.base(); if (legs) this.whole(q2.setFromAxisAngle(Y, legs), a.set(0, 0, 0)); if (this.under) this.plant(...this.under); const back = twist - legs; this.turn(3, Y, back * .5); this.turn(4, Y, back * .5);
     const p = pitch * ready; b.set(1, 0, 0); this.turn(3, X, -p * .3 + .06); this.turn(4, X, -p * .3 + (long ? .08 : .02) - kick * .05); this.turn(5, Y, -twist * .4); this.turn(6, Y, -twist * .6); this.turn(6, X, -p * .4);
     /* where the barrel points */ const low = 1 - ready, pt = p - low * (hip ? .12 : .72) + kick * g.kick * .5, yw = low * (hip ? .05 : long ? .62 : .1), f = this.f.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)), gx = this.gx.crossVectors(Y, f).normalize(), gy = this.gy.crossVectors(f, gx), t = this.t;
     if (g.hold === 'tube') t.copy(P[ID.R_UpperArm]).addScaledVector(gx, .02).addScaledVector(gy, .02).addScaledVector(f, .27); else if (long) t.copy(P[ID.R_UpperArm]).addScaledVector(gx, .075).addScaledVector(gy, -.015 - low * .1).addScaledVector(f, g.reach ?? .3); else if (hip) t.copy(P[1]).addScaledVector(gx, -.2).addScaledVector(gy, .16).addScaledVector(f, .16); else t.copy(P[5]).addScaledVector(gx, -.05).addScaledVector(gy, lerp(-.32, -.015, ready)).addScaledVector(f, lerp(.27, .52, ready));
@@ -78,6 +106,18 @@ export class Body {
     for (const [s, f] of [[1, ph], [-1, (ph + .5) % 1]]) { const [z, y, toe] = stride(f), L = s > 0 ? 'L_' : 'R_'; t.set(s * .015, y * LL, z * LL * big).applyQuaternion(qi).add(P[ID[L + 'Thigh']]); this.leg(s, t, (this._ks ??= V()).set(s * .08, .25, 1)); this.foot(s, toe); }
     for (const [s, a0] of [[1, aL], [-1, aR]]) { const u = a0 * .5 + .5, L = s > 0 ? 'L_' : 'R_'; t.set(s * lerp(.2, -.04, u), lerp(-.36, -.02, u) + k * .04, lerp(-.38 - k * .08, .42, u)).add(P[ID[L + 'UpperArm']]); this.arm(s, t, (this._as ??= V()).set(s * .45, -.5, -1)); c.copy(P[ID[L + 'Hand']]).sub(P[ID[L + 'Forearm']]).normalize(); this.hand(s, c, (this._hs ??= V()).set(-s, -.1, .1)); }
     this.whole(q3, a.copy(P[1])); const up = -.035 + (.05 + k * .07) * (.5 - .5 * Math.cos(w * 2 - .9)); for (let i = 0; i < NB; i++) P[i].y += up;
+  }
+  /* In the water. u: 0 treads water upright, 1 swims flat. deep: 0 front crawl at the surface, 1 the wide stroke of a diver. ph: one stroke of both arms */
+  swim(ph, u, deep, pitch) {
+    const { P } = this, w = ph * Math.PI * 2, AL = this.al ??= P[ID.L_UpperArm].distanceTo(P[ID.L_Forearm]) + P[ID.L_Forearm].distanceTo(P[ID.L_Hand]), t = (this._sw1 ??= V()), k = (this._sw2 ??= V()); this.base('idle', 0); const LL = P[ID.L_Thigh].distanceTo(P[ID.L_Calf]) + P[ID.L_Calf].distanceTo(P[ID.L_Foot]), cr = u * (1 - deep), br = u * deep, st = Math.cos(w);
+    this.turn(3, X, -.10 * u); this.turn(4, X, -.10 * u); this.turn(6, X, -.62 * u + .06); const breath = cr * Math.max(0, Math.sin(w - 1.2)) ** 2; this.turn(6, Y, -breath * .9);
+    for (const s of [1, -1]) {
+      const L = s > 0 ? 'L_' : 'R_', a1 = w + (s > 0 ? 0 : Math.PI), c1 = Math.cos(a1), n1 = Math.sin(a1), [bx, by, bz] = along(ARMS, ph); const tr = w * 2 + (s > 0 ? 0 : .5);
+      const x = lerp(.5 + .22 * Math.cos(tr), lerp(.06 + .22 * Math.max(0, -n1), bx, deep), u), y = lerp(-.42 + .07 * Math.sin(tr * 2), lerp(.98 * c1 * (c1 < 0 ? .72 : 1), by, deep), u), z = lerp(.52 + .12 * Math.sin(tr), lerp(n1 > 0 ? .58 * n1 : .34 * n1, bz, deep), u);
+      t.set(s * x * AL, y * AL, z * AL).add(P[ID[L + 'UpperArm']]); this.arm(s, t, k.set(s * .8, lerp(-.5, .15, u), lerp(-.5, -.9, cr) + br * .3)); c.copy(P[ID[L + 'Hand']]).sub(P[ID[L + 'Forearm']]).normalize(); this.hand(s, c, k.set(-s * .2, -.2, 1));
+      const f = w * (br > .5 ? 2 : 3) + (s > 0 ? 0 : Math.PI), e = w * 2 + (s > 0 ? 0 : Math.PI); t.set(s * lerp(.26, .05, u) * LL, lerp(-.74 + .10 * Math.sin(e), -.965, u) * LL, lerp(.24 + .20 * Math.cos(e), .17 * Math.sin(f), u) * LL).add(P[ID[L + 'Thigh']]); this.leg(s, t, k.set(s * .25, .1, 1)); this.foot(s, lerp(.35, 1.15, u));
+    }
+    /* the body rolls towards the arm that reaches out */ if (cr > .02) this.whole(q2.setFromAxisAngle(Y, -st * .36 * cr), a.copy(P[1])); this.whole(q2.setFromAxisAngle(X, pitch), a.copy(P[1]));
   }
   /* Bend the knees with the feet staying where they are. c: how far down in meters, lean: chest forward, hand: 1 puts the right hand on the ground */
   squat(c1, lean = 0, hand = 0) {

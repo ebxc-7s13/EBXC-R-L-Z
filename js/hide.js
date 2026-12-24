@@ -6,7 +6,7 @@ export const HERD = `attribute vec4 si,sw;attribute float aRow;uniform highp sam
 mat4 bm(int b){int r=int(aRow+.5);return transpose(mat4(texelFetch(aT,ivec2(b*3,r),0),texelFetch(aT,ivec2(b*3+1,r),0),texelFetch(aT,ivec2(b*3+2,r),0),vec4(0.,0.,0.,1.)));}
 mat4 pose(){ivec4 k=ivec4(si+.5);mat4 m=bm(k.x)*sw.x;if(sw.y>0.)m+=bm(k.y)*sw.y;if(sw.z>0.)m+=bm(k.z)*sw.z;if(sw.w>0.)m+=bm(k.w)*sw.w;return m;}`;
 export function hideMaterial(kind, tex, nb) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: kind === 'elephant' ? .88 : .8, metalness: 0, envMapIntensity: .8 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: kind === 'elephant' ? .88 : .8, metalness: 0, envMapIntensity: 1 });
   const u = { aT: { value: tex } };
   m.onBeforeCompile = s => { env(s);
     Object.assign(s.uniforms, u);

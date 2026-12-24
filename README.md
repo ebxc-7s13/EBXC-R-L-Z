@@ -47,6 +47,14 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - **A map of everything.** Full screen, drag and pinch to zoom, switches for each kind of place, a route line on the radar, and a taxi to any spot for $20.
 - **A manual inside the game**, under Settings, with everything you can do.
 
+### Light, water and motion
+
+- **Sunlight** is worked out from real air: white at noon, orange when it has to cross forty times as much of it in the evening. The sky, the haze and the light in the shade come from the same sums. Clouds are photographs, and their shadows drift over the hills.
+- **Shadows reach as far as you can see**, trees shade their own leaves, light bounces off the ground, and small things are dark where they touch it. The camera opens and closes like an eye.
+- **Water** moves with 44 waves, each at the speed a wave of its length really has. Boats, swimmers and falling things push it, and the ripples spread. Hulls float because of the water they press aside, so they heave and roll with every wave.
+- **Cars** have an engine curve, wheels that can spin or lock, and tyres with one budget of grip for turning, braking and speeding up. They dive, squat and roll, and lose grip on wet asphalt, sand and grass. Drive into the lake and the car floats, fills up and sinks.
+- **People** weigh something. They take a moment to get going, lean into turns, sway when they stop short, set their feet on slopes and steps, make room for each other, and stumble or fall when somebody runs into them.
+
 | | |
 |---|---|
 | ![The gate of Mirror Lake World](docs/lake-gate.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
@@ -155,6 +163,7 @@ Then open http://localhost:8080.
 
 - The world is drawn at a reduced size and rebuilt to full sharpness from earlier frames, using the motion of the camera and of each moving car, person and animal (`js/post.js`).
 - The game aims for 60 frames a second. If a thin laptop or phone cannot hold that, it settles on a steady 30 at full sharpness and remembers it (`js/pace.js`). **Low** quality is the choice for 60 on integrated graphics.
+- Far shadows cost almost nothing: whenever the sun has moved a little, the graphics chip works out one height map of shadow for the whole region in eight small steps, and everything reads from it (`js/sunmap.js`).
 - Fish, coral, park sights and lake buildings are split into groups that only draw when you are near and facing them (`js/kits.js`, `js/sea.js`).
 - Shadows of trees and buildings are kept and reused; only moving things are redrawn (`js/shadows.js`).
 - A bare depth pass finds the front leaves, so each forest pixel is lit about once (`js/flora.js`).
@@ -184,4 +193,4 @@ Before each push, run `node build/release.mjs`. It stamps the code and the offli
 
 ## Credits
 
-People and animations: Microsoft Rocketbox (MIT). Trees: ez-tree by Daniel Greenheck (MIT). Ground and rock textures: Poly Haven (CC0). three.js (MIT), Rapier by Dimforge (Apache-2.0). Typefaces: Tektur, Saira Semi Condensed, League Gothic, National Park, Orbitron, Monoton, Pacifico, Audiowide (SIL Open Font License). Full notices are in `credits.txt`, `fonts/` and `lib/`. Vehicles, animals, city, signs, music and sounds were made for this game; all brands, places, films and characters are invented.
+People and animations: Microsoft Rocketbox (MIT). Trees: ez-tree by Daniel Greenheck (MIT). Ground and rock textures, clouds: Poly Haven (CC0). Colour curve: AgX by Troy Sobotka. three.js (MIT), Rapier by Dimforge (Apache-2.0). Typefaces: Tektur, Saira Semi Condensed, League Gothic, National Park, Orbitron, Monoton, Pacifico, Audiowide (SIL Open Font License). Full notices are in `credits.txt`, `fonts/` and `lib/`. Vehicles, animals, city, signs, music and sounds were made for this game; all brands, places, films and characters are invented.

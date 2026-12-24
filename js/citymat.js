@@ -62,7 +62,7 @@ export function facade(T) {
 }
 // Streets, pavements, plazas, grass and sand. Kind comes from the slab; markings come from the street grid.
 export function ground(T, mir) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .9, envMapIntensity: .8 }), N = 1536, d = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const x = 1000 + i + .5, z = -768 + i + .5; let a = AV[0], b = ST[0]; for (const q of AV) if (Math.abs(q.c - x) < Math.abs(a.c - x)) a = q; for (const q of ST) if (Math.abs(q.c - z) < Math.abs(b.c - z)) b = q; d.set([a.c, a.h, b.c, b.h], i * 4); }
+  const m = new THREE.MeshStandardMaterial({ roughness: .9, envMapIntensity: 1 }), N = 1536, d = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const x = 1000 + i + .5, z = -768 + i + .5; let a = AV[0], b = ST[0]; for (const q of AV) if (Math.abs(q.c - x) < Math.abs(a.c - x)) a = q; for (const q of ST) if (Math.abs(q.c - z) < Math.abs(b.c - z)) b = q; d.set([a.c, a.h, b.c, b.h], i * 4); }
   const g = new THREE.DataTexture(d, N, 1, THREE.RGBAFormat, THREE.FloatType); g.needsUpdate = true;
   m.onBeforeCompile = s => {
     env(s); Object.assign(s.uniforms, { tA: { value: T.asphalt }, tAn: { value: T.asphaltN }, tP: { value: T.pave }, tPn: { value: T.paveN }, tG: { value: T.grass }, tV: { value: T.gravel }, tGr: { value: g }, ...mir });

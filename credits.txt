@@ -3,6 +3,8 @@ Blackpine: Roadkill - asset credits
 three.js (MIT), Rapier physics by Dimforge (Apache-2.0).
 Tree shapes, bark and leaf textures: generated with ez-tree by Daniel Greenheck, MIT licence (text below).
 Ground, rock and asphalt textures, boulder, fern and fallen log: Poly Haven (polyhaven.com), CC0.
+Clouds and evening skies: photographed skies from Poly Haven (polyhaven.com), CC0, turned into three small pictures by build/clouds.py.
+Film-like colour curve: AgX by Troy Sobotka, as published for three.js (MIT) and Filament (Apache-2.0).
 Cars, animals, sounds, signs and terrain: made for this game.
 
 MIT License
