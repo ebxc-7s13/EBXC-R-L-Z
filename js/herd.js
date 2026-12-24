@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { hideMaterial, HERD } from './hide.js';
 export class Herds {
   constructor(scene, data, rows) {
-    this.nb = Math.max(...Object.values(data).map(d => d.bones.length)); this.W = this.nb * 3 + 5; this.d = new Float32Array(this.W * 4 * rows); this.tex = new THREE.DataTexture(this.d, this.W, rows, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.k = {};
+    this.nb = 22; /* the same for every pack of animals, so they can share one shader */ this.W = this.nb * 3 + 5; this.d = new Float32Array(this.W * 4 * rows); this.tex = new THREE.DataTexture(this.d, this.W, rows, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.k = {};
     for (const n in data) {
       const d = data[n], mat = hideMaterial(n === 'elephant' ? 'elephant' : 'fur', this.tex, this.nb), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
       dm.onBeforeCompile = s => { s.uniforms.aT = { value: this.tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HERD).replace('#include <begin_vertex>', 'mat4 pm=pose();vec3 transformed=(pm*vec4(position,1.)).xyz;'); }; dm.customProgramCacheKey = () => 'herdD';

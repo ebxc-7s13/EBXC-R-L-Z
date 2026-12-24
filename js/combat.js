@@ -5,10 +5,11 @@ import { clamp, lerp, damp } from './lib.js';
 import { ENV, CY } from './env.js';
 import { Body } from './body.js';
 import { Streaks, Marks } from './streaks.js';
+import { HP } from './fauna.js';
 
 const V = () => new THREE.Vector3(), R = (a, b) => a + Math.random() * (b - a), t1 = V(), t2 = V(), t3 = V(), UP = V().set(0, 1, 0), Q = new THREE.Quaternion();
 const KN = { cone: [.2, .62, 3], bin: [.28, 1, 18], hydrant: [.18, .7, 70], mail: [.3, 1.4, 60], bench: [.85, .95, 45], planter: [.7, .9, 130], table: [.95, .8, 16], news: [.28, 1.1, 22], meter: [.09, 1.3, 12], barrier: [.85, 1.05, 14], bags: [.5, .55, 9], crate: [.38, .62, 10], vend: [.5, 1.9, 160], parasol: [.8, 2.4, 14] };
-const BONES = [['chest', 1, 1.15], ['pelvis', 0, 1.15], ['neck', 2, 1.1], ['head', 3, 1.2], ['L_fu', 4, 1.5], ['R_fu', 4, 1.5], ['L_hu', 6, 1.5], ['R_hu', 6, 1.5], ['L_fl', 5, 1.8], ['R_fl', 5, 1.8], ['L_hl', 7, 1.8], ['R_hl', 7, 1.8]], ALIVE = { deer: 60, stag: 85, elk: 110, bull: 260, bison: 300, elephant: 900 };
+const BONES = [['chest', 1, 1.15], ['pelvis', 0, 1.15], ['neck', 2, 1.1], ['head', 3, 1.2], ['L_fu', 4, 1.5], ['R_fu', 4, 1.5], ['L_hu', 6, 1.5], ['R_hu', 6, 1.5], ['L_fl', 5, 1.8], ['R_fl', 5, 1.8], ['L_hl', 7, 1.8], ['R_hl', 7, 1.8]], ALIVE = { deer: 60, stag: 85, elk: 110, bull: 260, bison: 300, elephant: 900, ...HP };
 const FIRE = [[3.6, 1.25, .2], [2.6, .72, .1], [4.4, 2, .5]], ACT = w => w.mode === 'stand' || w.mode === 'wait' || w.mode === 'walk';
 
 export class Combat {
@@ -21,10 +22,11 @@ export class Combat {
   trace(o, d, L, wide = 0) {
     const { cits, traffic, cops, wild, S } = this, hit = { t: L, kind: null, n: V().copy(d).negate(), p: V() }, own = this.car().body, r = this.ray; r.origin = { x: o.x, y: o.y, z: o.z }; r.dir = { x: d.x, y: d.y, z: d.z };
     const c = this.phys.castRayAndGetNormal(r, L, true, undefined, 0x0001005F, undefined, S.foot ? undefined : own); if (c) { hit.t = c.timeOfImpact; hit.n.set(c.normal.x, c.normal.y, c.normal.z); hit.kind = 'wall'; const b = c.collider.parent(); if (b) this.whose(b, hit); }
-    /* people stand as upright capsules */ const person = (p, w, s, l) => { const sit = p.clip === 'sit', h = (sit ? 1.18 : 1.76) * p.s, q = this.upright(o, d, p.x, p.y, p.z, h, .27 + wide); if (q && q[0] < hit.t) { hit.t = Math.max(0, q[0]); hit.kind = /Child/.test(p.A.name) ? 'child' : 'person'; hit.o = p; hit.w = w; hit.s = s; hit.l = l; hit.part = q[1] > .85 ? 'head' : q[1] < .44 ? 'leg' : 'body'; hit.n.copy(d).negate(); } };
+    /* people stand as upright capsules */ const person = (p, w, s, l) => { const sit = p.clip === 'sit', h = (sit ? 1.18 : 1.76) * p.s, q = this.upright(o, d, p.x, p.y, p.z, h, .27 + wide); if (q && q[0] < hit.t) { hit.t = Math.max(0, q[0]); hit.kind = p.safe || /Child/.test(p.A.name) ? 'child' : 'person'; hit.o = p; hit.w = w; hit.s = s; hit.l = l; hit.part = q[1] > .85 ? 'head' : q[1] < .44 ? 'leg' : 'body'; hit.n.copy(d).negate(); } };
     for (const w of cits.walk) if (!w.p.rag && !w.p.hide) person(w.p, w); for (const [s, l] of cits.act) if ((s.x - o.x) ** 2 + (s.z - o.z) ** 2 < (hit.t + 14) ** 2) for (const p of l) if (!p.rag) person(p, null, s, l);
     for (const k of traffic.list) { const dx = k.x - o.x, dz = k.z - o.z; if (dx * dx + dz * dz > (hit.t + 9) ** 2) continue; if (k.rider) { const q = this.upright(o, d, k.rider.x, k.rider.y - .9, k.rider.z, 1.75, .3 + wide); if (q && q[0] < hit.t) { hit.t = q[0]; hit.kind = 'rider'; hit.o = k; hit.n.copy(d).negate(); } } if (!k.body) { const t = this.slab(o, d, k); if (t !== null && t < hit.t) { hit.t = t; hit.kind = 'car'; hit.o = k; } } }
     for (const a of wild.live) { if (!a.active || a.dead || (a.center.x - o.x) ** 2 + (a.center.z - o.z) ** 2 > (hit.t + 6) ** 2) continue; for (const [b, i, k] of BONES) { const p = a.P[a.id[b]]; if (!p) continue; const t = this.ball(o, d, p, a.K.r[i] * a.size * k + wide * .6); if (t !== null && t < hit.t) { hit.t = t; hit.kind = 'animal'; hit.o = a; hit.part = b; hit.n.copy(d).negate(); } } }
+    /* birds */ { const b = this.wings?.trace(o, d, hit.t, wide); if (b) { hit.t = b[1]; hit.kind = 'bird'; hit.o = b[0]; hit.n.copy(d).negate(); } }
     /* street furniture, near by */ if (o.x > 1000) { const F = Math.min(hit.t, 70); for (const k in KN) { const f = this.city.by[k]; if (!f) continue; const [rr, h] = KN[k], seen = new Set(); for (let u = 0; u <= F + 24; u += 24) { const x = o.x + d.x * Math.min(u, F), z = o.z + d.z * Math.min(u, F), key = Math.floor(x / 48) * 1000 + Math.floor(z / 48); if (seen.has(key)) continue; seen.add(key); for (const e of f.h.get(key) || []) { if (e.off) continue; const q = this.upright(o, d, e.x, e.y, e.z, h, rr); if (q && q[0] < hit.t) { hit.t = Math.max(0, q[0]); hit.kind = 'thing'; hit.o = [k, f, e]; hit.n.copy(d).negate(); } } } } }
     hit.p.copy(o).addScaledVector(d, hit.t); return hit;
   }
@@ -44,6 +46,7 @@ export class Combat {
       case 'rag': fx.burst(h.p, d, 7, .3, 0, .5); h.b.applyImpulseAtPoint({ x: d.x * push * 9, y: d.y * push * 9 + push * 2, z: d.z * push * 9 }, h.p, true); h.o.p.rag.asleep = false; h.o.p.rag.still = 0; h.o.p.rag.t = Math.min(h.o.p.rag.t, 5); snd.squish(.25 * k); return true;
       case 'carcass': fx.burst(h.p, d, 7, .35, 0, .5); h.b.applyImpulseAtPoint({ x: d.x * push * 12, y: push * 3, z: d.z * push * 12 }, h.p, true); h.o.asleep = false; h.o.settle = 0; return true;
       case 'animal': this.shootAnimal(h.o, h.p, d, h.part === 'head' || h.part === 'neck' ? dmg * 2.4 : dmg, push); return !!g.pierce;
+      case 'bird': this.wings.hit(h.o, d); return true;
       case 'car': this.sparks(h.p, h.n, 5); this.hurtCar(h.o, dmg * .3, d, push); snd.ping(k); return g.pierce > 1;
       case 'police': this.sparks(h.p, h.n, 5); this.hurtUnit(h.o, dmg * .22); snd.ping(k); return g.pierce > 1;
       case 'own': this.sparks(h.p, h.n, 5); if (!this.god) this.damage(dmg * .14, true); snd.ping(k); return false;
@@ -71,7 +74,7 @@ export class Combat {
   room() { if (this.people.free.length > 3) return; let b = null; for (const w of this.cits.walk) if (w.p.rag && w.p.rag.asleep && (!b || w.p.rag.t > b.p.rag.t)) b = w; b ??= this.cits.walk.find(w => w.p.rag); if (b) { this.people.unrag(b.p, this.phys); this.people.remove(b.p); this.cits.walk.splice(this.cits.walk.indexOf(b), 1); } }
   release(w) { if (w?.body) { w.body.drop(); w.body = null; } if (w?.cop) { const i = this.men.indexOf(w); if (i >= 0) this.men.splice(i, 1); } }
   unseat(c, d, push, at) { const r = c.rider; if (!r) return; c.rider = null; r.y = c.y; r.hide = false; r.clip = 'idle'; r.lean = 0; this.fx.burst(at || t1.set(r.x, r.y + 1.2, r.z), d, 10, .5, 0, .5); const s = Math.sin(c.yaw) * c.v, k = Math.cos(c.yaw) * c.v; this.kill(r, null, null, null, () => ({ x: s * .7 + d.x * push * .6 + R(-.6, .6), y: R(.8, 2.4), z: k * .7 + d.z * push * .6 + R(-.6, .6) })); if (c.st !== 'wreck') this.traffic.wreck(c); c.occ = false; }
-  panic(x, z, r) { if (this.S.t - (this.pt || -9) < .5) return; this.pt = this.S.t; this.cits.scare(x, z, r, 7); for (const f of this.street.birds.f) if (f.on && Math.hypot(f.x - x, f.z - z) < 60) f.scare = 1; for (const a of this.wild.live) if (!a.dead && a.far < 95 && a.state !== 'charge') { a.state = a.kind === 'elephant' && a.nerve > .7 ? 'charge' : 'flee'; a.until = R(4, 7); a.fd = null; a.fear = 1; } }
+  panic(x, z, r) { if (this.S.t - (this.pt || -9) < .5) return; this.pt = this.S.t; this.wings?.scare(x, z, r * 3.2); this.cits.scare(x, z, r, 7); for (const f of this.street.birds.f) if (f.on && Math.hypot(f.x - x, f.z - z) < 60) f.scare = 1; for (const a of this.wild.live) if (!a.dead && a.far < 95 && a.state !== 'charge') { a.state = a.kind === 'elephant' && a.nerve > .7 ? 'charge' : 'flee'; a.until = R(4, 7); a.fd = null; a.fear = 1; } }
   crime(h) { if (this.calm) return; if (this.who().pos.x > 1030) this.cops.add(h); }
   fired(x, z) { const S = this.S, first = S.t - this.last > 3; this.last = S.t; if (first) this.crime(.3); else this.crime(.015); this.panic(x, z, 45); }
 
@@ -140,4 +143,4 @@ export class Combat {
   after(dt) { this.lines.update(dt); }
   clear() { for (const w of [...this.men]) this.release(w); this.men.length = 0; this.fires.length = 0; this.soon.length = 0; this.life = 100; this.last = -99; this.marks.clear(); this.lines.clear(); this.guns.count = 0; }
 }
-const KIND_OF = a => a.K.label.toLowerCase();
+const KIND_OF = a => a.sort;

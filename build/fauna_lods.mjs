@@ -1,0 +1,5 @@
+// Two lighter index lists for each animal of fauna.py, stored in the same files
+import {MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'fs';await S.ready;S.useExperimentalFeatures=true;
+const A='assets/',j=JSON.parse(fs.readFileSync(A+'fauna.json')),b=Buffer.from(fs.readFileSync(A+'fauna.txt','utf8'),'base64'),ab=b.buffer.slice(b.byteOffset,b.byteOffset+b.length),out=[Buffer.from(ab)];let off=ab.byteLength;while(off%4){out.push(Buffer.alloc(1));off++}
+for(const k in j){const m=j[k],q=new Uint16Array(ab,m.p,m.n*3),pos=new Float32Array(m.n*3);for(let i=0;i<pos.length;i++)pos[i]=m.pl[i%3]+q[i]/65535*m.ps[i%3];const ix=Uint32Array.from(new Uint16Array(ab,m.ix,m.i));m.lod=[Math.min(2200,m.i/3*.45|0),520].map(t=>{const [r,e]=S.simplify(ix,pos,3,t*3,.25,['Permissive']);console.log(k,m.i/3,r.length/3,e.toFixed(4));const u=Uint16Array.from(r),B=Buffer.from(u.buffer),o=off;out.push(B);off+=B.length;return [u.length,o]})}
+fs.writeFileSync(A+'fauna.json',JSON.stringify(j));fs.writeFileSync(A+'fauna.txt',Buffer.concat(out).toString('base64'));console.log(off);

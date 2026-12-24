@@ -60,6 +60,10 @@ export class World {
   // How far from tarmac, for tyre grip
   rough(x, z) { return x > 1020 ? this.city?.rough(x, z) ?? 0 : this.grid(this.D, x, z); }
   height(x, z) { if (x > 1020 && this.city) return this.city.height(x, z); const S = N + 1, i = clamp(Math.round((x + SIZE / 2) / CELL), 0, N), j = clamp(Math.round((z + SIZE / 2) / CELL), 0, N); if (this.D[j * S + i] < 11) { const r = this.road(x, z); if (r.d < HW + 1.4) return r.y; const t = this.grid(this.H, x, z); return r.d < HW + 3 ? lerp(r.y, t, (r.d - HW - 1.4) / 1.6) : t; } return this.grid(this.H, x, z); }
+  // Roofs and pads that carry somebody who is already up there. Null when there is none under this height
+  decks = [];
+  deck(x, z, y) { let b = null; for (const d of this.decks) if (y > d.y - 1.1 && (d.r ? (x - d.x) ** 2 + (z - d.z) ** 2 < d.r * d.r : Math.abs(x - d.x) < d.hx && Math.abs(z - d.z) < d.hz) && (b === null || d.y > b)) b = d.y; return b; }
+  floor(x, z, y) { const h = this.height(x, z), d = this.decks.length ? this.deck(x, z, y) : null; return d === null ? h : Math.max(h, d); }
   normal(x, z, v, e = 1) { return v.set(this.height(x - e, z) - this.height(x + e, z), 2 * e, this.height(x, z - e) - this.height(x, z + e)).normalize(); }
   at(s, off = 0, v = new THREE.Vector3()) { const f = ((s / this.step) % this.rn + this.rn) % this.rn, i = f | 0, j = (i + 1) % this.rn, t = f - i, tx = lerp(this.tx[i], this.tx[j], t), tz = lerp(this.tz[i], this.tz[j], t); v.set(lerp(this.rx[i], this.rx[j], t) + tz * off, 0, lerp(this.rz[i], this.rz[j], t) - tx * off); v.y = this.height(v.x, v.z); v.tx = tx; v.tz = tz; return v; }
   // The same for the valley road: l metres from the junction, up to ll at the city
@@ -142,16 +146,30 @@ float ridgeN(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*(1.-abs(n3(p)*2.-
       const me = new THREE.Mesh(g, mat); me.receiveShadow = true; me.renderOrder = 1; scene.add(me); g.computeBoundingSphere(); this.strips.push(me);
     }
   }
+  // Lake and stream water. What stands around it is mirrored by following the reflected ray over the height map, so no second picture is drawn
+  waterMat(level, flow = [0, 0, 0]) {
+    const m = new THREE.MeshStandardMaterial({ color: '#0b2426', roughness: .05, metalness: .02, transparent: true, envMapIntensity: 1.25 }), n = this.fine === false ? 7 : 15;
+    m.onBeforeCompile = s => { env(s);
+      Object.assign(s.uniforms, { wMap: { value: this.map }, nt: { value: this.nt }, uT: this.wT, uLv: { value: level }, uFl: { value: new THREE.Vector3(...flow) }, uFoam: this.foam }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform sampler2D nt;uniform float uT,uLv;uniform vec3 uFl,uFoam;vec3 gW;float gFo;${this.mapGLSL}${GLSL_NOISE}
+        vec4 wN(vec2 p){return texelFetch(wMap,ivec2(clamp((p+${(SIZE / 2).toFixed(1)})/${CELL.toFixed(1)}+.5,vec2(0.),vec2(${N}.))),0);}`).replace('#include <map_fragment>', `vec2 fl=uFl.xy*uFl.z*uT;float dp=uLv-wAt(vW.xz).x,D=length(vViewPosition);float n0=n3(vec3((vW.xz-fl)*.55,uT*.35));
+        float lap=dp+.10*sin(uT*1.1+vW.x*.5+vW.z*.38)+.07*(n0-.5);float fo=smoothstep(.22,.04,lap)*.55+smoothstep(.05,.0,abs(lap-.42-.10*sin(uT*.7+vW.x*.21)))*.16*smoothstep(.3,.7,n0);
+        if(uFoam.z>0.){float q=distance(vW.xz,uFoam.xy);if(q<34.&&uLv<40.){float b=n3(vec3(vW.xz*1.1+uT*vec2(-.35,-.8),uT*.8)),c=n3(vec3(vW.xz*3.1-uT*.7,uT*1.4));fo=max(fo,smoothstep(30.,3.,q+(b-.5)*16.)*smoothstep(.34,.68,b*.6+c*.45+smoothstep(12.,0.,q)*.35));}}if(uFl.z>0.)fo=max(fo,smoothstep(.60,.85,n3(vec3((vW.xz-fl*2.)*1.7,uT*.6))*.6+n3(vec3((vW.xz-fl*3.)*4.3,2.))*.4)*.28);
+        fo=clamp(fo,0.,1.);gFo=fo;vec3 shal=mix(vec3(.13,.17,.10),vec3(.06,.13,.11),smoothstep(.2,1.6,dp));diffuseColor.rgb=mix(mix(shal,diffuseColor.rgb,smoothstep(.4,4.2,dp)),vec3(.82),fo*.85);diffuseColor.a=max(smoothstep(-.02,1.9,dp)*.95,fo*.8)*smoothstep(-.06,.03,dp);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.7,gFo);')
+        .replace('#include <normal_fragment_maps>', `vec3 a=texture2D(nt,(vW.xz-fl)*.021+uT*vec2(.006,.004)).xyz*2.-1.,b=texture2D(nt,(vW.zx-fl.yx)*.071-uT*vec2(.011,.015)).xyz*2.-1.,c=texture2D(nt,(vW.xz-fl)*.23+uT*vec2(-.03,.026)).xyz*2.-1.;float k=1./(1.+D*.010);vec2 gn=(a.xy*.10+b.xy*.12*k+c.xy*.10*k*k)*(.55+.75*n3(vec3(vW.xz*.018,uT*.05)));
+        if(uFoam.z>0.&&uLv<40.){vec2 q=vW.xz-uFoam.xy;float l=length(q);gn+=q/max(l,.1)*sin(l*1.25-uT*4.2)*.10*exp(-l*.055)*k;}gW=normalize(vec3(gn.x,1.,gn.y));normal=normalize((viewMatrix*vec4(gW,0.)).xyz);`)
+        .replace('#include <opaque_fragment>', `{vec3 V=normalize(vW-cameraPosition),R=reflect(V,normalize(vec3(gW.x*.7,gW.y,gW.z*.7)));R.y=abs(R.y)+.012;float t=5.,pt=0.,hit=0.;vec4 g;for(int i=0;i<${n};i++){vec3 p=vW+R*t;g=wN(p.xz);if(p.y<g.x+g.z*13.){hit=1.;break;}pt=t;t*=${n > 8 ? '1.36' : '1.75'};if(p.y>330.||abs(p.x)>1020.||abs(p.z)>1020.)break;}
+        if(hit>.5){for(int i=0;i<4;i++){float md=(pt+t)*.5;vec3 p=vW+R*md;vec4 q=wAt(p.xz);if(p.y<q.x+q.z*13.*(.7+.5*n3(vec3(p.xz*.35,1.)))){t=md;g=q;}else pt=md;}vec3 p=vW+R*t;float up=clamp((p.y-g.x)/9.,0.,1.);vec3 gc=mix(vec3(.12,.13,.035),vec3(.20,.18,.15),smoothstep(90.,150.,g.x));vec3 tc=mix(vec3(.035,.060,.018),vec3(.075,.095,.025),up)*(.7+.6*n3(vec3(p.xz*.12,4.)));vec3 c=mix(gc,tc,smoothstep(.12,.5,g.z)*step(.02,g.z));c*=uAmb*.95+uSunC*(.16+.16*up);c=mix(c,uHz,1.-exp(-t*.0012));
+          float f=.03+.97*pow(1.-clamp(dot(-V,gW),0.,1.),4.6);outgoingLight=mix(outgoingLight,c,clamp(f*1.05,0.,1.)*(1.-gFo));}}
+        #include <opaque_fragment>`);
+    }; m.customProgramCacheKey = () => 'lake' + n; return m;
+  }
   water(scene) {
     const K = 256, d = new Uint8Array(K * K * 4), h = (x, y) => { let s = 0; for (const [a, b, c, p] of [[1, 2, 1, 0], [3, -1, .7, 1.3], [-2, 5, .5, 2.1], [7, 4, .32, .4], [-6, 9, .25, 4.2], [13, -5, .16, 3.3], [9, 14, .12, 5.1], [-17, 11, .09, 1.9]]) s += c * Math.sin((a * x + b * y) / K * Math.PI * 2 + p); return s; };
     for (let j = 0; j < K; j++)for (let i = 0; i < K; i++) { const x = h(i - 1, j) - h(i + 1, j), y = h(i, j - 1) - h(i, j + 1), l = Math.hypot(x, y, .35), k = (j * K + i) * 4; d[k] = (x / l * .5 + .5) * 255; d[k + 1] = (y / l * .5 + .5) * 255; d[k + 2] = (.35 / l * .5 + .5) * 255; d[k + 3] = 255; }
     const nt = this.nt = new THREE.DataTexture(d, K, K); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.generateMipmaps = true; nt.minFilter = THREE.LinearMipmapLinearFilter; nt.magFilter = THREE.LinearFilter; nt.needsUpdate = true;
-    const m = new THREE.MeshStandardMaterial({ color: '#0d2a2b', roughness: .06, metalness: .05, transparent: true, envMapIntensity: 1.5 }); this.wT = { value: 0 };
-    m.onBeforeCompile = s => { env(s);
-      Object.assign(s.uniforms, { wMap: { value: this.map }, nt: { value: nt }, uT: this.wT }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform sampler2D nt;uniform float uT;${this.mapGLSL}`).replace('#include <map_fragment>', `float dp=${WATER.toFixed(2)}-wAt(vW.xz).x;float fo=smoothstep(.34,.05,dp+.09*sin(uT*1.3+vW.x*.7+vW.z*.5));diffuseColor.rgb=mix(mix(vec3(.10,.17,.12),diffuseColor.rgb,smoothstep(0.,3.2,dp)),vec3(.8),fo*.55);diffuseColor.a=max(smoothstep(-.02,1.5,dp)*.94,fo*.5);`)
-        .replace('#include <normal_fragment_maps>', `vec3 a=texture2D(nt,vW.xz*.045+uT*vec2(.010,.006)).xyz*2.-1.,b=texture2D(nt,vW.zx*.13-uT*vec2(.013,.02)).xyz*2.-1.;float k=.30/(1.+length(vViewPosition)*.006);vec3 wn=normalize(vec3((a.x+b.x)*k,1.,(a.y+b.y)*k));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`);
-    };
+    this.wT = { value: 0 }; this.foam = { value: new THREE.Vector3(0, 0, 0) }; const m = this.waterMat(WATER);
     const g = new THREE.PlaneGeometry(760, 700); g.rotateX(-Math.PI / 2); const w = new THREE.Mesh(g, m); w.position.set(170, WATER, 95); w.receiveShadow = true; w.renderOrder = 2; scene.add(w);
   }
 }

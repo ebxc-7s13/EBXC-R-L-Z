@@ -35,10 +35,12 @@ const veil = m => {
 const arm = e => { exact = e; for (const [s, v] of veils) { s.depthWrite = false; s.depthFunc = e ? THREE.EqualDepth : THREE.LessEqualDepth; s.alphaTest = e ? 0 : v.cut; v.polygonOffset = !e; v.polygonOffsetUnits = 2; s.needsUpdate = v.needsUpdate = true; } };
 export class Flora {
   constructor(world, trees, T, glb, q, town) { this.w = world; this.q = q; this.cell = 32; this.hash = new Map(); this.place(trees); const nm = ['ash', 'aspenA', 'oak', 'aspenB'].map(n => this.names.indexOf(n)); for (const [x, z, H, a, k] of town || []) { const t = { x, y: 30.12, z, t: nm[k], H, a, r: H * .012 + .06, i: this.P.length }; this.P.push(t); const c = this.key(x, z); let l = this.hash.get(c); if (!l) this.hash.set(c, l = []); l.push(t); } this.trees = trees; this.T = T; this.glb = glb; }
+  // Kept free for the railway
+  clear(x, z) { const w = this.w, S = N + 1, i = Math.round((x + SIZE / 2) / CELL), j = Math.round((z + SIZE / 2) / CELL); return !!w.K && i >= 0 && j >= 0 && i <= N && j <= N && !!w.K[j * S + i]; }
   place(trees) {
     const w = this.w, r = rng(77), P = this.P = [], names = this.names = Object.keys(trees).filter(n => trees[n].cell !== null && trees[n].cell !== undefined), id = n => names.indexOf(n), pines = ['pineA', 'pineB', 'pineC', 'pineD'].map(id), st = 5.6, half = SIZE / 2 - 8;
     for (let z = -half; z < half; z += st)for (let x = -half; x < half; x += st) {
-      const X = x + (r() - .5) * st * .95, Z = z + (r() - .5) * st * .95, D = w.grid(w.D, X, Z), a = r(), b = r(), c = r(), h1 = r(); if (D < HW + 4.6) continue; if (D < 26 && X > 480 && Z < 60) { const o = w.road(X, Z); if (o.link && Math.abs(o.off - w.stream(o.l)) < 5.5) continue; }
+      const X = x + (r() - .5) * st * .95, Z = z + (r() - .5) * st * .95, D = w.grid(w.D, X, Z), a = r(), b = r(), c = r(), h1 = r(); if (D < HW + 4.6 || this.clear(X, Z)) continue; if (D < 26 && X > 480 && Z < 60) { const o = w.road(X, Z); if (o.link && Math.abs(o.off - w.stream(o.l)) < 5.5) continue; }
       const f = w.grid(w.F, X, Z), h = w.grid(w.H, X, Z); if (h < WATER + 1) continue;
       let p = f * f * .40; if (D < 60) p = Math.max(p, .16 * smooth(.25, .6, vnoise(X * .02 + 5, Z * .02))) * 1.25; if (f < .1) p = Math.max(p, .006); if (a > p) continue;
       const g = fbm(X * .008 + 90, Z * .008 + 30, 3), low = smooth(60, 34, h); let t, H;
@@ -79,9 +81,10 @@ export class Flora {
   }
   extras(scene, leaf, bark) {
     const w = this.w, r = rng(5), R = SIZE / 2 - 20, bush = [], fern = [], rock = [], log = [];
+    for (const o of w.stones || []) rock.push({ ...o });
     for (let k = 0; k < 42000; k++) {
       let x, z; if (k % 3) { const i = r() * w.rn | 0, o = (r() < .5 ? -1 : 1) * (HW + 2.2 + r() ** 1.6 * 55); x = w.rx[i] + w.tz[i] * o; z = w.rz[i] - w.tx[i] * o; } else { x = (r() * 2 - 1) * R; z = (r() * 2 - 1) * R; }
-      const D = w.grid(w.D, x, z), h = w.grid(w.H, x, z), f = w.grid(w.F, x, z), c = r(), u = r(); if (D < HW + 2 || h < WATER - .3) continue; const o = { x, y: h, z, a: u * 6.28, s: 1 };
+      const D = w.grid(w.D, x, z), h = w.grid(w.H, x, z), f = w.grid(w.F, x, z), c = r(), u = r(); if (D < HW + 2 || h < WATER - .3 || this.clear(x, z)) continue; const o = { x, y: h, z, a: u * 6.28, s: 1 };
       if (h < WATER + 1.4) { if (c < .35) { o.s = .25 + r() * .5; rock.push(o); } continue; }
       if (c < .012 && D > HW + 3) { o.s = .28 + r() ** 3 * 1.5; if (D < 14) o.s = Math.min(o.s, .5); o.y -= .25 * o.s; rock.push(o); } else if (c < .020 && f > .3 && D > 12) { o.s = .7 + r() * .7; log.push(o); }
       else if (f > .12 && c < .14 + f * .36) { o.s = .75 + r() * .9; fern.push(o); } else if (c > .90 && D > HW + 3.2) { o.s = 1.3 + r() * 1.7; bush.push(o); }
@@ -102,13 +105,13 @@ export class Flora {
     const R = this.q.grassR, TS = this.gT = 8, per = Math.round(this.q.grass / (4 * R * R) * TS * TS); const tile = near => {
       const r = rng(3), pos = [], io = [], ix = [], B = near ? 7 : 3; for (let q = 0; q < per; q++) { const o4 = [r() * TS, r() * TS, r(), r()]; for (let b = 0; b < B; b++) { const a = b / B * 6.283 + r(), o = .05 + r() * .20, x = Math.cos(a * 2.4) * o, z = Math.sin(a * 2.4) * o, h = .55 + r() * .45, l = .12 + r() * .30, w = (.013 + r() * .011) * (near ? 1 : 2.5), ca = Math.cos(a), sa = Math.sin(a), k = pos.length / 3; for (const [t, ww] of near ? [[0, 1], [.5, .8], [1, 0]] : [[0, 1], [1, 0]]) { const X = x + ca * l * t * t, Z = z + sa * l * t * t, Y = h * t; if (ww) { pos.push(X - sa * w * ww, Y, Z + ca * w * ww, X + sa * w * ww, Y, Z - ca * w * ww); io.push(...o4, ...o4); } else { pos.push(X, Y, Z); io.push(...o4); } } near ? ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3, k + 2, k + 3, k + 4) : ix.push(k, k + 1, k + 2); } }
       const g = new THREE.InstancedBufferGeometry(), H = THREE.DataUtils.toHalfFloat, P = new THREE.Float16BufferAttribute(Uint16Array.from(pos, H), 3); g.setAttribute('position', P); g.setAttribute('normal', P); g.setAttribute('iO', new THREE.Float16BufferAttribute(Uint16Array.from(io, H), 4)); g.setIndex(pos.length / 3 < 65536 ? new THREE.Uint16BufferAttribute(ix, 1) : new THREE.Uint32BufferAttribute(ix, 1)); g.setAttribute('iT', new THREE.InstancedBufferAttribute(new Float32Array(400), 2)); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); return g; };
-    this.press = { value: new THREE.Vector4() };
+    this.press = { value: new THREE.Vector4() }; this.lawn ??= { value: Array.from({ length: 10 }, () => new THREE.Vector3(9e4, 0, 1)) }; this.lawnN = 0;
     const m = new THREE.MeshLambertMaterial({ side: 2 }); m.onBeforeCompile = s => { env(s);
-      Object.assign(s.uniforms, { uT: wind, uE: eye, wMap: { value: this.w.map }, uP: this.press });
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iO;attribute vec2 iT;varying vec3 vC;varying float vY;uniform float uT;uniform vec3 uE;uniform vec4 uP;${this.w.mapGLSL}${GLSL_NOISE}`)
+      Object.assign(s.uniforms, { uT: wind, uE: eye, wMap: { value: this.w.map }, uP: this.press, uMow: this.lawn });
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iO;attribute vec2 iT;varying vec3 vC;varying float vY;uniform float uT;uniform vec3 uE;uniform vec4 uP;uniform vec3 uMow[10];${this.w.mapGLSL}${GLSL_NOISE}`)
         .replace('#include <beginnormal_vertex>', `float th=fract(sin(dot(iT,vec2(12.9898,78.233)))*43758.5453);vec2 q0=th<.5?iO.xy:iO.yx;if(fract(th*2.)<.5)q0.x=${TS.toFixed(1)}-q0.x;vec4 rO=vec4(q0,fract(iO.zw+vec2(th,th*7.31)));vec2 g0=iT+q0;vec4 wa=wAt(g0);float dE=distance(g0,uE.xz);float nz=n3(vec3(g0*.035,1.))*.6+n3(vec3(g0*.16,4.))*.4;
           float hs=smoothstep(${(HW + .3).toFixed(1)},${(HW + 3.2).toFixed(1)},wa.y+rO.w*1.6-.5)*smoothstep(${(WATER + .3).toFixed(1)},${(WATER + 1.6).toFixed(1)},wa.x)*(1.-smoothstep(.25,.9,wa.z)*.72)*smoothstep(${R.toFixed(1)},${(R * .72).toFixed(1)},dE)*(1.-smoothstep(120.,160.,wa.x));
-          hs*=step(g0.x,1008.);hs*=mix(.42,1.0,smoothstep(.25,.75,nz))*(.7+.6*rO.z);float tall=step(.93,rO.w);hs*=1.+tall*.55;vec3 objectNormal=normalize(vec3(position.x*.8,1.,position.z*.8));`)
+          hs*=step(g0.x,1008.);for(int i=0;i<10;i++){float md=distance(g0,uMow[i].xy);hs*=mix(uMow[i].z>20.?.20:.02,1.,smoothstep(uMow[i].z-1.,uMow[i].z+3.,md));}hs*=mix(.42,1.0,smoothstep(.25,.75,nz))*(.7+.6*rO.z);float tall=step(.93,rO.w);hs*=1.+tall*.55;vec3 objectNormal=normalize(vec3(position.x*.8,1.,position.z*.8));`)
         .replace('#include <begin_vertex>', `float ca=cos(rO.z*37.),sa=sin(rO.z*37.);vec3 p=position;p.xz=mat2(ca,sa,-sa,ca)*p.xz;p.y*=hs;p.xz*=.8+hs*.5;float wd=sin(uT*1.6+g0.x*.22+g0.y*.17)*.5+sin(uT*3.7+g0.x*.9)*.18+.35;p.xz+=vec2(.8,.5)*wd*p.y*p.y*.42;
           vec2 dp=g0-uP.xy;float pr=exp(-dot(dp,dp)*.32)*uP.z;p.xz+=normalize(dp+.001)*p.y*pr;p.y*=1.-.75*pr;
           vec3 transformed=vec3(g0.x,wa.x-.03,g0.y)+p;if(hs<.06)transformed=vec3(0.,-999.,0.);vY=position.y;
@@ -118,6 +121,8 @@ export class Flora {
     };
     this.gr = [tile(true), tile(false)].map(g => { const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.receiveShadow = true; M.visible = false; scene.add(M); return M; }); this.fr = new THREE.Frustum(); this.sp = new THREE.Sphere(); this.pm = new THREE.Matrix4();
   }
+  // Short grass, or none, inside a circle
+  mow(x, z, r) { if (this.lawnN < 10) this.lawn.value[this.lawnN++].set(x, z, r); }
   tiles(cam) {
     const c = cam.position, R = this.q.grassR, T = this.gT, n = [0, 0], w = this.w, G = this.gr; if (c.x < 1008 + R) { this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const s = this.sp; s.radius = T * .78; for (let i = Math.floor((c.x - R) / T); i * T < c.x + R; i++)for (let j = Math.floor((c.z - R) / T); j * T < c.z + R; j++) { const x = (i + .5) * T, z = (j + .5) * T, d = Math.hypot(x - c.x, z - c.z); if (d > R + T * .5 || x > 1008 + T) continue; const h = w.grid(w.H, x, z); if (h < WATER - 2 || h > 162) continue; s.center.set(x, h + .5, z); if (!this.fr.intersectsSphere(s)) continue; const L = d < R * .40 ? 0 : 1, a = G[L].geometry.attributes.iT; if (n[L] < 200) a.setXY(n[L]++, i * T, j * T); } }
     G.forEach((M, L) => { M.visible = n[L] > 0; M.geometry.instanceCount = n[L]; sent(M.geometry.attributes.iT, n[L]); });
