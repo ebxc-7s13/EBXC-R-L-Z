@@ -81,7 +81,12 @@ export class Property {
   spotOf(e) { if (CARS[e.k].heli) { const n = this.own.cars.filter(q => CARS[q.k].heli).indexOf(e); return [H.x + .6, H.z + (n ? (n % 2 ? 1 : -1) * 13 * ((n + 1) >> 1) : 0), YAW]; } return this.place(e.b); }
   drop(e) { const c = this.live.get(e); if (c && this.traffic.list.includes(c)) this.traffic.remove(c); this.live.delete(e); }
 
+  // Doors, signs and railings are too small to see from far away. Layers are used, because `visible` already means open or shut
+  thin(c) {
+    for (const o of this.g.children) { let r = o.userData.br; if (r === undefined) { const s = new THREE.Sphere(), t = new THREE.Sphere(); s.makeEmpty(); o.updateMatrixWorld(true); o.traverse(q => { const g = q.isMesh && q.geometry; if (!g) return; if (!g.boundingSphere && g.attributes.position?.array) g.computeBoundingSphere(); if (g.boundingSphere?.radius >= 0) s.union(t.copy(g.boundingSphere).applyMatrix4(q.matrixWorld)); }); /* vertex data may already be gone, the measured ball stays */ r = o.userData.br = s.isEmpty() ? null : s; if (r) o.userData.bo = r.center.clone().sub(o.position); } if (!r) continue; const x = o.position.x + o.userData.bo.x - c.x, z = o.position.z + o.userData.bo.z - c.z, on = Math.hypot(x, z) < 90 + r.radius * 40; if (on !== (o.userData.on ?? true)) { o.userData.on = on; o.traverse(q => { if (q.isMesh) { q.userData.lm ??= q.layers.mask; q.layers.mask = on ? q.userData.lm : 0; } }); } }
+  }
   update(dt, S, car, live) {
+    if (this.g.children.length && (this.tn = (this.tn || 0) - dt) < 0) { this.tn = .6; this.thin(S.foot ? this.hero.pos : car.pos); }
     this.t += dt; const me = S.foot ? this.hero.pos : car.pos; if (this.have && this.up < 1) { this.up = Math.min(1, this.up + dt / 2.6); for (const s of this.shut) { s.o.scale.y = Math.max(.02, 1 - this.up); s.o.position.y = H.y + 2.8 + 2.8 * this.up; if (this.up >= 1) s.o.visible = false; } } if (this.own.cinema && live) this.own.box = Math.min(600, (this.own.box || 0) + dt * .75); this.hm.visible = Math.hypot(me.x - H.x, me.z - H.z) < 900;
     const D = Math.hypot(me.x - H.x, me.z - H.z), T = this.traffic; /* the best place turns slowly */ const top = this.own.cars.find(e => e.b === TURN && !CARS[e.k].heli), tc = top && this.live.get(top); if (tc && D < 80 && !tc.body) { this.turn = (this.turn + dt * .25) % 6.2832; tc.yaw = YAW + this.turn; }
     if ((this.ck = (this.ck || 0) - dt) > 0) return; this.ck = .5; for (const [e, c] of this.live) if (!T.list.includes(c)) this.live.delete(e);

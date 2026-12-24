@@ -4,7 +4,7 @@ import { clamp, lerp, rng, smooth, GLSL_NOISE } from './lib.js';
 import { env, ENV, CY } from './env.js';
 import { HDR } from './post.js';
 import { Occluder } from './occlude.js';
-import { AV, ST, LM, SEA, KERB, SPECIAL, blockRect, NEON } from './citygen.js';
+import { AV, ST, LM, SEA, KERB, SPECIAL, blockRect, NEON, pack } from './citygen.js';
 import { facade, ground, signAtlas, signMesh, lightMap } from './citymat.js';
 import { kits, kitMaterial, instanced, Field, palm, merge, box, cyl, sph, tor } from './kits.js';
 import { G } from './vehicle.js';
@@ -25,7 +25,7 @@ export class City {
     top(PIER.x0, PIER.z0, PIER.x1, PIER.z1, CY + KERB + .02, 5); for (const [z, n] of [[PIER.z0, -1], [PIER.z1, 1]]) quad(n > 0 ? [PIER.x0, CY - .8, z] : [PIER.x1, CY - .8, z], n > 0 ? [PIER.x1, CY - .8, z] : [PIER.x0, CY - .8, z], n > 0 ? [PIER.x1, CY + .17, z] : [PIER.x0, CY + .17, z], n > 0 ? [PIER.x0, CY + .17, z] : [PIER.x1, CY + .17, z], [0, 0, n], 5);
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); gg.setAttribute('kind', new THREE.Float32BufferAttribute(K, 1)); gg.setIndex(I); this.gm2 = ground(T, mr); const gm = this.ground = new THREE.Mesh(gg, this.gm2); gm.receiveShadow = true; gm.renderOrder = 50; g.add(gm);
     // buildings
-    const fm = facade(T); for (const c of D.chunks.values()) { const bx = c.box5, m = new THREE.Mesh(c.build(), fm); m.castShadow = m.receiveShadow = true; m.layers.enable(1); m.matrixAutoUpdate = false; g.add(m); let x = 0, z = 0; for (const b of bx) { x += b[0]; z += b[1]; } this.blocks.push({ m, bx, x: x / bx.length, z: z / bx.length, v: true, near: false }); } const sg = this.signs = signMesh(D.signs, T.signs); sg.layers.enable(1); g.add(sg);
+    const fm = facade(T), cl = [...D.chunks.values()], pk = pack(cl); { const f = this.far = new THREE.Mesh(pk.whole, fm); f.receiveShadow = true; f.matrixAutoUpdate = false; f.visible = false; g.add(f); } for (const [ci, c] of cl.entries()) { const bx = c.box5, m = new THREE.Mesh(pk.parts[ci], fm); m.castShadow = m.receiveShadow = true; m.layers.enable(1); m.matrixAutoUpdate = false; g.add(m); let x = 0, z = 0; for (const b of bx) { x += b[0]; z += b[1]; } this.blocks.push({ m, bx, x: x / bx.length, z: z / bx.length, v: true, near: false }); } const sg = this.signs = signMesh(D.signs, T.signs); sg.layers.enable(1); g.add(sg);
     this.trim = new Trim(g, D.fac, q);
     // furniture
     const km = this.km = kitMaterial(), kl = kitMaterial({ light: 1 }), KT = kits(); for (const t in D.items) { const roof = ['ac', 'vent', 'tank', 'dish', 'duct', 'mast'].includes(t), far = { lamp: 240, tlight: 230, mast: 900, tank: 330, bus: 200, stall: 170, parasol: 260, meter: 75, news: 85, cone: 90, barrier: 130, bags: 80, crate: 80 }[t] || (roof ? 240 : 125), fd = new Field(KT[t], t === 'tlight' ? kl : km, D.items[t], far * (q.name === 'low' ? .65 : 1), 700, !['acw', 'dish', 'hydrant', 'mast', 'duct', 'vent'].includes(t), t === 'tlight'), m = fd.m; this.F.push(fd); (this.by ??= {})[t] = fd; if (t === 'lamp') fd.vis = []; if (['lamp', 'mast', 'vend', 'stall', 'tlight', 'bus'].includes(t)) m.layers.enable(1); (roof ? g : near).add(m); if (fd.s) (roof ? g : near).add(fd.s); }
@@ -87,7 +87,7 @@ export class City {
   }
   // Before drawing: hide blocks that sit entirely behind nearer buildings
   look(cam) {
-    const p = cam.position, o = this.occ; this.g.visible = p.x > 330; for (const m of this.mov) m.visible = this.g.visible; o.update(p.x, p.y, p.z, p.x > 1090 && p.x < 2150 && p.y < CY + 60); if (o.v !== this.ov) { this.ov = o.v; for (const b of this.blocks) { b.v = false; for (const q of b.bx) if (o.sees(q[0], q[1], q[2], q[3])) { b.v = true; break; } b.near = Math.hypot(b.x - p.x, b.z - p.z) < 260; } } for (const b of this.blocks) b.m.visible = b.v;
+    const p = cam.position, o = this.occ; this.g.visible = p.x > 330; for (const m of this.mov) m.visible = this.g.visible; o.update(p.x, p.y, p.z, p.x > 1090 && p.x < 2150 && p.y < CY + 60); if (o.v !== this.ov) { this.ov = o.v; for (const b of this.blocks) { b.v = false; for (const q of b.bx) if (o.sees(q[0], q[1], q[2], q[3])) { b.v = true; break; } b.near = Math.hypot(b.x - p.x, b.z - p.z) < 260; } } const far = this.far.visible = this.g.visible && (p.x < 960 || p.y > CY + 70); /* from the park or the air the city is one drawing */ for (const b of this.blocks) b.m.visible = b.v && !far;
   }
   shade(x, z, E) { for (const b of this.blocks) b.m.visible = Math.hypot(b.x - x, b.z - z) < E + 190; for (const f of this.F) f.shade(x, z, E * 1.1); } // hidden blocks can still throw shadows into view
   unshade() { for (const f of this.F) if (f.s) f.s.visible = false; }

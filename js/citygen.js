@@ -5,6 +5,14 @@ import { CY } from './env.js';
 import { PLAN } from './districts.js';
 export const AV = [1110, 1235, 1360, 1485, 1620, 1755, 1880, 2005, 2140].map((c, i) => ({ c, h: i === 4 ? 12.2 : 7.5 })), ST = [-600, -480, -360, -240, -120, 0, 120, 240, 360, 480, 600].map((c, i) => ({ c, h: i === 5 ? 12.2 : 7.5 }));
 export const LM = { x: 1000, z: -700, s: 1400 }, SEA = CY - 3.2, KERB = .15;
+// All blocks live in one set of buffers. Each block is a stretch of it, so blocks can be hidden one by one,
+// and the whole city can also be drawn in a single go when it is only a skyline. No corner is stored twice.
+export function pack(list) {
+  let v = 0, m = 0; for (const c of list) { v += c.n; m += c.m; } const P = new Float32Array(v * 3), N = new Int8Array(v * 4), U = new Int16Array(v * 2), T = new Uint16Array(v * 4), C = new Uint8Array(v * 4), I = new Uint32Array(m), at = [], B = new THREE.Box3(), all = new THREE.Box3(), p = new THREE.Vector3(); let a = 0, b = 0;
+  for (const c of list) { const n = c.n; P.set(c.P.subarray(0, n * 3), a * 3); N.set(c.N.subarray(0, n * 4), a * 4); U.set(c.U.subarray(0, n * 2), a * 2); T.set(c.S.subarray(0, n * 4), a * 4); C.set(c.C.subarray(0, n * 4), a * 4); for (let i = 0; i < c.m; i++) I[b + i] = c.I[i] + a; B.makeEmpty(); for (let i = 0; i < n; i++) B.expandByPoint(p.fromArray(c.P, i * 3)); all.union(B); at.push([b, c.m, B.getBoundingSphere(new THREE.Sphere())]); a += n; b += c.m; c.free(); }
+  const A = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(N, 4, true), uv: new THREE.BufferAttribute(U, 2), aS: new THREE.Float16BufferAttribute(T, 4), aC: new THREE.BufferAttribute(C, 4, true) }, ix = new THREE.BufferAttribute(I, 1), geo = (s, n, ball) => { const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(ix); g.setDrawRange(s, n); g.boundingSphere = ball; return g; };
+  const whole = release(geo(0, m, all.getBoundingSphere(new THREE.Sphere()))); return { whole, parts: at.map(q => geo(...q)) };
+}
 export const S = { GLASS: 0, RIBBON: 1, PUNCH: 2, BRICK: 3, TECH: 4, SHOP: 5, PLAIN: 6, ROOF: 7, LED: 8, SCREEN: 9, HOTEL: 10 };
 export const SPECIAL = { park: [3, 6], plaza: [4, 5], market: [1, 3], school: [6, 2], lot: [2, 7], cinema: [3, 5], studio: [0, 5], stunt: [5, 8], garden: [4, 7], docks: [7, 9] };
 export const blockRect = (i, j) => ({ x0: AV[i].c + AV[i].h, x1: AV[i + 1].c - AV[i + 1].h, z0: ST[j].c + ST[j].h, z1: ST[j + 1].c - ST[j + 1].h });
@@ -23,7 +31,7 @@ class Geo { // walls and roofs: 32 bytes a corner, written straight into typed a
     if (o.roof !== false) { this.room(n, n * 3); const k = this.n, rs = [S.ROOF, st[1], 0, 0], rc = o.rc || [.36, .36, .37]; for (const [x, z] of top) this.vert(x, y1, z, 0, 1, 0, 0, 0, rs, rc); for (let i = 1; i < n - 1; i++) { this.I[this.m++] = k; this.I[this.m++] = k + i + 1; this.I[this.m++] = k + i; } }
   }
   box(x0, z0, x1, z1, y0, y1, st, col, o) { this.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1, st, col, o); }
-  build() { const g = new THREE.BufferGeometry(), n = this.n, A = (k, C, a, z, nm) => g.setAttribute(k, new C(a.slice(0, n * z), z, nm)); A('position', THREE.BufferAttribute, this.P, 3); A('normal', THREE.BufferAttribute, this.N, 4, true); A('uv', THREE.BufferAttribute, this.U, 2); A('aS', THREE.Float16BufferAttribute, this.S, 4); A('aC', THREE.BufferAttribute, this.C, 4, true); g.setIndex(new THREE.BufferAttribute(n < 65536 ? Uint16Array.from(this.I.subarray(0, this.m)) : this.I.slice(0, this.m), 1)); this.P = this.N = this.U = this.S = this.C = this.I = null; return release(g); }
+free() { this.P = this.N = this.U = this.S = this.C = this.I = null; }
 }
 export function generate() {
   FAC = []; const r = rng(2077), pick = a => a[r() * a.length | 0], R = (a, b) => a + r() * (b - a), out = { chunks: new Map(), slabs: [], boxes: [], signs: [], lights: [], items: {}, trees: [], palms: [], bridges: [], beacons: [], spots: { talk: [], sit: [], dance: [], wait: [] }, shops: [], steam: [], occ: [], dist: {}, stand: [] };
