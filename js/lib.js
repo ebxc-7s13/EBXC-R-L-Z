@@ -51,6 +51,7 @@ export async function loadTrees() {
 export async function loadAnimals() {
   const [j, b, lj, lb] = await Promise.all([get('animals.json', 'json'), bin('animals.txt'), get('lods.json', 'json'), bin('lods.txt')]); return beasts(j, b, n => [lj.a[n], lb], { people: { j: lj.p, b: lb } });
 }
+export async function loadDogs() { const [j, b] = await Promise.all([get('dogs.json', 'json'), bin('dogs.txt')]); return beasts(j, b, n => [j[n].lod, b], {}); }
 export async function loadFauna() { const [j, b] = await Promise.all([get('fauna.json', 'json'), bin('fauna.txt')]); return beasts(j, b, n => [j[n].lod, b], {}); }
 function beasts(j, b, lods, out) {
   for (const n in j) { const [la, lb] = lods(n);

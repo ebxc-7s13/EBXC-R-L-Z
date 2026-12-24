@@ -47,9 +47,9 @@ export class Body {
   }
 
   /* Holding a gun. g: the weapon, pitch: up is positive, legs: which way the feet go relative to the chest, ready: 1 aimed, 0 carried low, kick: recoil */
-  hold(g, pitch, legs, ready, kick, run) {
+  hold(g, pitch, legs, ready, kick, run, dash) {
     const { P, R } = this, long = g.hold === 'rifle' || g.hold === 'tube', hip = g.hold === 'hip', twist = (long ? -.62 : hip ? -.5 : -.18) * (hip ? 1 : ready);
-    this.base(); if (legs) this.whole(q2.setFromAxisAngle(Y, legs), a.set(0, 0, 0)); const back = twist - legs; this.turn(3, Y, back * .5); this.turn(4, Y, back * .5);
+    /* dash: the superhuman sprint under a gun. The legs race, the chest stays with the sights */ if (dash) this.sprint(dash.ph, dash.k, lerp(.14 + dash.k * .24, .05 + dash.k * .06, ready), dash.tilt); else this.base(); if (legs) this.whole(q2.setFromAxisAngle(Y, legs), a.set(0, 0, 0)); const back = twist - legs; this.turn(3, Y, back * .5); this.turn(4, Y, back * .5);
     const p = pitch * ready; b.set(1, 0, 0); this.turn(3, X, -p * .3 + .06); this.turn(4, X, -p * .3 + (long ? .08 : .02) - kick * .05); this.turn(5, Y, -twist * .4); this.turn(6, Y, -twist * .6); this.turn(6, X, -p * .4);
     /* where the barrel points */ const low = 1 - ready, pt = p - low * (hip ? .12 : .72) + kick * g.kick * .5, yw = low * (hip ? .05 : long ? .62 : .1), f = this.f.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)), gx = this.gx.crossVectors(Y, f).normalize(), gy = this.gy.crossVectors(f, gx), t = this.t;
     if (g.hold === 'tube') t.copy(P[ID.R_UpperArm]).addScaledVector(gx, .02).addScaledVector(gy, .02).addScaledVector(f, .27); else if (long) t.copy(P[ID.R_UpperArm]).addScaledVector(gx, .075).addScaledVector(gy, -.015 - low * .1).addScaledVector(f, g.reach ?? .3); else if (hip) t.copy(P[1]).addScaledVector(gx, -.2).addScaledVector(gy, .16).addScaledVector(f, .16); else t.copy(P[5]).addScaledVector(gx, -.05).addScaledVector(gy, lerp(-.32, -.015, ready)).addScaledVector(f, lerp(.27, .52, ready));

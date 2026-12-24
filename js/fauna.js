@@ -20,8 +20,11 @@ export const FAUNA = {
   giraffe: { label: 'Giraffe', mesh: 'giraffe', mass: 1050, pts: 700, leg: 2.1, walk: 1.6, cross: [2, 3.6], run: 11, knock: 5, H: 4.9, L: 1.5, W: .40, blood: 2.4, r: [.40, .45, .27, .16, .15, .09, .17, .09], hoof: [.49, -.72], nose: [0, 4.33, 1.82], see: 70, gz: -.16, skin: 3 },
 };
 FAUNA.croc.skin = 4;
+/* Dogs. One long-legged shape and one small one, in eight coats */
+const dog = { label: 'Dog', mesh: 'dog', dog: 1, wag: 1, mass: 48, pts: 40, leg: .62, walk: 1.5, cross: [2, 4], run: 10.5, knock: 1.6, H: 1.0, L: .62, W: .14, blood: .6, r: [.115, .15, .10, .08, .05, .03, .062, .032], hoof: [.278, -.365], nose: [0, .945, .79], see: 0, gz: .85, scale: .8, skin: 9 }, small = { ...dog, mesh: 'terrier', small: 1, mass: 9, leg: .29, walk: 1.1, run: 7.5, H: .55, L: .33, W: .09, blood: .45, r: [.082, .10, .07, .058, .034, .024, .044, .026], hoof: [.168, -.215], nose: [0, .50, .49], gz: .95, scale: 1 };
+export const DOGS = { golden: { ...dog, tint: [1.28, .78, .36] }, chocolate: { ...dog, tint: [.34, .16, .085] }, blacklab: { ...dog, tint: [.05, .048, .05] }, dalmatian: { ...dog, skin: 5 }, shepherd: { ...dog, skin: 6, scale: .86 }, sheepdog: { ...dog, skin: 7, scale: .76 }, westie: { ...small, tint: [1.2, 1.17, 1.1] }, corgi: { ...small, skin: 8 } }; Object.assign(FAUNA, DOGS, { dog, terrier: small });
 export const OLD = { deer, stag: deer, elk: { see: 62, gz: 1.55 }, bull: { see: 34, gz: .75 }, bison: { see: 38, gz: .8 }, elephant: { see: 40, gz: 0 } };
-export const HP = { wolf: 70, fox: 28, bear: 340, boar: 110, hare: 10, croc: 260, horse: 200, dun: 200, black: 200, zebra: 180, lion: 260, lioness: 200, giraffe: 420, moose: 240 };
+export const HP = { wolf: 70, fox: 28, bear: 340, boar: 110, hare: 10, croc: 260, horse: 200, dun: 200, black: 200, zebra: 180, lion: 260, lioness: 200, giraffe: 420, moose: 240, dog: 45, terrier: 18 };
 
 // Where they live. Every part of the park has its own animals, away from the road.
 const HAB = { // [species, how many at least, at most, weight]
