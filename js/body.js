@@ -8,6 +8,10 @@ import { ID, NB } from './people.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), X = V().set(1, 0, 0), Y = V().set(0, 1, 0), Z = V().set(0, 0, 1);
 const a = V(), b = V(), c = V(), d = V(), piv = V(), q = Q(), q2 = Q(), m = new THREE.Matrix4(), KIDS = [];
 
+// Where a foot is during one stride: [ahead of the hip, below the hip, toes], in leg lengths, read off slow-motion film of sprinters
+const PATH = [[0, .42, -.88, 0], [.1, .04, -.975, 0], [.21, -.58, -.78, .25], [.33, -.84, -.42, .35], [.47, -.42, -.2, .3], [.63, .24, -.26, .1], [.79, .68, -.46, -.05], [.91, .66, -.71, -.1]];
+const stride = f => { const n = PATH.length; let i = n - 1; while (i > 0 && PATH[i][0] > f) i--; const A = PATH[(i + n - 1) % n], B = PATH[i], C = PATH[(i + 1) % n], D = PATH[(i + 2) % n], u = (f - B[0]) / ((C[0] - B[0] + 1) % 1), h = (p, q1, r, s) => .5 * (2 * q1 + (r - p) * u + (2 * p - 5 * q1 + 4 * r - s) * u * u + (3 * q1 - p - 3 * r + s) * u * u * u); return [h(A[1], B[1], C[1], D[1]), Math.max(-.985, h(A[2], B[2], C[2], D[2])), h(A[3], B[3], C[3], D[3])]; };
+
 export class Body {
   constructor(people, p) {
     this.pp = people; this.p = p; this.row = 0; this.P = Array.from({ length: NB }, V); this.R = Array.from({ length: NB }, Q); this.l = Array.from({ length: NB }, Q); this.l2 = Array.from({ length: NB }, Q); this.o = V(); this.o2 = V(); this.clips = new Map();
@@ -67,6 +71,24 @@ export class Body {
     }
     this.whole(o.q, a.copy(P[1])); if (o.shift) for (let i = 0; i < NB; i++) P[i].add(o.shift);
   }
+  /* A sprinter seen from the side. ph: place in the stride, 0 to 1. k: 0 fast run, 1 superhuman. Feet follow a path measured in leg lengths from the hip */
+  sprint(ph, k, pitch, roll) {
+    const { P } = this, t = this.t, LL = this.len ??= P[ID.L_Thigh].distanceTo(P[ID.L_Calf]) + P[ID.L_Calf].distanceTo(P[ID.L_Foot]), q3 = (this._q3 ??= Q()).setFromAxisAngle(Z, roll).multiply(q2.setFromAxisAngle(X, pitch)), qi = (this._qi ??= Q()).copy(q3).invert(), w = ph * Math.PI * 2, aL = Math.cos(w - 2.64), aR = -aL, big = .72 + k * .28; this.base('idle', 0);
+    this.turn(1, Y, aL * .13); this.turn(3, X, .1 + k * .06); this.turn(4, X, .06 + k * .06); this.turn(4, Y, -aL * (.2 + k * .12)); this.turn(5, Y, aL * .1); this.turn(6, X, -pitch * .85); this.turn(6, Y, aL * .1);
+    for (const [s, f] of [[1, ph], [-1, (ph + .5) % 1]]) { const [z, y, toe] = stride(f), L = s > 0 ? 'L_' : 'R_'; t.set(s * .015, y * LL, z * LL * big).applyQuaternion(qi).add(P[ID[L + 'Thigh']]); this.leg(s, t, (this._ks ??= V()).set(s * .08, .25, 1)); this.foot(s, toe); }
+    for (const [s, a0] of [[1, aL], [-1, aR]]) { const u = a0 * .5 + .5, L = s > 0 ? 'L_' : 'R_'; t.set(s * lerp(.2, -.04, u), lerp(-.36, -.02, u) + k * .04, lerp(-.38 - k * .08, .42, u)).add(P[ID[L + 'UpperArm']]); this.arm(s, t, (this._as ??= V()).set(s * .45, -.5, -1)); c.copy(P[ID[L + 'Hand']]).sub(P[ID[L + 'Forearm']]).normalize(); this.hand(s, c, (this._hs ??= V()).set(-s, -.1, .1)); }
+    this.whole(q3, a.copy(P[1])); const up = -.035 + (.05 + k * .07) * (.5 - .5 * Math.cos(w * 2 - .9)); for (let i = 0; i < NB; i++) P[i].y += up;
+  }
+  /* Bend the knees with the feet staying where they are. c: how far down in meters, lean: chest forward, hand: 1 puts the right hand on the ground */
+  squat(c1, lean = 0, hand = 0) {
+    const { P, R } = this, fl = ID.L_Foot, fr = ID.R_Foot, l = (this._s1 ??= V()).copy(P[fl]), r = (this._s2 ??= V()).copy(P[fr]), ql = (this._sq1 ??= Q()).copy(R[fl]), qr = (this._sq2 ??= Q()).copy(R[fr]), tl = (this._sq3 ??= Q()).copy(R[ID.L_Toe0]), tr = (this._sq4 ??= Q()).copy(R[ID.R_Toe0]); for (let i = 0; i < NB; i++) { P[i].y -= c1; P[i].z -= c1 * .2; } if (lean) { this.turn(2, X, lean * .5); this.turn(3, X, lean * .5); this.turn(6, X, -lean * .8); }
+    this.leg(1, l, (this._ks ??= V()).set(.3, .2, 1)); this.leg(-1, r, this._ks.set(-.3, .2, 1)); R[fl].copy(ql); R[fr].copy(qr); R[ID.L_Toe0].copy(tl); R[ID.R_Toe0].copy(tr);
+    if (hand > .3) { this.t.set(-.24, .1, .34); this.arm(-1, this.t, (this._as ??= V()).set(-.8, .2, -.5)); this.t.copy(P[ID.L_UpperArm]).add(c.set(.4, -.1, -.34)); this.arm(1, this.t, this._as.set(.6, .2, -1)); }
+  }
+  // Fading between poses: remember the last one, then mix it out
+  keep() { this.LP ??= Array.from({ length: NB }, V); this.LR ??= Array.from({ length: NB }, Q); for (let i = 0; i < NB; i++) { this.LP[i].copy(this.P[i]); this.LR[i].copy(this.R[i]); } }
+  snap(T) { this.keep(); this.ez = this.e0 = T; }
+  fade(dt) { if (!(this.ez > 0)) return; this.ez -= dt; const u = clamp(1 - this.ez / this.e0), w = u * u * (3 - 2 * u); if (w >= 1) return; for (let i = 0; i < NB; i++) { this.P[i].lerpVectors(this.LP[i], this.P[i], w); this.R[i].slerpQuaternions(this.LR[i], this.R[i], w); } }
   // Point the toes by k
   foot(s, k) { b.set(1, 0, 0); this.turn(ID[(s > 0 ? 'L' : 'R') + '_Foot'], b, k); }
   // Send the pose to the crowd renderer
