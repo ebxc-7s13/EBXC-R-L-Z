@@ -16,34 +16,50 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 
 ## What is in it
 
-- **Halcyon Bay**, a coastal city with traffic, crowds and police. Besides the beach, pier and market there is a film studio, a stunt yard, a garden, container docks and a garage.
-- **Blackpine National Park**, a mountain road round Mirror Lake. The barrier opens for people with the $1,000 park pass, which you buy once.
-- **Trains you can ride.** The Halcyon Express leaves the city center, circles the whole map in 10.9 km and stops at the beach, in the park and at the city gate, with a window seat and a guide who points things out. The Skyline metro runs 24 meters above the streets and straight through the towers. Both are free.
-- **A helicopter** on three pads, and seven other futuristic vehicles: hover cars, a hubless bike, a hoverbike and a freight rig. 22 kinds of vehicle in all. Walk up to any of them and drive it away.
-- **The Hangar**, a building to own for $3,000, with room for ten of your vehicles and a helipad on the roof. **The Meridian**, a cinema you can walk into, take a seat in and show a video from your own device ($100, the file is never uploaded). Buy the whole cinema for $5,000 and films are free and the takings are yours.
-- **Street life.** Grandparents with canes, hats and glasses, children walking hand in hand with a grown-up, dogs on a leash or on their own, and pigeons that scatter when you come close. Eight dog coats, from golden retriever to corgi.
-- **Drop people from the sky.** Type a number, and that many people fall around you and stay where they land. Up to 600 on a strong computer, 150 on a phone.
-- **Five sniper jobs** from rooftops, a balcony over the beach and a lookout in the park. Find the right person through the scope and hit nobody else.
-- **Wildlife that behaves.** Deer, elk, moose, bison, wild horses, boar, hares, foxes, wolves, bears, lions, zebras, giraffes, elephants, and crocodiles in the lake, plus ducks, herons, geese, crows, pheasants, gulls and eagles. They live in their own corners of the park, notice you by sight and sound, and rarely come near the road. Sneak, use tall grass or one of the hides, and get close. Hunters hunt, also you.
-- **Silver Veil Falls**, 36 meters high, and **Sunny Meadow**, a fenced family area with swings, an ice cream cart and children at play. Guns stay away there by themselves.
-- Ways to earn: give people rides, take contracts, sniper jobs, hunting, hit and run (and get away), jumps, drifts, near misses, speed cameras, new places, hidden lanterns, selling vehicles, and a two-minute rampage in the park. The map lists them, and everything you can spend money on.
-- **A superhuman sprint** up to 83 km/h, also with a gun in your hands, long leaps, sneaking and swimming.
-- **22 guns with unlimited bullets**, from pistols and shotguns to a crossbow, a flamethrower and a rocket launcher. All of them are invented.
-- **Halyard**, a dock worker who swings between the towers on cables. Type SWING on foot.
-- **21 code words** that change the game: flying vehicles, a jetpack, slow motion, dancing crowds and more.
-- Ten invented film characters who need a lift or a favor.
-- Day and night, with mist, rain and thunderstorms that come and go.
+### Mirror Lake World, in the middle of the park
+
+A lake 580 meters across, with a promenade, a fence all the way round and one gate. The pass costs $50, once.
+
+- **Aquarium Hall and the glass dome.** Two living reefs, then a glass tunnel that runs down to a dome on the lake bed, with sharks, rays, turtles and a whale outside.
+- **Swim and dive anywhere.** Shoals that follow you, dolphins, coral, a kelp forest, a sunken ship with a chest, and a drowned city.
+- **On the water, for money:** jet skis $25, rowing boats $10, a speedboat $60, a cruise on the *Lady of the Lake* $30. Other visitors row, sail and ride jet skis too. A race through 12 rings pays a prize.
+- **Big wheel, balloon, beach**, penguins, flamingos, seals, an island full of monkeys, a lighthouse, a dancing fountain, snack stands, and tourists doing what tourists do.
+
+### Blackpine National Park
+
+- **Ten places to find:** Painted Springs with geysers that throw you into the sky, Treetop Village on rope bridges, Windmill Fields, Bone Valley, Monkey Temple with a golden prize, Panda Grove, Acacia Camp, Red Arches, Frost Hollow under northern lights, and the Green Maze with a new prize every day. Silver Veil Falls and the family area Sunny Meadow are there as well.
+- **33 kinds of animals**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. They notice you by sight and sound, and packs hunt.
+- The barrier opens for people with the $1,000 park pass, which you buy once.
+
+### Halcyon Bay
+
+- A coastal city with traffic, crowds and police, a film studio, a stunt yard, a market, a pier and container docks. Shop windows, awnings, cafe tables, fire escapes, street trees, banners, name signs, scooters, oil stains and cracked asphalt.
+- **Trains you can ride.** The Halcyon Express circles the whole map in 10.9 km with a window seat and a guide. The Skyline metro runs straight through the towers. Both are free.
+- **The Hangar**, a building to own for $3,000, with room for ten vehicles and a helipad. **The Meridian**, a cinema you can walk into and show a video from your own device ($100, the file is never uploaded), or buy for $5,000.
+- **Street life.** Grandparents, children hand in hand with a grown-up, dogs in eight coats and pigeons.
+
+### Things to do
+
+- 25 kinds of vehicle: cars, bikes, trucks, hover cars, a helicopter and boats. Walk up to any of them and drive it away.
+- 22 guns with unlimited bullets, five sniper jobs, and **Halyard**, a dock worker who swings between the towers on cables.
+- 21 code words: flying vehicles, a jetpack, slow motion and more. Or type a number and that many people fall from the sky.
+- Rides, parcels, street races, contracts, hunting, jumps, drifts, speed cameras, hidden lanterns and a two-minute rampage, all for money.
+- **A map of everything.** Full screen, drag and pinch to zoom, switches for each kind of place, a route line on the radar, and a taxi to any spot for $20.
+- **A manual inside the game**, under Settings, with everything you can do.
 
 | | |
 |---|---|
-| ![The bullet train above the park](docs/train-outside.jpg) | ![The view from the window seat](docs/train.jpg) |
-| ![The helicopter over Halcyon Bay](docs/heli.jpg) | ![The Hangar with ten vehicles](docs/hangar.jpg) |
-| ![People falling from the sky after typing 180](docs/crowd.jpg) | ![A walk with the corgi](docs/street.jpg) |
-| ![Silver Veil Falls](docs/falls.jpg) | ![Giraffes in the park](docs/wildlife.jpg) |
-| ![Sunny Meadow](docs/meadow.jpg) | ![A sniper job at the beach](docs/sniper.jpg) |
-| ![Halyard swinging over a street](docs/halyard.jpg) | ![Aiming a carbine](docs/guns.jpg) |
-| ![The park gate](docs/gate.jpg) | ![Inside the cinema](docs/hall.jpg) |
-| ![The map](docs/map.jpg) | ![The city at night](docs/city-night.jpg) |
+| ![The gate of Mirror Lake World](docs/lake-gate.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
+| ![Diving to the sunken ship](docs/dive.jpg) | ![A speedboat on the lake](docs/speedboat.jpg) |
+| ![Painted Springs](docs/springs.jpg) | ![Monkey Temple](docs/temple.jpg) |
+| ![Tiger, cheetah, panda, gorilla, hippo, rhino, monkey, lion and white wolf](docs/animals.jpg) | ![Giraffes in the park](docs/wildlife.jpg) |
+| ![Treetop Village at night](docs/treetop.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
+| ![Halcyon Bay by day](docs/city-day.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
+| ![The map of the lake](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
+| ![The manual](docs/manual.jpg) | ![A bullpup rifle on a crossing](docs/guns.jpg) |
+| ![The bullet train above the park](docs/train-outside.jpg) | ![The Hangar with ten vehicles](docs/hangar.jpg) |
+
+![On a phone, sideways and upright](docs/phone.jpg)
 
 ## Controls
 
@@ -52,15 +68,18 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 | Drive or walk | W A S D or arrow keys | The stick: up is gas, down is brake. Buttons if you prefer |
 | Handbrake, or jump on foot | Space | Drift, Jump |
 | Nitro, or sprint | Shift. Hold it to build up speed | Nitro, or push the stick fully. One tap on Run keeps you running |
-| Sneak | X | Sneak |
-| Do what the prompt says | E | The amber button |
+| Zoom the camera | Mouse wheel | Two fingers |
+| Sneak, or dive in water | X | Sneak, Dive |
+| Do what the prompt says | E | The button in the middle |
 | Get in or out | F | Get in, Get out |
-| Map, jobs and route | G or Tab | Tap the small map |
-| Camera, horn, radio | C, H, N | Camera, Horn, Radio |
-| Weather, skip time, reset | K, T, R | Pause screen |
+| Quick wheel: guns, powers, radio, weather, time, camera | Hold Tab | The round button at the top |
+| Map, jobs and route | G. Drag it, scroll to zoom | Tap the small map. Two fingers zoom |
+| Camera, horn, radio | C, H, N | Quick wheel, and the horn button |
+| Weather, skip time, reset | K, T, R | Quick wheel |
+| Hide the display | V | Quick wheel. Tap to bring it back |
 | Pause, sound | P, M | Pause |
 | Full screen | Y, or the button in the menu | The first button at the top. Starts by itself on Android. On an iPhone: Share, then Add to Home Screen |
-| Drop people | Type a number, 0 sends them away | The second button at the top |
+| Drop people | Type a number, 0 sends them away | Quick wheel |
 | In the cinema | Space: pause. Arrows: skip and volume. F: fill the view | Tap the screen for the film controls |
 
 ### Helicopter and trains
@@ -69,7 +88,7 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 |---|---|---|
 | Climb, sink | Space, Shift | Up, Down |
 | Tilt and turn | W S, A D. Let go and it hovers | The stick. Let go and it hovers |
-| Go up to a platform, board, get off | E | The amber button |
+| Go up to a platform, board, get off | E | The button in the middle |
 | Look out of the window | Mouse | Drag |
 | Outside view | C | Camera |
 
@@ -86,7 +105,7 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 
 | | Computer | Phone or tablet |
 |---|---|---|
-| Become Halyard, or stop | Type SWING on foot | Pause, Codes and controls, SWING |
+| Become Halyard, or stop | Type SWING on foot | Quick wheel, Powers, SWING |
 | Swing | Hold Space in the air, let go to launch | Hold Jump in the air, let go to launch |
 | Zip to the point you look at | Q or right click | Zip |
 | Dive | Shift in the air | Run in the air |
@@ -94,7 +113,7 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 
 ### Codes
 
-Type the word while playing, or press it under **Codes and controls** in the main menu or the pause screen. Type it again to switch it off.
+Type the word while playing, or press it under **Powers** in the main menu or the pause screen. Type it again to switch it off.
 
 | Code | What it does |
 |---|---|
@@ -120,8 +139,6 @@ Type the word while playing, or press it under **Codes and controls** in the mai
 | STORM | Heavy rain at night |
 | SUNSHINE | Clear sky at noon |
 
-![The list of codes](docs/codes.jpg)
-
 The phone version works upright and sideways. Size, see-through level and place of every screen button can be changed under **Settings, Screen buttons**. For full screen on an iPhone, open the page in Safari, tap Share, then Add to Home Screen.
 
 ## Run it on your own computer
@@ -138,6 +155,7 @@ Then open http://localhost:8080.
 
 - The world is drawn at a reduced size and rebuilt to full sharpness from earlier frames, using the motion of the camera and of each moving car, person and animal (`js/post.js`).
 - The game aims for 60 frames a second. If a thin laptop or phone cannot hold that, it settles on a steady 30 at full sharpness and remembers it (`js/pace.js`). **Low** quality is the choice for 60 on integrated graphics.
+- Fish, coral, park sights and lake buildings are split into groups that only draw when you are near and facing them (`js/kits.js`, `js/sea.js`).
 - Shadows of trees and buildings are kept and reused; only moving things are redrawn (`js/shadows.js`).
 - A bare depth pass finds the front leaves, so each forest pixel is lit about once (`js/flora.js`).
 - Window frames, sills, pipes and lamps on buildings exist only near the camera and in front of it, and sink into the wall with distance (`js/trim.js`).
@@ -166,4 +184,4 @@ Before each push, run `node build/release.mjs`. It stamps the code and the offli
 
 ## Credits
 
-People and animations: Microsoft Rocketbox (MIT). Trees: ez-tree by Daniel Greenheck (MIT). Ground and rock textures: Poly Haven (CC0). three.js (MIT), Rapier by Dimforge (Apache-2.0). Typefaces: League Gothic, National Park, Orbitron, Monoton, Pacifico, Audiowide (SIL Open Font License). Full notices are in `credits.txt`, `fonts/` and `lib/`. Vehicles, animals, city, signs, music and sounds were made for this game; all brands, places, films and characters are invented.
+People and animations: Microsoft Rocketbox (MIT). Trees: ez-tree by Daniel Greenheck (MIT). Ground and rock textures: Poly Haven (CC0). three.js (MIT), Rapier by Dimforge (Apache-2.0). Typefaces: Tektur, Saira Semi Condensed, League Gothic, National Park, Orbitron, Monoton, Pacifico, Audiowide (SIL Open Font License). Full notices are in `credits.txt`, `fonts/` and `lib/`. Vehicles, animals, city, signs, music and sounds were made for this game; all brands, places, films and characters are invented.

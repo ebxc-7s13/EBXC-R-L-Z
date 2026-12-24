@@ -51,6 +51,9 @@ export async function loadTrees() {
 export async function loadAnimals() {
   const [j, b, lj, lb] = await Promise.all([get('animals.json', 'json'), bin('animals.txt'), get('lods.json', 'json'), bin('lods.txt')]); return beasts(j, b, n => [lj.a[n], lb], { people: { j: lj.p, b: lb } });
 }
+export async function loadWilds() { const [j, b] = await Promise.all([get('wilds.json', 'json'), bin('wilds.txt')]); return beasts(j, b, n => [j[n].lod, b], {}); }
+// Creatures of the lake: no bones, three levels of detail each
+export async function loadSea() { const [j, b] = await Promise.all([get('sea.json', 'json'), bin('sea.txt')]), out = {}; for (const n in j) { const m = j[n], g = geo(b, m), c = new Uint8Array(b, m.c, m.n * 3), C = new Float32Array(m.n * 3); for (let i = 0; i < C.length; i++) C[i] = (c[i] / 255) ** 2; g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('hard', new THREE.BufferAttribute(new Uint8Array(b, m.h, m.n).slice(), 1, true)); out[n] = [g.index, ...m.lod.map(([k, o]) => new THREE.BufferAttribute(new Uint16Array(b, o, k).slice(), 1))].map(ix => { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(ix); return q; }); } return out; }
 export async function loadDogs() { const [j, b] = await Promise.all([get('dogs.json', 'json'), bin('dogs.txt')]); return beasts(j, b, n => [j[n].lod, b], {}); }
 export async function loadFauna() { const [j, b] = await Promise.all([get('fauna.json', 'json'), bin('fauna.txt')]); return beasts(j, b, n => [j[n].lod, b], {}); }
 function beasts(j, b, lods, out) {

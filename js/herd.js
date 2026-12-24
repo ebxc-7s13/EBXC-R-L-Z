@@ -6,7 +6,7 @@ export class Herds {
   constructor(scene, data, rows) {
     this.nb = 22; /* the same for every pack of animals, so they can share one shader */ this.W = this.nb * 3 + 5; this.d = new Float32Array(this.W * 4 * rows); this.tex = new THREE.DataTexture(this.d, this.W, rows, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.k = {};
     for (const n in data) {
-      const d = data[n], mat = hideMaterial(n === 'elephant' ? 'elephant' : 'fur', this.tex, this.nb), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+      const d = data[n], mat = hideMaterial(n === 'elephant' || n === 'rhino' || n === 'hippo' ? 'elephant' : 'fur', this.tex, this.nb), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
       dm.onBeforeCompile = s => { s.uniforms.aT = { value: this.tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HERD).replace('#include <begin_vertex>', 'mat4 pm=pose();vec3 transformed=(pm*vec4(position,1.)).xyz;'); }; dm.customProgramCacheKey = () => 'herdD';
       this.k[n] = [d.geo.index, ...d.lod].map((ix, L) => { const g = new THREE.InstancedBufferGeometry(); for (const a in d.geo.attributes) g.setAttribute({ skinIndex: 'si', skinWeight: 'sw' }[a] || a, d.geo.attributes[a]); g.setIndex(ix); const r = new THREE.InstancedBufferAttribute(new Float32Array(rows), 1); r.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aRow', r); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); const m = new THREE.Mesh(g, mat); m.customDepthMaterial = dm; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return { m, g, r, n: 0 }; });
     }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { toGPU } from './texgpu.js';
 import { env } from './env.js';
 import { GLSL_NOISE } from './lib.js';
+import { oar } from './craft.js';
 const std = (color, roughness, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
 // Shut lines, handles and stripes, drawn in the body's own (length, girth) coordinates.
 function detail(kind, info) {
@@ -49,6 +50,10 @@ export const CARS = {
   manta: { name: 'Manta', blurb: 'Hoverbike on two fans', neon: '#2fe6ff', paints: ['#a9b2b7', '#14181d', '#d4541c', '#1f6b5e'], accent: '#2fe6ff', mass: 320, power: 260, grip: 1.05, top: 290, down: 0, brake: 1.05, steer: .62, gears: [2, 1], redline: 15000, com: .34, tone: .7, armor: .8, ev: 1 },
   rig: { name: 'Titan Rig', blurb: 'Driverless freight truck', neon: '#3f8cff', paints: ['#aab2b7', '#23272c', '#25507f', '#9a3a20'], accent: '#3f8cff', mass: 7800, power: 620, grip: .84, top: 140, down: 0, brake: .8, steer: .62, gears: [3, 1.5, 1], redline: 9000, com: .8, tone: .28, armor: 3.6, ev: 1 },
   kestrel: { name: 'Kestrel', blurb: 'Helicopter', neon: '#38ffc0', paints: ['#8f99a0', '#12161a', '#7c1f16', '#1b4a63', '#c99a1f'], accent: '#38ffc0', mass: 2400, power: 900, grip: .9, top: 270, down: 0, brake: 1, steer: .5, gears: [1], redline: 6000, com: .7, tone: .3, armor: 1.4, ev: 1, heli: 1 },
+  // For the water (js/craft.js). draft: how deep it sits, acc: thrust, turn: how sharply it answers, grip2: how little it slides sideways
+  jetski: { name: 'Riptide', blurb: 'Jet ski', neon: '#19d2ff', paints: ['#e23a1e', '#f3c51c', '#1fb8b2', '#f4f6f6', '#6b3fd0'], accent: '#ffffff', mass: 340, power: 180, grip: .7, top: 104, down: 0, brake: .8, steer: .6, gears: [1], redline: 9000, com: .30, tone: 1.25, armor: 1.2, boat: 1, draft: .22, acc: 12, turn: 1.75, grip2: 1.9 },
+  rowboat: { name: 'Willow', blurb: 'Rowing boat', paints: ['#2f6b8f', '#b5402a', '#3f7a4a', '#d9b04a'], mass: 220, power: 1.2, grip: .7, top: 13, down: 0, brake: .6, steer: .6, gears: [1], redline: 100, com: .22, tone: 0, armor: .8, boat: 1, draft: .16, acc: 1.5, turn: .75, grip2: 1.6 },
+  speedboat: { name: 'Marlin 21', blurb: 'Speedboat', neon: '#19d2ff', paints: ['#123247', '#a3201c', '#1f7f8f', '#e8e2d2'], accent: '#ffffff', mass: 1300, power: 420, grip: .7, top: 118, down: 0, brake: .7, steer: .6, gears: [1], redline: 6400, com: .45, tone: .62, armor: 1.6, boat: 1, draft: .38, acc: 9, turn: 1.15, grip2: 1.7 },
   bike: { name: 'Bicycle', blurb: 'Bicycle', paints: ['#c43a2a', '#2f7ac0', '#e3e0d8', '#2f8f5a', '#222428'], mass: 95, power: 2.4, grip: .85, top: 46, down: 0, brake: .7, steer: .7, gears: [1], final: 1, redline: 120, com: .28, tone: 0, armor: .5 },
 };
 const SHADE = new THREE.MeshBasicMaterial(), shared = {}, LAMP = { ledR: 1, lampW: 2, ledF: 3, barR: 4, barB: 5 };
@@ -100,8 +105,9 @@ export function buildCar(kind, pack, paintHex) {
   }
   /* its shadow is thrown by the small far-away version, seen by the sun only (layer 5) */ { const f = src.far, g = src.shadow ??= (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', f.attributes.position); g.setIndex(f.index); g.boundingSphere = f.boundingSphere; return g; })(), m = new THREE.Mesh(g, SHADE); m.castShadow = true; m.layers.set(5); m.userData.keep = true; root.add(m); }
   let rotor = null; if (src.info.heli) { rotor = new THREE.Group(); rotor.position.set(...src.info.mast); const g = new THREE.BoxGeometry(.21, .025, 4.7); g.translate(0, 0, 2.55); const bm = std('#17191c', .5, .3); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(g, bm); b.rotation.set(0, i * Math.PI / 2, .05); b.castShadow = true; rotor.add(b); } const tip = new THREE.BoxGeometry(.215, .03, .3).translate(0, 0, 4.75); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(tip, M.neon); b.rotation.set(0, i * Math.PI / 2, .05); rotor.add(b); } const blur = new THREE.Mesh(new THREE.RingGeometry(.4, 4.9, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1a1d20', transparent: true, opacity: 0, side: 2, depthWrite: false, fog: false })); blur.renderOrder = 4; rotor.add(blur); rotor.userData = { blur, v: 0 }; root.add(rotor); M.blade = bm; M.blur = blur.material; }
+  let oars = null; if (src.info.oars) { const g = (shared.oar ??= oar()), om = std('#b98a55', .7); oars = [1, -1].map(e => { const p = new THREE.Group(), o = new THREE.Mesh(g, om); o.userData.keep = true; o.castShadow = true; o.rotation.y = e < 0 ? Math.PI : 0; p.add(o); p.position.set(e * .74, .62, .18); root.add(p); return p; }); M.oar = om; }
   return {
-    root, body, wheels, spec, kind, M, gore, info: src.info, rotor,
+    root, body, wheels, spec, kind, M, gore, info: src.info, rotor, oars,
     paint: h => paint.color.set(h),
     // Push panels in around a hit, in car space.
     dent(p, dir, depth, radius) {

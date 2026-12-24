@@ -81,8 +81,8 @@ export class Combat {
 
   // ---------- animals
   shootAnimal(a, p, d, dmg, push) {
-    const { fx, snd, wild, jobs, S } = this, K = a.K, name = KIND_OF(a); a.hp = (a.hp ?? ALIVE[name] ?? ALIVE[a.kind]) - dmg; fx.burst(p, d, 9, .5 * K.blood, 0, .6); snd.squish(.4); a.wound(p, K.L * .22); if (a.hp > 0) { a.state = K.mass > 500 && a.nerve > .35 ? 'charge' : 'flee'; a.until = 6; a.fear = 1; a.fd = null; if (Math.random() < .5) snd.cry(a.kind); return; }
-    a.hp = undefined; a.dead = true; a.age = 0; a.asleep = false; a.settle = 0; a.fear = 0; const m = clamp(90 / K.mass, .04, 1); a.ragdoll(this.RP, this.phys, q => ({ x: a.vel.x + d.x * push * m + R(-.4, .4), y: R(0, .8) * m, z: a.vel.z + d.z * push * m + R(-.4, .4) })); a.wound(p, K.L * R(.45, .7)); wild.kills[a.kind]++; if (a.site) a.site.n--; snd.cry(a.kind); const pts = Math.round(K.pts * .6 / 5) * 5; if (S.rush) { S.rush.score += pts; S.rush.t += 1; this.pop(`${K.label} +${pts}`); } else { const pay = clamp(Math.round(K.pts * .03 / 5) * 5, 5, 40); jobs.earn(pay); this.pop('', `${K.label} +$${pay}`); }
+    const { fx, snd, wild, jobs, S } = this, K = a.K, name = KIND_OF(a); a.hp = (a.hp ?? ALIVE[name] ?? ALIVE[a.kind]) - dmg; fx.burst(p, d, 9, .5 * K.blood, 0, .6); snd.squish(.4); a.wound(p, K.L * .22); if (a.hp > 0) { a.state = K.mass > 500 && a.nerve > .35 ? 'charge' : 'flee'; a.until = 6; a.fear = 1; a.fd = null; if (Math.random() < .5) snd.cry(a.sort); return; }
+    a.hp = undefined; a.dead = true; a.age = 0; a.asleep = false; a.settle = 0; a.fear = 0; const m = clamp(90 / K.mass, .04, 1); a.ragdoll(this.RP, this.phys, q => ({ x: a.vel.x + d.x * push * m + R(-.4, .4), y: R(0, .8) * m, z: a.vel.z + d.z * push * m + R(-.4, .4) })); a.wound(p, K.L * R(.45, .7)); wild.kills[a.kind]++; if (a.site) a.site.n--; snd.cry(a.sort); const pts = Math.round(K.pts * .6 / 5) * 5; if (S.rush) { S.rush.score += pts; S.rush.t += 1; this.pop(`${K.label} +${pts}`); } else { const pay = clamp(Math.round(K.pts * .03 / 5) * 5, 5, 40); jobs.earn(pay); this.pop('', `${K.label} +$${pay}`); }
   }
 
   // ---------- cars

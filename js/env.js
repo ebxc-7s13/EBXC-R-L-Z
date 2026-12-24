@@ -3,15 +3,22 @@ import * as THREE from 'three';
 import { HDR } from './post.js';
 import { clamp, lerp, smooth, GLSL_NOISE, noiseVolume } from './lib.js';
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), black = new THREE.DataTexture(new Uint8Array(4), 1, 1); black.needsUpdate = true;
-export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { value: v3(4.6, 3.3, 1.95) }, uAmb: { value: v3(.46, .5, .56) }, uHz: { value: v3(.5, .62, .78) }, uHg: { value: v3(1.25, .92, .62) }, uNight: { value: 0 }, uCity: { value: black }, uCityR: { value: new THREE.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uClock: { value: 0 }, uRain: { value: 0 }, uFr: { value: 0 }, uPud: { value: 0 }, uOver: { value: 0 }, uMist: { value: 0 }, uN3: { value: noiseVolume() } };
+export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { value: v3(4.6, 3.3, 1.95) }, uAmb: { value: v3(.46, .5, .56) }, uHz: { value: v3(.5, .62, .78) }, uHg: { value: v3(1.25, .92, .62) }, uNight: { value: 0 }, uCity: { value: black }, uCityR: { value: new THREE.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uClock: { value: 0 }, uRain: { value: 0 }, uFr: { value: 0 }, uPud: { value: 0 }, uOver: { value: 0 }, uMist: { value: 0 }, uSub: { value: new THREE.Vector4(0, 0, 0, 0) }, uN3: { value: noiseVolume() } };
 /* The picture is drawn smaller than it is shown, so textures are read a little sharper than usual */
 export const env = s => { s.fragmentShader = '#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
 export const CY = 30; // city ground level
+/* Looking through the lake. Light loses its red first, and the water itself glows a little: turquoise near the top, deep blue below.
+   uSub.x: 0 the eye is above the water, 1 it is under, 2 it is under but behind the glass of the dome; uSub.y: clear meters in front of the eye */
+export const SEA = `
+vec3 seaCol(vec3 wd,float y){float L=dot(uSunC,vec3(.3,.5,.2))*max(uSun.y,.12)*.20+dot(uAmb,vec3(.33))*.62+uNight*.10,d=max(23.4-y,0.);vec3 a=mix(vec3(.085,.46,.47),vec3(.010,.125,.235),smoothstep(-1.,17.,d));return a*L*(.62+.55*smoothstep(-.6,.9,wd.y));}
+vec3 sea(vec3 c,float l,float y,vec3 wd){float d=max(23.4-y,0.);return c*exp(-l*vec3(.078,.030,.024)-d*vec3(.040,.012,.008))+seaCol(wd,y)*(1.-exp(-l*.036));}
+`;
 const DECL = `
 #ifndef ENVU
 #define ENVU
 vec3 nmZ(vec4 t){vec2 n=t.xy*2.-1.;return vec3(n,sqrt(max(0.,1.-dot(n,n))));}vec3 nm01(vec4 t){return nmZ(t)*.5+.5;}
-uniform vec3 uSun,uSunC,uAmb,uHz,uHg;uniform float uNight,uWet,uClock,uRain,uPud,uOver,uMist;uniform sampler2D uCity;uniform vec4 uCityR;
+uniform vec3 uSun,uSunC,uAmb,uHz,uHg;uniform float uNight,uWet,uClock,uRain,uPud,uOver,uMist;uniform sampler2D uCity;uniform vec4 uCityR,uSub;
+${SEA}
 vec3 cityLight(vec3 p,vec3 n){vec2 c=(p.xz-uCityR.xy)*uCityR.z;if(uCityR.w<=0.||c.x<0.||c.y<0.||c.x>1.||c.y>1.)return vec3(0.);vec3 l=texture2D(uCity,c+n.xz*.0016).rgb;l=l*l*uCityR.w+vec3(.34,.35,.50)*uNight;float h=p.y-${CY.toFixed(1)};return l*mix(.45,1.,n.y*.5+.5)*exp(-max(h-4.,0.)*.12);}
 #endif
 `;
@@ -27,7 +34,7 @@ ${DECL}varying vec3 vFogP;uniform vec3 fogColor;uniform float fogDensity;
 vec3 hazeColor(vec3 wd){float s=max(dot(wd,uSun),0.);return mix(uHz,uHg,(.18+.82*pow(s,5.))*(1.-uNight*.7))+uHg*pow(s,40.)*.3*(1.-uNight);}
 #endif`;
 C.fog_fragment = `#ifdef USE_FOG
-{float fd=length(vFogP);vec3 wd=(vec4(vFogP/fd,0.)*viewMatrix).xyz;float hy=max(cameraPosition.y+wd.y*fd*.5-24.,0.);float f=1.-exp(-fd*fogDensity*exp(-hy*.0042));gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor(wd),clamp(f,0.,.97));if(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,120.);}
+{float fd=length(vFogP);vec3 wd=(vec4(vFogP/fd,0.)*viewMatrix).xyz;float hy=max(cameraPosition.y+wd.y*fd*.5-24.,0.);float f=1.-exp(-fd*fogDensity*exp(-hy*.0042)),wy=cameraPosition.y+wd.y*fd;if(uSub.x>.5){{float l=max(0.,fd-uSub.y);gl_FragColor.rgb=gl_FragColor.rgb*exp(-l*vec3(.078,.030,.024)-max(23.4-wy,0.)*vec3(.040,.012,.008))+seaCol(wd,min(23.,cameraPosition.y+wd.y*22.))*(1.-exp(-l*.036));}f=0.;}else if(wy<23.36&&cameraPosition.x+wd.x*fd<1008.)gl_FragColor.rgb=sea(gl_FragColor.rgb*(1.-.6*uNight),min((23.4-wy)/max(.16,-wd.y),fd),wy,wd);gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor(wd),clamp(f,0.,.97));if(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,120.);}
 #endif`;
 C.lights_fragment_end = C.lights_fragment_end + `
 #ifdef USE_FOG
@@ -80,7 +87,7 @@ export class Env {
     const moon = e < .0, k = (moon ? smooth(0, -.12, e) * .75 : up * 4.9) * dim; ENV.uSun.value.copy(moon ? this.u.uMoon.value : t); if (!moon && e < .05) { ENV.uSun.value.y = Math.max(.05, e); ENV.uSun.value.normalize(); }
     const w = smooth(0, .45, e), col = moon ? [.55, .70, 1] : [1, lerp(.42, .84, w), lerp(.14, .66, w)]; this.sun.color.setRGB(...col); this.sun.intensity = k; ENV.uSunC.value.set(col[0] * k, col[1] * k, col[2] * k); const mix = (a, b, c, o) => o.set(...a.map((x, i) => lerp(lerp(c[i], x, day), b[i], low * .75 * day)));
     mix([.46, .50, .56], [.40, .34, .36], [.050, .062, .098], ENV.uAmb.value); mix([.50, .62, .78], [.66, .47, .42], [.022, .026, .050], ENV.uHz.value); mix([1.15, .95, .74], [1.5, .66, .30], [.05, .055, .09], ENV.uHg.value); { const o = smooth(.25, 1, this.over), g = (v, k) => { const l = (v.x + v.y + v.z) / 3; v.set(lerp(v.x, l * .96 * k, o), lerp(v.y, l * k, o), lerp(v.z, l * 1.06 * k, o)); }; g(ENV.uAmb.value, lerp(1, .82, day)); g(ENV.uHz.value, lerp(1, .74, day)); g(ENV.uHg.value, lerp(1, .52, day)); if (this.mist > 0) ENV.uHz.value.multiplyScalar(1 + this.mist * .16 * day); ENV.uMist.value = this.mist; }
-    this.hemi.intensity = lerp(.26, .8, day) * (1 + .25 * smooth(.3, 1, this.over) * day); this.hemi.color.setRGB(...(day > .5 ? [.4, .58, .92] : [.30, .38, .75])); this.scene.environmentIntensity = 1.05; this.exposure = lerp(1.0, .8, day) * lerp(1, 1.55, low * day * (1 - night * .8)); this.scene.fog.density = lerp(.00074, .0011, night) * (1 + this.over * .5 + this.mist * 7);
+    this.hemi.intensity = lerp(.26, .8, day) * (1 + .25 * smooth(.3, 1, this.over) * day) + (ENV.uSub.value.x === 1 ? (1 - day) * 1.5 : 0); this.hemi.color.setRGB(...(day > .5 ? [.4, .58, .92] : [.30, .38, .75])); this.scene.environmentIntensity = 1.05; this.exposure = lerp(1.0, .8, day) * lerp(1, 1.55, low * day * (1 - night * .8)); this.scene.fog.density = lerp(.00074, .0011, night) * (1 + this.over * .5 + this.mist * 7);
   }
   update(dt, frame) { ENV.uClock.value += dt; if (this.speed) { this.hour = (this.hour + dt * this.speed) % 24; this.apply(); { const fast = this.speed > .5, n = 8; for (let k = 0; k < (fast ? 8 : frame % 3 ? 0 : 1); k++) { this.draw(this.sky, this.face / n | 0, 0, this.face % n, n); this.face = (this.face + 1) % (6 * n); } } let d = Math.abs(this.hour - this.last); if (d > 12) d = 24 - d; if (d > (this.speed > .5 ? .5 : .16) || Math.abs(this.over - (this.lo ?? 0)) > .13) { this.lo = this.over; this.bakeEnv(); } } }
 }

@@ -1,0 +1,4 @@
+import {boot} from './shot.mjs';const [,,out,tm='day',q='high',...pts]=process.argv;const p=await boot(`?test&q=${q}&where=city&time=${tm}&rain=off`,1280,720);
+await p.evaluate(async()=>{const P=game.people,t=performance.now();while(P.count<24&&performance.now()-t<90000){P.stream(()=>true,6);await new Promise(r=>setTimeout(r,150))}game.save.pass=1;game.play();game.fast(30);game.getOut();document.getElementById('hud').hidden=true});
+let i=0;for(const s of pts){const [x,z,yaw,cp=-.05]=s.split('/').map(Number);await p.evaluate(async([x,z,yaw,cp])=>{const h=game.hero;h.place(x,z,yaw);game.S.cy=yaw;game.S.cp=cp;for(let i=0;i<14;i++){game.S.lt=0;game.S.cp=cp;game.fast(14);await new Promise(r=>setTimeout(r,120))}},[x,z,yaw,cp]);await p.draw(8);await p.screenshot({path:`${out}${i++}.jpg`,type:'jpeg',quality:90})}
+console.log(p.logs.join('\n')||'no errors');await p.done();
