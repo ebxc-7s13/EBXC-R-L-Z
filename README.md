@@ -12,36 +12,44 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 
 [![The title screen. Click to play](docs/title.jpg)](https://ebxc-7s13.github.io/EBXC-R-L-Z/)
 
-> For adults. People and animals can be hit, and there is blood, which can be switched off in Settings. Children in the game stay inside fenced playgrounds, cannot be hurt, and guns do not fire at them.
+> For adults. People and animals can be hit, and there is blood, which can be switched off in Settings. Children in the game stay inside fenced play areas, cannot be hurt, and guns do not fire at them.
 
 ## What is in it
 
 - **Halcyon Bay**, a coastal city with traffic, crowds and police. Besides the beach, pier and market there is a film studio, a stunt yard, a garden, container docks and a garage.
-- **Blackpine National Park**, a mountain road with herds of deer, elk, bulls, bison and elephants. The barrier opens for people with the $1,000 park pass, which you buy once.
-- **The Narrows**, 1.5 km of valley road between the two, with a stream, a waterfall and a railway trestle.
-- **The Meridian**, a cinema you can walk into. Look round, take a seat, and for $100 show a video from your own device on the big screen. The file is never uploaded.
-- Ways to earn: give people rides, take contracts, hit and run (and get away), jumps, drifts, near misses, speed cameras, new places, hidden lanterns, and a two-minute rampage in the park. The map lists all of them, and everything you can spend money on.
+- **Blackpine National Park**, a mountain road round Mirror Lake. The barrier opens for people with the $1,000 park pass, which you buy once.
+- **Trains you can ride.** The Halcyon Express leaves the city center, circles the whole map in 10.9 km and stops at the beach, in the park and at the city gate, with a window seat and a guide who points things out. The Skyline metro runs 24 meters above the streets and straight through the towers. Both are free.
+- **A helicopter** on three pads, and seven other futuristic vehicles: hover cars, a hubless bike, a hoverbike and a freight rig. 22 kinds of vehicle in all. Walk up to any of them and drive it away.
+- **The Hangar**, a building to own for $3,000, with room for ten of your vehicles and a helipad on the roof. **The Meridian**, a cinema you can walk into, take a seat in and show a video from your own device ($100, the file is never uploaded). Buy the whole cinema for $5,000 and films are free and the takings are yours.
+- **Five sniper jobs** from rooftops, a balcony over the beach and a lookout in the park. Find the right person through the scope and hit nobody else.
+- **Wildlife that behaves.** Deer, elk, moose, bison, wild horses, boar, hares, foxes, wolves, bears, lions, zebras, giraffes, elephants, and crocodiles in the lake, plus ducks, herons, geese, crows, pheasants, gulls and eagles. They live in their own corners of the park, notice you by sight and sound, and rarely come near the road. Sneak, use tall grass or one of the hides, and get close. Hunters hunt, also you.
+- **Silver Veil Falls**, 36 meters high, and **Sunny Meadow**, a fenced family area with swings, an ice cream cart and children at play. Guns stay away there by themselves.
+- Ways to earn: give people rides, take contracts, sniper jobs, hunting, hit and run (and get away), jumps, drifts, near misses, speed cameras, new places, hidden lanterns, selling vehicles, and a two-minute rampage in the park. The map lists them, and everything you can spend money on.
+- **A superhuman sprint** up to 83 km/h, long leaps, sneaking and swimming.
 - **22 guns with unlimited bullets**, from pistols and shotguns to a crossbow, a flamethrower and a rocket launcher. All of them are invented.
 - **Halyard**, a dock worker who swings between the towers on cables. Type SWING on foot.
-- **20 code words** that change the game: flying vehicles, a jetpack, slow motion, dancing crowds and more.
+- **21 code words** that change the game: flying vehicles, a jetpack, slow motion, dancing crowds and more.
 - Ten invented film characters who need a lift or a favor.
-- 14 kinds of vehicle. Get out, walk up to any of them and drive it away.
 - Day and night, with mist, rain and thunderstorms that come and go.
 
 | | |
 |---|---|
+| ![The bullet train above the park](docs/train-outside.jpg) | ![The view from the window seat](docs/train.jpg) |
+| ![The helicopter over Halcyon Bay](docs/heli.jpg) | ![The Hangar with ten vehicles](docs/hangar.jpg) |
+| ![Silver Veil Falls](docs/falls.jpg) | ![Giraffes in the park](docs/wildlife.jpg) |
+| ![Sunny Meadow](docs/meadow.jpg) | ![A sniper job at the beach](docs/sniper.jpg) |
 | ![Halyard swinging over a street](docs/halyard.jpg) | ![Aiming a carbine](docs/guns.jpg) |
 | ![The park gate](docs/gate.jpg) | ![Inside the cinema](docs/hall.jpg) |
-| ![A contract at the docks](docs/contract.jpg) | ![The map](docs/map.jpg) |
-| ![Bison beside the park road](docs/park-morning.jpg) | ![The city at night](docs/city-night.jpg) |
+| ![The map](docs/map.jpg) | ![The city at night](docs/city-night.jpg) |
 
 ## Controls
 
 | | Computer | Phone or tablet |
 |---|---|---|
-| Drive or walk | W A S D or arrow keys | Buttons or stick at the bottom of the screen |
+| Drive or walk | W A S D or arrow keys | The stick: up is gas, down is brake. Buttons if you prefer |
 | Handbrake, or jump on foot | Space | Drift, Jump |
-| Nitro, or run | Shift | Nitro, or push the stick fully |
+| Nitro, or sprint | Shift. Hold it to build up speed | Nitro, or push the stick fully |
+| Sneak | X | Sneak |
 | Do what the prompt says | E | The amber button |
 | Get in or out | F | Get in, Get out |
 | Map, jobs and route | G or Tab | Tap the small map |
@@ -49,6 +57,16 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 | Weather, skip time, reset | K, T, R | Pause screen |
 | Pause, sound | P, M | Pause |
 | In the cinema | Space: pause. Arrows: skip and volume. F: fill the view | Tap the screen for the film controls |
+
+### Helicopter and trains
+
+| | Computer | Phone or tablet |
+|---|---|---|
+| Climb, sink | Space, Shift | Up, Down |
+| Tilt and turn | W S, A D. Let go and it hovers | The stick. Let go and it hovers |
+| Go up to a platform, board, get off | E | The amber button |
+| Look out of the window | Mouse | Drag |
+| Outside view | C | Camera |
 
 ### Guns
 
@@ -84,6 +102,7 @@ Type the word while playing, or press it under **Codes and controls** in the mai
 | SKYWARD | Vehicles fly. Hold Space to rise |
 | ZOOM | Nitro never runs out |
 | VALET | A random vehicle is delivered to you |
+| CHOPPER | A helicopter is delivered to you |
 | OVERHAUL | Repair your vehicle on the spot |
 | BULLION | Paint your vehicle gold |
 | LAWLESS | The police look away |
@@ -98,7 +117,7 @@ Type the word while playing, or press it under **Codes and controls** in the mai
 
 ![The list of codes](docs/codes.jpg)
 
-The phone version works upright and sideways. For full screen on an iPhone, open the page in Safari, tap Share, then Add to Home Screen.
+The phone version works upright and sideways. Size, see-through level and place of every screen button can be changed under **Settings, Screen buttons**. For full screen on an iPhone, open the page in Safari, tap Share, then Add to Home Screen.
 
 ## Run it on your own computer
 
@@ -116,6 +135,8 @@ Then open http://localhost:8080.
 - The game aims for 60 frames a second. If a thin laptop or phone cannot hold that, it settles on a steady 30 at full sharpness and remembers it (`js/pace.js`). **Low** quality is the choice for 60 on integrated graphics.
 - Shadows of trees and buildings are kept and reused; only moving things are redrawn (`js/shadows.js`).
 - A bare depth pass finds the front leaves, so each forest pixel is lit about once (`js/flora.js`).
+- Window frames, sills, pipes and lamps on buildings exist only near the camera and in front of it, and sink into the wall with distance (`js/trim.js`).
+- The lake mirrors its surroundings by following each reflected ray over the height map, so the world is not drawn twice (`js/world.js`).
 - All animals share one pose texture and are drawn in batches (`js/herd.js`).
 - Textures are compressed on the graphics card while loading (`js/texgpu.js`).
 - A crash only recalculates the panels that moved (`js/carmodel.js`), and inside the cinema the whole city stops being drawn (`js/main.js`).

@@ -9,6 +9,7 @@ import { facade, ground, signAtlas, signMesh, lightMap } from './citymat.js';
 import { kits, kitMaterial, instanced, Field, palm, merge, box, cyl, sph, tor } from './kits.js';
 import { G } from './vehicle.js';
 import { Districts } from './districts.js';
+import { Trim } from './trim.js';
 const PIER = { x0: 2160, x1: 2440, z0: 92, z1: 148 };
 export class City {
   constructor(world, scene, T, trees, q, R, D) {
@@ -25,6 +26,7 @@ export class City {
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); gg.setAttribute('kind', new THREE.Float32BufferAttribute(K, 1)); gg.setIndex(I); this.gm2 = ground(T, mr); const gm = this.ground = new THREE.Mesh(gg, this.gm2); gm.receiveShadow = true; gm.renderOrder = 50; g.add(gm);
     // buildings
     const fm = facade(T); for (const c of D.chunks.values()) { const bx = c.box5, m = new THREE.Mesh(c.build(), fm); m.castShadow = m.receiveShadow = true; m.layers.enable(1); m.matrixAutoUpdate = false; g.add(m); let x = 0, z = 0; for (const b of bx) { x += b[0]; z += b[1]; } this.blocks.push({ m, bx, x: x / bx.length, z: z / bx.length, v: true, near: false }); } const sg = this.signs = signMesh(D.signs, T.signs); sg.layers.enable(1); g.add(sg);
+    this.trim = new Trim(g, D.fac, q);
     // furniture
     const km = this.km = kitMaterial(), kl = kitMaterial({ light: 1 }), KT = kits(); for (const t in D.items) { const roof = ['ac', 'vent', 'tank', 'dish', 'duct', 'mast'].includes(t), far = { lamp: 240, tlight: 230, mast: 900, tank: 330, bus: 200, stall: 170, parasol: 260, meter: 75, news: 85, cone: 90, barrier: 130, bags: 80, crate: 80 }[t] || (roof ? 240 : 125), fd = new Field(KT[t], t === 'tlight' ? kl : km, D.items[t], far * (q.name === 'low' ? .65 : 1), 700, !['acw', 'dish', 'hydrant', 'mast', 'duct', 'vent'].includes(t), t === 'tlight'), m = fd.m; this.F.push(fd); (this.by ??= {})[t] = fd; if (t === 'lamp') fd.vis = []; if (['lamp', 'mast', 'vend', 'stall', 'tlight', 'bus'].includes(t)) m.layers.enable(1); (roof ? g : near).add(m); if (fd.s) (roof ? g : near).add(fd.s); }
     { const f = new Field(palm(), kitMaterial({ double: 1 }), D.palms.map(([x, z, h, a]) => [x, x > 2150 ? this.height(x, z) - .1 : CY + .1, z, a, h]), 330, 160); this.F.push(f); near.add(f.m, f.s); }
@@ -91,7 +93,7 @@ export class City {
   unshade() { for (const f of this.F) if (f.s) f.s.visible = false; }
   update(dt, cam, inCity, fx, fwd) {
     this.ft = (this.ft || 0) - 1; if (this.near.visible && fwd && (this.ft < 0 || !this.ld || this.ld.dot(fwd) < .985 || this.lp.distanceToSquared(cam.position) > 9)) { this.ft = 40; (this.ld ??= new THREE.Vector3()).copy(fwd); (this.lp ??= new THREE.Vector3()).copy(cam.position); for (const f of this.F) f.update(cam.position.x, cam.position.z, fwd.x, fwd.z, this.occ); }
-    this.dist.update(cam.position, this.occ); const t = ENV.uClock.value; this.near.visible = Math.max(cam.position.x, inCity || 0) > 860; ENV.uCityR.value.w = lerp(.0, 8.5, ENV.uNight.value); this.wheel.rotation.z = t * .09; const M = this._m ??= new THREE.Matrix4(); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + t * .09; this.cabs.setMatrixAt(i, M.makeTranslation(2380, CY + 28 + Math.sin(a) * 24, 120 - Math.cos(a) * 24)); } this.cabs.instanceMatrix.needsUpdate = true;
+    this.dist.update(cam.position, this.occ); if (fwd) this.trim.update(cam, cam.getWorldDirection(this.tf ??= new THREE.Vector3())); const t = ENV.uClock.value; this.near.visible = Math.max(cam.position.x, inCity || 0) > 860; ENV.uCityR.value.w = lerp(.0, 8.5, ENV.uNight.value); this.wheel.rotation.z = t * .09; const M = this._m ??= new THREE.Matrix4(); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + t * .09; this.cabs.setMatrixAt(i, M.makeTranslation(2380, CY + 28 + Math.sin(a) * 24, 120 - Math.cos(a) * 24)); } this.cabs.instanceMatrix.needsUpdate = true;
     this.trains.forEach((T, k) => { const L = 1000, u = (t * 17 + k * 700) % (2 * L), e = u < L ? u : 2 * L - u, x = 1095 + smooth(0, 1, e / L) * L * .05 + e * .93; T.position.set(x, CY + 9.9, k ? 1.5 : -1.5); });
     if (inCity > 1000 && fx && Math.random() < dt * 9) { const s = this.D.steam[Math.random() * this.D.steam.length | 0]; if (s && Math.hypot(s[0] - cam.position.x, s[1] - cam.position.z) < 90) { const k = .7; for (let i = 0; i < 3; i++)fx.puff({ x: s[0] + Math.random(), y: CY + (s[2] || .2), z: s[1] + Math.random() }, { x: .2, y: .8, z: 0 }, .5, 3.2, [k, k, k * 1.05], .16, 3.5, .5); } }
   }

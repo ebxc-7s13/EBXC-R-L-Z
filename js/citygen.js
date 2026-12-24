@@ -10,6 +10,7 @@ export const SPECIAL = { park: [3, 6], plaza: [4, 5], market: [1, 3], school: [6
 export const blockRect = (i, j) => ({ x0: AV[i].c + AV[i].h, x1: AV[i + 1].c - AV[i + 1].h, z0: ST[j].c + ST[j].h, z1: ST[j + 1].c - ST[j + 1].h });
 export const NEON = [[1, .10, .42], [.05, .85, 1], [1, .42, .05], [.55, .20, 1], [.10, 1, .55], [1, .80, .15], [1, .12, .10], [.20, .42, 1]];
 const HF = THREE.DataUtils.toHalfFloat, B8 = v => Math.max(0, Math.min(255, Math.round(v * 255)));
+let FAC = []; // vertical walls with windows, for the relief near the camera
 class Geo { // walls and roofs: 32 bytes a corner, written straight into typed arrays
   constructor() { this.n = 0; this.m = 0; this.alloc(2048, 4096); this.box5 = []; }
   alloc(v, i) { const g = (C, o, n) => { const a = new C(n); if (o) a.set(o); return a; }; this.P = g(Float32Array, this.P, v * 3); this.N = g(Int8Array, this.N, v * 4); this.U = g(Int16Array, this.U, v * 2); this.S = g(Uint16Array, this.S, v * 4); this.C = g(Uint8Array, this.C, v * 4); this.I = g(Uint32Array, this.I, i); this.vc = v; this.ic = i; }
@@ -18,14 +19,14 @@ class Geo { // walls and roofs: 32 bytes a corner, written straight into typed a
   quad(a, b, c, d, n, uv, st, col) { this.room(4, 6); const k = this.n; this.vert(...a, ...n, uv[0], uv[1], st, col); this.vert(...b, ...n, uv[2], uv[3], st, col); this.vert(...c, ...n, uv[4], uv[5], st, col); this.vert(...d, ...n, uv[6], uv[7], st, col); this.I.set([k, k + 1, k + 2, k, k + 2, k + 3], this.m); this.m += 6; }
   // Extrude a counter-clockwise polygon [[x,z]...]
   prism(poly, y0, y1, st, col, o = {}) {
-    let u = o.u0 || 0; const n = poly.length, top = o.top || poly, vb = o.vb ?? y0; for (let k = 0; k < n; k++) { const [ax, az] = poly[k], [bx, bz] = poly[(k + 1) % n], [cx, cz] = top[(k + 1) % n], [dx, dz] = top[k], l = Math.hypot(bx - ax, bz - az); if (l < .02) continue; const nx = -(bz - az) / l, nz = (bx - ax) / l; const N = [-nx, 0, -nz]; this.quad([ax, y0, az], [dx, y1, dz], [cx, y1, cz], [bx, y0, bz], N, [u, y0 - vb, u, y1 - vb, u + l, y1 - vb, u + l, y0 - vb], st, col); u += l; if (o.snap) u = Math.ceil(u / o.snap) * o.snap; }
+    let u = o.u0 || 0; const n = poly.length, top = o.top || poly, vb = o.vb ?? y0; for (let k = 0; k < n; k++) { const [ax, az] = poly[k], [bx, bz] = poly[(k + 1) % n], [cx, cz] = top[(k + 1) % n], [dx, dz] = top[k], l = Math.hypot(bx - ax, bz - az); if (l < .02) continue; const nx = -(bz - az) / l, nz = (bx - ax) / l; const N = [-nx, 0, -nz]; if (!o.top && y1 - y0 > 2 && l > 2) FAC.push({ id: FAC.length, x: ax, z: az, dx: (bx - ax) / l, dz: (bz - az) / l, nx: N[0], nz: N[2], l, u0: u, vb, y0, y1, st: st[0], c: col }); this.quad([ax, y0, az], [dx, y1, dz], [cx, y1, cz], [bx, y0, bz], N, [u, y0 - vb, u, y1 - vb, u + l, y1 - vb, u + l, y0 - vb], st, col); u += l; if (o.snap) u = Math.ceil(u / o.snap) * o.snap; }
     if (o.roof !== false) { this.room(n, n * 3); const k = this.n, rs = [S.ROOF, st[1], 0, 0], rc = o.rc || [.36, .36, .37]; for (const [x, z] of top) this.vert(x, y1, z, 0, 1, 0, 0, 0, rs, rc); for (let i = 1; i < n - 1; i++) { this.I[this.m++] = k; this.I[this.m++] = k + i + 1; this.I[this.m++] = k + i; } }
   }
   box(x0, z0, x1, z1, y0, y1, st, col, o) { this.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1, st, col, o); }
   build() { const g = new THREE.BufferGeometry(), n = this.n, A = (k, C, a, z, nm) => g.setAttribute(k, new C(a.slice(0, n * z), z, nm)); A('position', THREE.BufferAttribute, this.P, 3); A('normal', THREE.BufferAttribute, this.N, 4, true); A('uv', THREE.BufferAttribute, this.U, 2); A('aS', THREE.Float16BufferAttribute, this.S, 4); A('aC', THREE.BufferAttribute, this.C, 4, true); g.setIndex(new THREE.BufferAttribute(n < 65536 ? Uint16Array.from(this.I.subarray(0, this.m)) : this.I.slice(0, this.m), 1)); this.P = this.N = this.U = this.S = this.C = this.I = null; return release(g); }
 }
 export function generate() {
-  const r = rng(2077), pick = a => a[r() * a.length | 0], R = (a, b) => a + r() * (b - a), out = { chunks: new Map(), slabs: [], boxes: [], signs: [], lights: [], items: {}, trees: [], palms: [], bridges: [], beacons: [], spots: { talk: [], sit: [], dance: [], wait: [] }, shops: [], steam: [], occ: [], dist: {}, stand: [] };
+  FAC = []; const r = rng(2077), pick = a => a[r() * a.length | 0], R = (a, b) => a + r() * (b - a), out = { chunks: new Map(), slabs: [], boxes: [], signs: [], lights: [], items: {}, trees: [], palms: [], bridges: [], beacons: [], spots: { talk: [], sit: [], dance: [], wait: [] }, shops: [], steam: [], occ: [], dist: {}, stand: [] };
   const item = (t, x, z, a = 0, s = 1, e) => (out.items[t] ??= []).push([x, e?.y ?? CY + KERB, z, a, s, e?.k ?? 0, e?.g ?? 0]);
   const chunk = (x, z) => { const k = `${Math.floor((x - 1048) / 125)},${Math.floor((z + 660) / 120)}`; let g = out.chunks.get(k); if (!g) out.chunks.set(k, g = new Geo()); return g; };
   const solid = (x0, z0, x1, z1, h) => out.boxes.push([(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, h]);
@@ -99,5 +100,5 @@ export function generate() {
     for (const [x, y, z, a] of out.items.dump || []) { const c = Math.cos(a), s = Math.sin(a); if (r2() < .7) item('bags', x + c * R2(1.4, 1.9), z - s * R2(1.4, 1.9), r2() * 6, R2(.85, 1.2)); if (r2() < .4) item('crate', x - c * R2(1.4, 1.8), z + s * R2(1.4, 1.8), r2() * 6, 1); } for (const [x, y, z, a] of out.items.stall || []) if (r2() < .6) { const c = Math.cos(a), s = Math.sin(a); item('crate', x + c * 1.75 + s * .3, z - s * 1.75 + c * .3, a + R2(-.3, .3), 1); }
   }
   { const p = out.park, y = out.yard; out.play = [[(p.x0 + p.x1) / 2 - 22, p.z0 + 22], [(y.x0 + y.x1) / 2, (y.z0 + y.z1) / 2]]; for (let i = 0; i < 52; i++) { const x = R(p.x0 + 4, p.x1 - 4), z = R(p.z0 + 4, p.z1 - 4); if (Math.hypot(out.play[0][0] - x, out.play[0][1] - z) < 18) continue; out.trees.push([x, z, R(9, 16), r() * 6.28, r() < .5 ? 2 : r() < .5 ? 1 : 3]); } }
-  return out;
+  out.fac = FAC; return out;
 }

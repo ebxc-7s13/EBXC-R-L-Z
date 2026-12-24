@@ -9,6 +9,9 @@ export class Shots {
     const lake = (() => { let b = 0, bd = 1e9; for (let i = 0; i < w.rn; i++) { const d = Math.hypot(w.rx[i] - 170, w.rz[i] - 95); if (d < bd) { bd = d; b = i; } } return b * w.step; })();
     /* from, to: camera; a, b: what it looks at; f: lens; focus: where people and traffic gather */
     this.L = [
+      { from: [1629.5, CY + 2.4, 186], to: [1628.5, CY + 4.2, 166], a: [1612, CY + 17, 66], b: [1611, CY + 19, 50], f: 58, focus: [1622, 150], h: 20.2 },
+      { from: [246, 27.6, 158], to: [256, 28.6, 166], a: [294, 43, 226], b: [295, 45, 226], f: 50, focus: [230, 140], h: 17.3 },
+      { from: [2168, CY + 4.5, -262], to: [2172, CY + 6.5, -244], a: [2216, CY + 15, -150], b: [2216, CY + 16, -140], f: 54, focus: [2140, -190], h: 18.1 },
       { from: [1636, CY + 1.9, 131], to: [1634.5, CY + 1.4, 126], a: [1609, CY + 7.2, 70], b: [1608, CY + 8, 68], f: 50, focus: [1618, 92], h: 21.5 },
       { from: link(L * .80, -2.5, 9), to: link(L * .73, -2, 6.5), a: link(L * .60, 6, 9), b: link(L * .56, 5, 12), f: 50, focus: link(L * .7, 0, 0), h: 17.1 },
       { from: [2210, CY + 5, 40], to: [2202, CY + 6.5, 58], a: [2345, CY + 18, 132], b: [2345, CY + 20, 124], f: 48, focus: [2170, 90], h: 17.95 },
