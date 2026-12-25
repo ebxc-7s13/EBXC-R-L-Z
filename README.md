@@ -4,13 +4,15 @@
 
 **Vision by V. Entirely built by Claude.**
 
+[![The R L Z trailer. Click to watch it with sound](docs/trailer.webp)](https://ebxc-7s13.github.io/EBXC-R-L-Z/trailer/)
+
+**[▶ Watch the trailer with sound](https://ebxc-7s13.github.io/EBXC-R-L-Z/trailer/)** (2:26, filmed entirely inside the game)
+
 An open-world 3D driving game that runs in the browser, on a computer or a phone. No install.
 
 ## [▶ Play R L Z now](https://ebxc-7s13.github.io/EBXC-R-L-Z/)
 
 Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.io/EBXC-R-L-Z/
-
-[![The title screen. Click to play](docs/cover.jpg)](https://ebxc-7s13.github.io/EBXC-R-L-Z/)
 
 > For adults. People and animals can be hit, and there is blood, which can be switched off in Settings. Children cannot be hurt, and neither can the grown-up who holds their hand: cars miss them, explosions leave them alone and guns do not fire at them.
 
@@ -54,6 +56,8 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - **Water** moves with 44 waves, each at the speed a wave of its length really has. Boats, swimmers and falling things push it, and the ripples spread. Hulls float because of the water they press aside, so they heave and roll with every wave.
 - **Cars** have an engine curve, wheels that can spin or lock, and tyres with one budget of grip for turning, braking and speeding up. They dive, squat and roll, and lose grip on wet asphalt, sand and grass. Drive into the lake and the car floats, fills up and sinks.
 - **People** weigh something. They take a moment to get going, lean into turns, sway when they stop short, set their feet on slopes and steps, make room for each other, and stumble or fall when somebody runs into them.
+
+[![The title screen. Click to play](docs/cover.jpg)](https://ebxc-7s13.github.io/EBXC-R-L-Z/)
 
 | | |
 |---|---|
