@@ -34,7 +34,7 @@ const veil = m => {
 // exact: draw a lit leaf only where the first pass left precisely its depth. Otherwise fall back to a tolerant test.
 const arm = e => { exact = e; for (const [s, v] of veils) { s.depthWrite = false; s.depthFunc = e ? THREE.EqualDepth : THREE.LessEqualDepth; s.alphaTest = e ? 0 : v.cut; v.polygonOffset = !e; v.polygonOffsetUnits = 2; s.needsUpdate = v.needsUpdate = true; } };
 export class Flora {
-  constructor(world, trees, T, glb, q, town) { this.w = world; this.q = q; this.cell = 32; this.hash = new Map(); this.place(trees); const nm = ['ash', 'aspenA', 'oak', 'aspenB'].map(n => this.names.indexOf(n)); for (const [x, z, H, a, k, y = 30.12] of town || []) { const t = { x, y, z, t: nm[k], H, a, r: H * .012 + .06, i: this.P.length }; this.P.push(t); const c = this.key(x, z); let l = this.hash.get(c); if (!l) this.hash.set(c, l = []); l.push(t); } this.trees = trees; this.T = T; this.glb = glb; }
+  constructor(world, trees, T, glb, q, town) { this.w = world; this.q = q; this.cell = 32; this.hash = new Map(); this.place(trees); this.climbers(); const nm = ['ash', 'aspenA', 'oak', 'aspenB'].map(n => this.names.indexOf(n)); for (const [x, z, H, a, k, y = 30.12] of town || []) { const t = { x, y, z, t: nm[k], H, a, r: H * .012 + .06, i: this.P.length }; this.P.push(t); const c = this.key(x, z); let l = this.hash.get(c); if (!l) this.hash.set(c, l = []); l.push(t); } this.trees = trees; this.T = T; this.glb = glb; }
   // Kept free for the railway
   clear(x, z) { const w = this.w, S = N + 1, i = Math.round((x + SIZE / 2) / CELL), j = Math.round((z + SIZE / 2) / CELL); return !!w.K && i >= 0 && j >= 0 && i <= N && j <= N && !!w.K[j * S + i]; }
   place(trees) {
@@ -47,6 +47,12 @@ export class Flora {
       if (g > .565 && h < 95) { t = id(b < .5 ? 'aspenA' : 'aspenB'); H = 13 + h1 * 7; } else if (g < .40 && b < .62 * low + .08) { t = id(b < .28 ? 'ash' : 'oak'); H = 12 + h1 * 6; } else { t = pines[(c * 4) | 0]; H = 15 + h1 * h1 * 17; if (c * 97 % 1 < .12) H *= .45; }
       const T = { x: X, y: h - .25, z: Z, t, H, a: b * 6.283, r: H * (t < 4 ? .021 : .016) + .06, i: P.length }; P.push(T); const k = this.key(X, Z); let l = this.hash.get(k); if (!l) this.hash.set(k, l = []); l.push(T);
     }
+  }
+  /* woods climb the mountains as far as there is soil: thick in the valleys, a few crooked pines at the top */
+  climbers() {
+    const pk = this.w.peaks; if (!pk) return; const r = rng(178), P = this.P, id = n => this.names.indexOf(n), pines = ['pineA', 'pineB', 'pineC', 'pineD'].map(id), st = this.q.name === 'low' ? 13 : 9.5, H1 = SIZE / 2 + 6, R = 1430; let n = 0; const cap = this.q.name === 'low' ? 2600 : 6800;
+    for (let z = -R; z < R; z += st) for (let x = -R; x < R; x += st) { if (x > -H1 && x < H1 && z > -H1 && z < H1) { x = H1; continue; } const X = x + (r() - .5) * st, Z = z + (r() - .5) * st, a = r(), b = r(), h1 = r(); if (x > 960 && (Math.abs(Z) < 780 || a > .3)) continue; const m = Math.max(Math.abs(X), Math.abs(Z)), f = pk.forest(X, Z), p = f * (.62 - .34 * smooth(1130, 1430, m)) + (f > .01 ? .012 : 0); if (a > p) continue; const h = pk.at(X, Z); if (h < 32 || h > 252) continue; if (n++ > cap) return;
+      const low = smooth(235, 120, h), t = b < .10 * low ? id(b < .05 ? 'aspenA' : 'aspenB') : pines[(b * 97 % 1) * 4 | 0], H = (9 + h1 * h1 * 17) * lerp(.42, 1, low), T = { x: X, y: h - .5, z: Z, t, H, a: b * 6.283 * 7, r: H * (t < 4 ? .021 : .016) + .06, i: P.length }; P.push(T); const k = this.key(X, Z); let l = this.hash.get(k); if (!l) this.hash.set(k, l = []); l.push(T); }
   }
   key(x, z) { return (Math.floor((x + 1024) / this.cell)) * 100 + Math.floor((z + 1024) / this.cell); }
   near(x, z, R, fn) { const c = this.cell, a0 = Math.floor((x - R + 1024) / c), a1 = Math.floor((x + R + 1024) / c), b0 = Math.floor((z - R + 1024) / c), b1 = Math.floor((z + R + 1024) / c); for (let a = a0; a <= a1; a++)for (let b = b0; b <= b1; b++) { const l = this.hash.get(a * 100 + b); if (l) for (const t of l) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < R * R) fn(t, d); } } }
@@ -82,7 +88,7 @@ export class Flora {
   }
   extras(scene, leaf, bark) {
     const w = this.w, r = rng(5), R = SIZE / 2 - 20, bush = [], fern = [], rock = [], log = [];
-    for (const o of w.stones || []) rock.push({ ...o });
+    for (const o of w.stones || []) rock.push({ ...o }); for (const o of w.bushes || []) bush.push({ ...o });
     for (let k = 0; k < 42000; k++) {
       let x, z; if (k % 3) { const i = r() * w.rn | 0, o = (r() < .5 ? -1 : 1) * (HW + 2.2 + r() ** 1.6 * 55); x = w.rx[i] + w.tz[i] * o; z = w.rz[i] - w.tx[i] * o; } else { x = (r() * 2 - 1) * R; z = (r() * 2 - 1) * R; }
       const D = w.grid(w.D, x, z), h = w.grid(w.H, x, z), f = w.grid(w.F, x, z), c = r(), u = r(); if (D < HW + 2 || h < WATER - .3 || this.clear(x, z)) continue; const o = { x, y: h, z, a: u * 6.28, s: 1 };
@@ -90,6 +96,7 @@ export class Flora {
       if (c < .012 && D > HW + 3) { o.s = .28 + r() ** 3 * 1.5; if (D < 14) o.s = Math.min(o.s, .5); o.y -= .25 * o.s; rock.push(o); } else if (c < .020 && f > .3 && D > 12) { o.s = .7 + r() * .7; log.push(o); }
       else if (f > .12 && c < .14 + f * .36) { o.s = .75 + r() * .9; fern.push(o); } else if (c > .90 && D > HW + 3.2) { o.s = 1.3 + r() * 1.7; bush.push(o); }
     }
+    if (w.peaks) for (let k = 0, n = 0; k < 9000 && n < 760; k++) { const x = (r() * 2 - 1) * 1430, z = (r() * 2 - 1) * 1430; if (Math.max(Math.abs(x), Math.abs(z)) < 1034 || x > 960) continue; const h = w.peaks.at(x, z); if (h < 60 || h > 330 || w.peaks.forest(x, z) > .6) continue; n++; const s = .5 + r() ** 3 * 2.4; rock.push({ x, y: h - .3 * s, z, a: r() * 6.28, s }); }
     this.rocks = rock; const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
     const pack = (l, tilt = 0) => { for (const o of l) { e.set((r() - .5) * tilt, o.a, (r() - .5) * tilt); if (tilt === 0) { w.normal(o.x, o.z, s, 1.2); qt.setFromUnitVectors(new THREE.Vector3(0, 1, 0), s).multiply(new THREE.Quaternion().setFromEuler(e)); } else qt.setFromEuler(e); o.m = new THREE.Matrix4().compose(p.set(o.x, o.y, o.z), qt, s.setScalar(o.s)); } return l; };
     pack(bush, .25); pack(fern, .3); pack(rock, .7); pack(log, 0);
@@ -98,7 +105,7 @@ export class Flora {
     this.sets = []; const add = (list, geos, mats, R, cap, sh, lo) => { const mk = (gs, sh, only) => { let A; return gs.map((g, i) => { const m = new THREE.InstancedMesh(g, mats[i], cap); if (i) m.instanceMatrix = A; else A = m.instanceMatrix; m.count = 0; m.frustumCulled = false; m.castShadow = sh; m.receiveShadow = true; scene.add(m); if (only) { m.visible = false; m.userData.still = true; if (lo && i) m.material = veils.get(mats[i]); this.sm.push(m); } else if (lo) { m.renderOrder = i ? 2.8 : 2.1; if (i) { const v = veil(m); v.renderOrder = 2.7; this.tw.push(v); scene.add(v); } } return m; }); }, ms = mk(geos, false), h = new Map(); for (const o of list) { const k = this.key(o.x, o.z); let l = h.get(k); if (!l) h.set(k, l = []); l.push(o); } this.sets.push({ h, ms, R, cap, lo: lo && mk(lo, false), sh: sh && mk(lo || geos, true, true) }); };
     const k = this.q.name === 'low' ? .55 : 1, B = this.trees.bushA.lod[1], lf = leafy(leaf.ash.clone(), { fade: false, sway: .5, back: .7 }); lf.color.set('#c8d68c'); const bk = leafy(bark.oak.clone(), { bark: true, fade: false, sway: .5 }); const B2 = this.trees.bushA.lod[2]; add(bush, [B.b, B.l], [bk, lf], 85 * k, 260, true, [B2.b, B2.l]);
     for (let i = 0; i < 2; i++) { const [g, mt] = G('fern', i ? 0 : 2); lit(g); const fm = leafy(new THREE.MeshLambertMaterial({ map: mt.map, alphaTest: .4, side: 2, color: '#cfe0a0' }), { fade: false, sway: .3, back: .6 }); add(fern.filter((_, j) => j % 2 === i), [g], [fm], (i ? 26 : 48) * k, i ? 120 : 420, false); }
-    const [rg, rm] = G('rock'); rg.computeBoundingBox(); const sc = 1.6 / (rg.boundingBox.max.x - rg.boundingBox.min.x); rg.scale(sc, sc, sc); rm.envMapIntensity = 1; rm.color.set('#b9b4a8'); add(rock, [rg], [rm], 260 * (k < 1 ? .36 : 1), 420, true);
+    const [rg, rm] = G('rock'); rg.computeBoundingBox(); const sc = 1.6 / (rg.boundingBox.max.x - rg.boundingBox.min.x); rg.scale(sc, sc, sc); rm.envMapIntensity = 1; rm.color.setRGB(1.75, 1.78, 1.86); add(rock, [rg], [rm], 260 * (k < 1 ? .36 : 1), 420, true);
     const [lg, lgm] = G('log'); lg.computeBoundingBox(); const ls = 5.5 / Math.max(lg.boundingBox.max.x - lg.boundingBox.min.x, lg.boundingBox.max.z - lg.boundingBox.min.z); lg.scale(ls, ls, ls); lgm.envMapIntensity = 1; add(log, [lg], [lgm], 130 * k, 60, true);
   }
   grass(scene) {
@@ -112,7 +119,7 @@ export class Flora {
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iO;attribute vec2 iT;varying vec3 vC;varying float vY;uniform float uT;uniform vec3 uE;uniform vec4 uP;uniform vec3 uMow[10];${this.w.mapGLSL}${GLSL_NOISE}`)
         .replace('#include <beginnormal_vertex>', `float th=fract(sin(dot(iT,vec2(12.9898,78.233)))*43758.5453);vec2 q0=th<.5?iO.xy:iO.yx;if(fract(th*2.)<.5)q0.x=${TS.toFixed(1)}-q0.x;vec4 rO=vec4(q0,fract(iO.zw+vec2(th,th*7.31)));vec2 g0=iT+q0;vec4 wa=wAt(g0);float dE=distance(g0,uE.xz);float nz=n3(vec3(g0*.035,1.))*.6+n3(vec3(g0*.16,4.))*.4;
           float hs=smoothstep(${(HW + .3).toFixed(1)},${(HW + 3.2).toFixed(1)},wa.y+rO.w*1.6-.5)*smoothstep(${(WATER + .3).toFixed(1)},${(WATER + 1.6).toFixed(1)},wa.x)*(1.-smoothstep(.25,.9,wa.z)*.72)*smoothstep(${R.toFixed(1)},${(R * .72).toFixed(1)},dE)*(1.-smoothstep(120.,160.,wa.x));
-          hs*=step(g0.x,1008.)*mix(1.,.24,clamp(wa.w,0.,1.))*(1.-smoothstep(1.12,1.5,wa.w));for(int i=0;i<10;i++){float md=distance(g0,uMow[i].xy);hs*=mix(uMow[i].z>20.?.20:.02,1.,smoothstep(uMow[i].z-1.,uMow[i].z+3.,md));}hs*=mix(.42,1.0,smoothstep(.25,.75,nz))*(.7+.6*rO.z);float tall=step(.93,rO.w);hs*=1.+tall*.55;vec3 objectNormal=normalize(vec3(position.x*.8,1.,position.z*.8));`)
+          hs*=step(g0.x,1008.)*mix(1.,.40,clamp(wa.w,0.,1.))*(1.-smoothstep(1.12,1.5,wa.w));for(int i=0;i<10;i++){float md=distance(g0,uMow[i].xy);hs*=mix(uMow[i].z>20.?.20:.02,1.,smoothstep(uMow[i].z-1.,uMow[i].z+3.,md));}hs*=mix(.42,1.0,smoothstep(.25,.75,nz))*(.7+.6*rO.z);float tall=step(.93,rO.w);hs*=1.+tall*.55;vec3 objectNormal=normalize(vec3(position.x*.8,1.,position.z*.8));`)
         .replace('#include <begin_vertex>', `float ca=cos(rO.z*37.),sa=sin(rO.z*37.);vec3 p=position;p.xz=mat2(ca,sa,-sa,ca)*p.xz;p.y*=hs;p.xz*=.8+hs*.5;float wd=sin(uT*1.6+g0.x*.22+g0.y*.17)*.5+sin(uT*3.7+g0.x*.9)*.18+.35;p.xz+=vec2(.8,.5)*wd*p.y*p.y*.42;
           vec2 dp=g0-uP.xy;float pr=exp(-dot(dp,dp)*.32)*uP.z;p.xz+=normalize(dp+.001)*p.y*pr;p.y*=1.-.75*pr;
           vec3 transformed=vec3(g0.x,wa.x-.03,g0.y)+p;if(hs<.06)transformed=vec3(0.,-999.,0.);vY=position.y;
@@ -125,7 +132,7 @@ export class Flora {
   // Short grass, or none, inside a circle
   mow(x, z, r) { if (this.lawnN < 10) this.lawn.value[this.lawnN++].set(x, z, r); }
   tiles(cam) {
-    const c = cam.position, R = this.q.grassR, T = this.gT, n = [0, 0], w = this.w, G = this.gr; if (c.x < 1008 + R) { this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const s = this.sp; s.radius = T * .78; for (let i = Math.floor((c.x - R) / T); i * T < c.x + R; i++)for (let j = Math.floor((c.z - R) / T); j * T < c.z + R; j++) { const x = (i + .5) * T, z = (j + .5) * T, d = Math.hypot(x - c.x, z - c.z); if (d > R + T * .5 || x > 1008 + T) continue; const h = w.grid(w.H, x, z); if (h < WATER - 2 || h > 162) continue; s.center.set(x, h + .5, z); if (!this.fr.intersectsSphere(s)) continue; const L = d < R * .40 ? 0 : 1, a = G[L].geometry.attributes.iT; if (n[L] < 200) a.setXY(n[L]++, i * T, j * T); } }
+    const c = cam.position, R = this.q.grassR, T = this.gT, n = [0, 0], w = this.w, G = this.gr; if (c.x < 1008 + R) { this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const s = this.sp; s.radius = T * .78; for (let i = Math.floor((c.x - R) / T); i * T < c.x + R; i++)for (let j = Math.floor((c.z - R) / T); j * T < c.z + R; j++) { const x = (i + .5) * T, z = (j + .5) * T, d = Math.hypot(x - c.x, z - c.z); if (d > R + T * .5 || x > 1008 + T || x < -1012 || z < -1012 || z > 1012) continue; const h = w.grid(w.H, x, z); if (h < WATER - 2 || h > 162) continue; s.center.set(x, h + .5, z); if (!this.fr.intersectsSphere(s)) continue; const L = d < R * .40 ? 0 : 1, a = G[L].geometry.attributes.iT; if (n[L] < 200) a.setXY(n[L]++, i * T, j * T); } }
     G.forEach((M, L) => { M.visible = n[L] > 0; M.geometry.instanceCount = n[L]; sent(M.geometry.attributes.iT, n[L]); });
   }
   // Does this graphics chip give both passes identical depths? Draw a few trees both ways and count.

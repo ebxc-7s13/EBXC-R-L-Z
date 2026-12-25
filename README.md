@@ -25,12 +25,15 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - **Aquarium Hall and the glass dome.** Two living reefs, then a glass tunnel that runs down to a dome on the lake bed, with sharks, rays, turtles and a whale outside.
 - **Swim and dive anywhere.** Shoals that follow you, dolphins, coral, a kelp forest, a sunken ship with a chest, and a drowned city.
 - **On the water, for money:** jet skis $25, rowing boats $10, a speedboat $60, a cruise on the *Lady of the Lake* $30. Other visitors row, sail and ride jet skis too. A race through 12 rings pays a prize.
-- **Big wheel, balloon, beach**, penguins, flamingos, seals, an island full of monkeys, a lighthouse, a dancing fountain, snack stands, and tourists doing what tourists do.
+- **Splash Bay**, a water park on a wooden deck over the lake: a 13 meter tower with four slides you can ride, a pool, a splash garden, a juice bar and an inflatable course.
+- **Big wheel, balloon, beach**, penguins, flamingos, seals, an island full of monkeys, a lighthouse, a boathouse, a dancing fountain, cafes with terraces along a paved promenade, reed beds and flower borders, and tourists doing what tourists do.
 
 ### Blackpine National Park
 
 - **Ten places to find:** Painted Springs with geysers that throw you into the sky, Treetop Village on rope bridges, Windmill Fields, Bone Valley, Monkey Temple with a golden prize, Panda Grove, Acacia Camp, Red Arches, Frost Hollow under northern lights, and the Green Maze with a new prize every day. Silver Veil Falls and the family area Sunny Meadow are there as well.
-- **33 kinds of animals**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. They notice you by sight and sound, and packs hunt.
+- **33 kinds of animals**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. The groups graze, rest, sleep at night with one or two on watch, and hunt each other: they stalk, chase and feed.
+- **They ignore you, until you go supersonic.** You can walk right between them. Run at superhuman speed and every group within 260 meters attacks at once.
+- **Mountains you can climb.** Real eroded ranges surround the park, up to 791 meters. Walk up, and climb with hands and feet where the rock is too steep. Six named summits have a cairn, a flag, a prize and a view over the lake to the city.
 - The barrier opens for people with the $1,000 park pass, which you buy once.
 
 ### Halcyon Bay
@@ -61,13 +64,16 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 
 | | |
 |---|---|
+| ![On the summit of Cloudcomb, with the lake and the city far below](docs/summit.jpg) | ![Climbing a rock face](docs/climb.jpg) |
+| ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) | ![The promenade and a coffee house](docs/promenade.jpg) |
+| ![Elephants with their young at a pond](docs/herd.jpg) | ![Elk, bison and horses attack after a supersonic run](docs/attack.jpg) |
 | ![The gate of Mirror Lake World](docs/lake-gate.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
 | ![Diving to the sunken ship](docs/dive.jpg) | ![A speedboat on the lake](docs/speedboat.jpg) |
 | ![Painted Springs](docs/springs.jpg) | ![Monkey Temple](docs/temple.jpg) |
 | ![Tiger, cheetah, panda, gorilla, hippo, rhino, monkey, lion and white wolf](docs/animals.jpg) | ![Giraffes in the park](docs/wildlife.jpg) |
 | ![Treetop Village at night](docs/treetop.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
 | ![Halcyon Bay by day](docs/city-day.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
-| ![The map of the lake](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
+| ![The map of the park, the mountains and the city](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
 | ![The manual](docs/manual.jpg) | ![A bullpup rifle on a crossing](docs/guns.jpg) |
 | ![The bullet train above the park](docs/train-outside.jpg) | ![The Hangar with ten vehicles](docs/hangar.jpg) |
 
@@ -82,6 +88,7 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | Nitro, or sprint | Shift. Hold it to build up speed | Nitro, or push the stick fully. One tap on Run keeps you running |
 | Zoom the camera | Mouse wheel | Two fingers |
 | Sneak, or dive in water | X | Sneak, Dive |
+| Climb | Walk against steep rock. Shift is faster, Space lets go or leaps | The stick against steep rock |
 | Do what the prompt says | E | The button in the middle |
 | Get in or out | F | Get in, Get out |
 | Quick wheel: guns, powers, radio, weather, time, camera | Hold Tab | The round button at the top |
@@ -172,6 +179,7 @@ Then open http://localhost:8080.
 - Shadows of trees and buildings are kept and reused; only moving things are redrawn (`js/shadows.js`).
 - A bare depth pass finds the front leaves, so each forest pixel is lit about once (`js/flora.js`).
 - Window frames, sills, pipes and lamps on buildings exist only near the camera and in front of it, and sink into the wall with distance (`js/trim.js`).
+- The mountains are 37 square kilometers of land from a simulation of rain and rivers (`build/peaks.c`), stored in 1.6 MB. Only the piece around you exists in full detail; the rest is a few large tiles (`js/peaks.js`).
 - The lake mirrors its surroundings by following each reflected ray over the height map, so the world is not drawn twice (`js/world.js`).
 - All animals share one pose texture and are drawn in batches (`js/herd.js`).
 - When many people fall at once, only the nearest few dozen get full jointed bodies. The rest are single points of weight that topple over (`js/people.js`).

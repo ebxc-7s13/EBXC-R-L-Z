@@ -39,20 +39,19 @@ Object.assign(FAUNA, {
   ibex: { label: 'Ibex', mesh: 'ibex', mass: 85, pts: 240, leg: .78, walk: 1.2, cross: [2.4, 5], run: 12, knock: 2, H: 1.35, L: .74, W: .16, blood: .9, r: [.175, .20, .10, .07, .055, .028, .070, .030], hoof: [.29, -.45], nose: [0, 1.043, .775], see: 50, gz: 1.2, bite: 10, dare: 8 },
   tortoise: { label: 'Giant tortoise', mesh: 'tortoise', mass: 60, pts: 150, leg: .22, walk: .16, cross: [.2, .3], run: .34, knock: 1.8, H: .5, L: .42, W: .27, blood: .5, r: [.21, .20, .055, .05, .06, .055, .06, .055], hoof: [.32, -.27], nose: [0, .315, .555], see: 10, gz: .25, scale: 1.7 },
 });
-/* who is brave enough to turn on you */ export const BRAVE = ['cheetah', 'leopard', 'panther', 'tiger', 'hyena', 'whitewolf', 'blackbear', 'polar', 'panda', 'monkey', 'gorilla', 'rhino', 'hippo', 'ibex'];
 export const TWIN = { leopard: 'cheetah', panther: 'cheetah', tiger: 'lioness', hyena: 'wolf', whitewolf: 'wolf', snowfox: 'wolf', blackbear: 'bear', polar: 'bear', panda: 'bear' };
 export const HP = { cheetah: 90, monkey: 20, gorilla: 260, rhino: 620, hippo: 560, gazelle: 45, ibex: 90, tortoise: 160, tiger: 280, leopard: 130, panther: 140, hyena: 80, panda: 240, wolf: 70, fox: 28, bear: 340, boar: 110, hare: 10, croc: 260, horse: 200, dun: 200, black: 200, zebra: 180, lion: 260, lioness: 200, giraffe: 420, moose: 240, dog: 45, terrier: 18 };
 
 // Where they live. Every part of the park has its own animals, in small groups, away from the road.
 // [species, how many at least, at most, weight, company: [species, at least, at most]]
 const LIFE = {
-  taiga: [['wolf', 3, 5, 2, ['whitewolf', 1, 1]], ['moose', 1, 2, 2], ['bear', 1, 3, 1.8], ['blackbear', 1, 2, 1.2], ['elk', 2, 4, 2], ['fox', 1, 1, 1.2], ['snowfox', 1, 2, 1.4], ['hare', 1, 2, 1], ['boar', 2, 4, 1.4], ['deer', 2, 4, 2]],
-  alpine: [['ibex', 3, 6, 5], ['whitewolf', 2, 3, 1.2], ['polar', 1, 2, 1.1], ['snowfox', 1, 2, 1], ['bear', 1, 1, .8], ['elk', 2, 3, .8]],
-  meadow: [['horse', 3, 5, 2], ['bison', 3, 5, 2], ['elk', 2, 4, 1.8], ['deer', 3, 5, 2, ['hare', 1, 2]], ['bull', 2, 4, 1], ['fox', 1, 2, 1.2], ['hare', 1, 3, 1.2], ['tortoise', 1, 2, .8], ['boar', 2, 4, 1.2]],
-  heath: [['horse', 2, 5, 1.6], ['deer', 2, 5, 2], ['boar', 2, 5, 1.8], ['bison', 2, 4, 1.2], ['fox', 1, 2, 1.4], ['hare', 1, 3, 1.2], ['blackbear', 1, 1, 1], ['wolf', 2, 3, 1], ['tortoise', 1, 2, 1], ['ibex', 2, 4, .8]],
-  jungle: [['tiger', 1, 2, 2.2], ['monkey', 4, 7, 2.6], ['gorilla', 3, 4, 1.8], ['leopard', 1, 1, 1.6], ['panther', 1, 1, 1.4], ['panda', 1, 2, 1.2], ['elephant', 2, 3, 1.2], ['boar', 2, 4, 1.2], ['deer', 2, 4, 1.4, ['monkey', 1, 2]], ['tortoise', 1, 2, 1]],
-  savanna: [['zebra', 3, 6, 2.4, ['gazelle', 2, 3]], ['giraffe', 2, 3, 2.2, ['gazelle', 1, 3]], ['elephant', 2, 4, 1.8], ['lion', 3, 5, 2], ['cheetah', 1, 3, 2], ['hyena', 2, 4, 1.8], ['gazelle', 4, 7, 2.2], ['rhino', 1, 2, 2], ['tortoise', 1, 1, .8], ['bull', 2, 4, .6]],
-  water: [['hippo', 2, 4, 3], ['elephant', 2, 3, 1.4], ['zebra', 2, 4, .8, ['gazelle', 2, 2]], ['rhino', 1, 2, .8]], wet: [['moose', 1, 2, 2], ['elk', 2, 3, 1.2], ['deer', 2, 4, 1.2], ['boar', 2, 4, .8]],
+  taiga: [['wolf', 3, 5, 2, ['whitewolf', 1, 1]], ['moose', 2, 3, 2], ['bear', 2, 3, 1.8], ['blackbear', 2, 3, 1.2], ['elk', 2, 4, 2], ['fox', 2, 3, 1.2], ['snowfox', 2, 3, 1.4], ['hare', 2, 4, 1], ['boar', 3, 5, 1.4], ['deer', 3, 6, 2]],
+  alpine: [['ibex', 3, 6, 5], ['whitewolf', 3, 4, 1.2], ['polar', 2, 3, 1.1], ['snowfox', 2, 3, 1], ['bear', 2, 2, .8], ['elk', 3, 4, .8]],
+  meadow: [['horse', 3, 5, 2], ['bison', 3, 5, 2], ['elk', 3, 5, 1.8], ['deer', 4, 7, 2.4, ['hare', 1, 2]], ['wolf', 3, 5, 1], ['bull', 3, 5, 1], ['fox', 2, 3, 1.1], ['hare', 2, 4, 1.1], ['tortoise', 2, 2, .6], ['boar', 3, 5, 1.2]],
+  heath: [['horse', 3, 5, 1.6], ['deer', 4, 6, 2.2], ['boar', 3, 5, 1.8], ['bison', 3, 5, 1.2], ['fox', 2, 3, 1.2], ['hare', 2, 4, 1], ['blackbear', 2, 2, 1], ['wolf', 3, 4, 1.3], ['tortoise', 2, 2, .7], ['ibex', 3, 5, .8]],
+  jungle: [['tiger', 2, 3, 2.2], ['monkey', 4, 7, 2.4], ['gorilla', 3, 4, 1.8], ['leopard', 2, 2, 1.6], ['panther', 2, 2, 1.4], ['panda', 2, 3, 1.2], ['elephant', 2, 4, 1.2], ['boar', 3, 5, 1.6], ['deer', 3, 5, 2, ['monkey', 1, 2]], ['tortoise', 2, 2, .7]],
+  savanna: [['zebra', 3, 6, 2.4, ['gazelle', 2, 3]], ['giraffe', 2, 3, 2.2, ['gazelle', 1, 3]], ['elephant', 2, 4, 1.8], ['lion', 3, 5, 2], ['cheetah', 2, 3, 2], ['hyena', 3, 5, 1.8], ['gazelle', 5, 8, 2.6], ['rhino', 2, 3, 2], ['tortoise', 2, 2, .5], ['bull', 3, 4, .6]],
+  water: [['hippo', 2, 4, 3], ['elephant', 2, 3, 1.4], ['zebra', 2, 4, .8, ['gazelle', 2, 2]], ['rhino', 2, 2, .8]], wet: [['moose', 2, 3, 2], ['elk', 3, 4, 1.2], ['deer', 3, 5, 1.2], ['boar', 2, 4, .8]],
 };
 const YOUNG = new Set(['deer', 'elk', 'moose', 'bison', 'elephant', 'zebra', 'giraffe', 'lion', 'lioness', 'bear', 'blackbear', 'panda', 'monkey', 'gorilla', 'rhino', 'hippo', 'tiger', 'boar', 'horse', 'gazelle', 'polar']);
 /* which kind of country is it here? */ export function region(x, z, h, slope = 0) { if (h > WATER + 62 || h > WATER + 44 && slope > .30) return 'alpine'; if (x > 90 && z > 250 || x > 330 && z > 40) return 'savanna'; if (x > 150 && z < 40 && z > -600) return 'jungle'; if (z < -520 || x < -540) return 'taiga'; return z > 380 ? 'heath' : 'meadow'; }
@@ -68,22 +67,19 @@ export function habitats(w, amount, r = rng(4242)) {
   return out;
 }
 
-// How much of a person can be made out: 1 in plain sight, near 0 when crouched in cover
-export function cover(w, x, z, low) { if (!low) return 1; const d = w.grid(w.D, x, z), f = w.grid(w.F, x, z), h = w.grid(w.H, x, z) - WATER; if (d < 9) return .62; const grass = smooth(10, 16, d) * smooth(.4, 2, h) * (1 - smooth(90, 150, h)); return clamp(.55 - grass * .30 - f * .22, .1, 1); }
 
 // The look of a crocodile that walks, lies in the sun, or drifts with only its eyes and back above the water
 export function crocPose(a, dt, w) {
   const id = a.id, s = a.spd, mv = smooth(.05, .5, s), wet = a.swim = damp(a.swim || 0, w.grid(w.H, a.pos.x, a.pos.z) < WATER - .30 ? 1 : 0, 4, dt); a.t += dt; a.ph = (a.ph + (s * .85 + .05 + wet * .22) * dt) % 1; const T = Math.PI * 2, ph = a.ph * T, A = lerp(lerp(.05, .20, mv), lerp(.14, .34, mv), wet), yaw = (n, d, k) => a.lq[id[n]].setFromAxisAngle(Y, Math.sin(ph - d) * A * k);
   yaw('pelvis', 0, .25); yaw('chest', .9, .5); a.lq[id.neck].setFromEuler(E.set(-.05 - (a.gape || 0) * .25, Math.sin(ph - 1.6) * A * -.5, 0)); a.lq[id.head].setFromEuler(E.set(-(a.gape || 0) * .30, Math.sin(ph - 2) * A * -.6 + (a.look || 0) * .4, 0)); yaw('tail', 2.4, 1.3); yaw('tail2', 3.4, 1.7); yaw('tail3', 4.4, 2.1);
-  const g = a.state === 'charge' && a.far < 9 ? .8 + Math.sin(a.t * 16) * .3 : a.bask ? .55 : 0; a.gape = damp(a.gape || 0, g, g > .6 ? 14 : 3, dt); a.lq[id.jaw].setFromAxisAngle(X, a.gape * .75);
+  const g = a.state === 'charge' && a.far < 9 || a.dash > 0 ? .8 + Math.sin(a.t * 16) * .3 : a.bask ? .55 : 0; a.gape = damp(a.gape || 0, g, g > .6 ? 14 : 3, dt); a.lq[id.jaw].setFromAxisAngle(X, a.gape * .75);
   ['L_f', 'R_h', 'R_f', 'L_h'].forEach((l, i) => { const L = l[0] === 'L' ? 1 : -1, c = Math.cos(ph + (i > 1 ? Math.PI : 0)), up = Math.max(0, Math.sin(ph + (i > 1 ? Math.PI : 0))) * mv * (1 - wet); a.lq[id[l + 'u']].setFromEuler(E.set(0, lerp(c * .5 * mv, 1.15, wet) * L, up * .5 * L, 'YXZ')); a.lq[id[l + 'l']].setFromEuler(E.set(0, wet * .5 * L, wet * .5 * L)); a.lq[id[l + 'f']].setFromAxisAngle(X, wet * .6); });
 }
-export function crocThink(a, dt, w, me, d, v) {
-  const tx = me.pos.x - a.pos.x, tz = me.pos.z - a.pos.z, K = a.K; let want = 0, tgt = a.face; const land = w.grid(w.H, me.pos.x, me.pos.z) - WATER; a.cool = (a.cool || 0) - dt;
-  if (a.state === 'charge') { a.until -= dt; want = K.run * (a.swim > .5 ? .9 : 1.1); tgt = Math.atan2(tx, tz); a.bask = 0; if (a.until <= 0 || land > 3.4 || !me.foot) { a.state = 'flee'; a.until = 7; a.cool = 9; } }
-  else if (a.state === 'flee') { a.until -= dt; a.bask = 0; want = K.run * .7; tgt = Math.atan2(a.site.wx - a.pos.x, a.site.wz - a.pos.z); if (a.until <= 0) a.state = 'graze'; }
-  else { a.roam -= dt; if (me.foot && d < K.dare * (me.seen ?? 1) + 2 && land < 2.2 && a.cool < 0) { a.state = 'charge'; a.until = 3.2; return [0, Math.atan2(tx, tz)]; }
-    if (a.roam <= 0) { a.roam = rnd(9, 24); a.goal = rnd() < .45 ? 'bank' : 'swim'; a.gt = rnd(5, 12); a.bask = 0; const g = rnd(6.283); a.face = a.goal === 'bank' ? Math.atan2(a.site.x - a.pos.x, a.site.z - a.pos.z) : g; }
-    if (a.gt > 0) { a.gt -= dt; tgt = a.face; want = a.swim > .5 ? 1.1 : K.walk; if (a.goal === 'swim' && a.swim < .5) tgt = Math.atan2(a.site.wx - a.pos.x, a.site.wz - a.pos.z); if (a.goal === 'bank' && a.swim < .2 && w.grid(w.H, a.pos.x, a.pos.z) > WATER + .15) { a.gt = 0; a.bask = rnd() < .6 ? 1 : 0; } if (Math.hypot(a.pos.x - a.site.x, a.pos.z - a.site.z) > 48) a.face = tgt = Math.atan2(a.site.x - a.pos.x, a.site.z - a.pos.z); } }
+export function crocThink(a, dt, w, me, wild) {
+  let want = 0, tgt = a.face; const K = a.K; if (me) { /* after the one who ran by, as far as a few steps up the bank */ a.bask = 0; const d = Math.hypot(me.x - a.pos.x, me.z - a.pos.z); return [d < 1.4 * a.size ? 0 : K.run * (a.swim > .5 ? .9 : 1.1), Math.atan2(me.x - a.pos.x, me.z - a.pos.z)]; }
+  /* somebody came to drink */ if (a.dash > 0) { a.dash -= dt; const p = a.prey; a.bask = 0; if (!p || p.dead || !p.active || a.dash <= 0) { a.dash = 0; a.prey = null; } else { const x = p.center.x - a.pos.x, z = p.center.z - a.pos.z, d = Math.hypot(x, z); if (d < 1.5 * a.size + p.K.L * .4) { wild.fell(p, { x: x / d, y: 0, z: z / d }); if (a.far < 120) wild.hooks.cry(a); a.dash = 0; a.prey = null; a.cool = 90; } return [K.run * 1.15, Math.atan2(x, z)]; } }
+  a.cool = (a.cool ?? 20) - dt; if (a.cool < 0) { a.cool = 6; for (const p of wild.live) if (!p.dead && !p.K.hunter && !p.K.croc && p.K.mass < 480 && p.state === 'graze' && Math.abs(p.pos.x - a.pos.x) < 11 && Math.abs(p.pos.z - a.pos.z) < 11 && w.grid(w.H, p.pos.x, p.pos.z) < WATER + 1.6) { a.prey = p; a.dash = 3.4; break; } }
+  a.roam -= dt; if (a.roam <= 0) { a.roam = rnd(9, 24); a.goal = rnd() < .45 ? 'bank' : 'swim'; a.gt = rnd(5, 12); a.bask = 0; const g = rnd(6.283); a.face = a.goal === 'bank' ? Math.atan2(a.site.x - a.pos.x, a.site.z - a.pos.z) : g; }
+  if (a.gt > 0) { a.gt -= dt; tgt = a.face; want = a.swim > .5 ? 1.1 : K.walk; if (a.goal === 'swim' && a.swim < .5) tgt = Math.atan2(a.site.wx - a.pos.x, a.site.wz - a.pos.z); if (a.goal === 'bank' && a.swim < .2 && w.grid(w.H, a.pos.x, a.pos.z) > WATER + .15) { a.gt = 0; a.bask = rnd() < .6 ? 1 : 0; } if (Math.hypot(a.pos.x - a.site.x, a.pos.z - a.site.z) > 48) a.face = tgt = Math.atan2(a.site.x - a.pos.x, a.site.z - a.pos.z); }
   return [want, tgt];
 }

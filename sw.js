@@ -1,7 +1,7 @@
 // Keeps a copy of the game on the device, so a second visit opens quickly and works without a connection.
 // The page and its code are always asked for fresh first; models, textures and libraries come from the copy.
 // VERSION is set by build/release.mjs from the contents of assets/ and lib/.
-const VERSION = '9ea47a48e6', STORE = 'blackpine-' + VERSION, OWN = /\/(assets|lib|icons|fonts)\//;
+const VERSION = '3fd31fa2cb', STORE = 'blackpine-' + VERSION, OWN = /\/(assets|lib|icons|fonts)\//;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('blackpine-') && k !== STORE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const keep = (q, r) => { if (r.ok && r.status === 200) { const c = r.clone(); caches.open(STORE).then(s => s.put(q.url.split('?')[0], c)).catch(() => { }); } return r; };

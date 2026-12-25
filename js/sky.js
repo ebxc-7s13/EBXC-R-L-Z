@@ -30,7 +30,7 @@ c=mix(c,cl,cov*(1.-w));if(w>0.){vec3 v=photo(tLow,dome(mod(az-sa+PI,2.*PI)-PI,up
 c+=vec3(.10,.055,.13)*cg*(1.-day)*(1.-gr*.5);
 if(day<.9&&d.y>0.){vec3 g=d*190.;vec3 i=floor(g);float h=h31(i);if(h>.9915){vec3 o=fract(g)-.5;float s=smoothstep(.34,.0,length(o));c+=vec3(.8+.4*fract(h*77.),.9,1.1)*s*(h-.9915)*170.*(1.-day)*(1.-cov)*(1.-w)*smoothstep(0.,.2,d.y);}
 float mm=dot(d,uMoon);c+=(smoothstep(.99982,.99990,mm)*vec3(2.4,2.5,2.7)*(.7+.3*n3(d*300.))+pow(max(mm,0.),700.)*vec3(.10,.12,.17)+pow(max(mm,0.),24.)*vec3(.012,.015,.026))*(1.-day)*(1.-cov*.8);}
-if(envp<.5)c+=uSunT*vec3(14.)*smoothstep(.99990,.99997,mu)*smoothstep(-.02,.02,e)*(1.-cov*.9)*(1.-uOver);else c+=uSunT*4.6*pow(mp,900.)*smoothstep(-.02,.03,e)*(1.-uOver);
+if(envp<.5){float so=(1.-gr)*(1.-uOver*.6),cc=1.-cov;c+=uSunT*(vec3(22.)*smoothstep(.99994,.99998,mu)*(.06+.94*cc*cc)+(.62*pow(mp,2600.)+.085*pow(mp,300.)+.022*pow(mp,60.))*(.35+.65*cc))*smoothstep(-.02,.02,e)*so;}else c+=uSunT*4.6*pow(mp,900.)*smoothstep(-.02,.03,e)*(1.-uOver);
 {float s=max(dot(d,uSun),0.);vec3 hz=mix(uHz,uHg,(.18+.82*pow(s,5.))*(1.-uNight*.7));c=mix(c,hz,clamp(uMist*1.25,0.,1.)*exp(-max(d.y,0.)*3.6));}if(d.y<0.)c=mix(c,envp>.5?uGr:uHz,smoothstep(0.,-.06,d.y));
 if(envp>.5){float a=atan(d.z,d.x);float t=.05+.13*n3(vec3(a*9.,1.,2.))+.07*n3(vec3(a*40.,5.,2.));c=mix(uGr*vec3(.42,.52,.40)*(.6+1.2*pow(mp,2.)),c,smoothstep(t-.012,t+.012,d.y));}
 gl_FragColor=vec4(min(c,vec3(90.)),1.);}`;
