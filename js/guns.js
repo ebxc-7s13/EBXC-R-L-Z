@@ -28,7 +28,7 @@ export class Arsenal {
   toggle() { if (this.out) return this.put(); this.out = true; this.shown = 2.6; this.cool = .3; this.snd.click(); this.dirty = true; if ((this.told = (this.told || 0) + 1) < 4) this.hint(this.ui.on ? 'Hold Fire and slide it to aim. Next changes the gun.' : 'Scroll: change gun. Left click: fire. Right click: aim. Left Shift + G: put away.', 6); }
   put() { this.out = false; this.fire = this.aim = this.burst = 0; this.S.aim = 0; this.m.visible = false; this.drop(); this.dirty = true; }
   drop() { this.body.drop(); }
-  next(d) { if (!this.out) return; const L = this.list, g = this.gun, i = (L.indexOf(g) + d + L.length) % L.length, k = GUNS.indexOf(L[i]); if (this.S.foot) this.i = k; else { this.ci2 = k; if (GUNS[this.i].car) this.i = k; } this.burst = 0; this.spin = 0; this.cool = Math.max(this.cool, .16); this.ready *= .5; this.shown = 1.8; this.save.gun = GUNS[this.i].id; this.snd.tick(); this.dirty = true; }
+  next(d) { if (!this.out) return; const L = this.list, g = this.gun, i = (L.indexOf(g) + d + L.length) % L.length, k = GUNS.indexOf(L[i]); if (this.S.foot) this.i = k; else { this.ci2 = k; if (GUNS[this.i].car) this.i = k; } this.burst = 0; this.spin = 0; /* the old scope is taken from the eye before the new gun comes up */ this.scoped = false; this.S.aim = Math.min(this.S.aim || 0, .4); this.cool = Math.max(this.cool, .16); this.ready *= .5; this.shown = 1.8; this.save.gun = GUNS[this.i].id; this.snd.tick(); this.dirty = true; }
   pick(n) { const L = this.list; if (!this.out || n >= L.length) return; this.next(((n - L.indexOf(this.gun)) % L.length + L.length) % L.length); }
 
   // ---------- once a frame, after the camera has settled

@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node build/serve.mjs",
     "release": "node build/release.mjs",
-    "test": "node tests/t0.mjs && node tests/act.mjs && node tests/skill.mjs && node tests/mt.mjs && node tests/pc.mjs"
+    "test": "node tests/t0.mjs && node tests/act.mjs && node tests/skill.mjs && node tests/mt.mjs && node tests/pc.mjs && node tests/aim.mjs"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
