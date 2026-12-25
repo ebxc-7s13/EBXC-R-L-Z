@@ -61,7 +61,7 @@ function beasts(j, b, lods, out) {
     const m = j[n], g = geo(b, m), c = new Uint8Array(b, m.c, m.n * 3), C = new Float32Array(m.n * 3); for (let i = 0; i < C.length; i++) C[i] = (c[i] / 255) ** 2;
     g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('hard', new THREE.BufferAttribute(new Uint8Array(b, m.h, m.n).slice(), 1, true));
     g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(b, m.si, m.n * 4).slice(), 4)); const sw = new Uint8Array(b, m.sw, m.n * 4), W = new Float32Array(m.n * 4); for (let i = 0; i < W.length; i += 4) { const t = sw[i] + sw[i + 1] + sw[i + 2] + sw[i + 3]; for (let c = 0; c < 4; c++)W[i + c] = sw[i + c] / t; } g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); // weights must sum to exactly 1 this far from the origin
-    out[n] = { geo: g, lod: la.map(([c, o]) => new THREE.BufferAttribute(new Uint16Array(lb, o, c).slice(), 1)), bones: m.bones.map(([name, parent, x, y, z]) => ({ name, parent, pos: new THREE.Vector3(x, y, z) })) };
+    out[n] = { geo: g, lod: la.map(([c, o]) => new THREE.BufferAttribute(new Uint16Array(lb, o, c).slice(), 1)), eye: m.eye, bones: m.bones.map(([name, parent, x, y, z]) => ({ name, parent, pos: new THREE.Vector3(x, y, z) })) };
   }
   return out;
 }

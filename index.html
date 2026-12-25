@@ -8,97 +8,103 @@
 <meta name="description" content="Open-world 3D game for browser and phone. A neon coastal city, a mountain national park full of animals, and a lake world with a glass dome under water. Drive, fly, dive, swing between the towers, and show your own films in the cinema. For adults.">
 <meta property="og:title" content="R L Z"><meta property="og:description" content="Open-world 3D game for browser and phone. A neon coastal city, a mountain national park full of animals, and a lake world with a glass dome under water. Drive, fly, dive, swing between the towers, and show your own films in the cinema. For adults."><meta property="og:type" content="website"><meta property="og:url" content="https://ebxc-7s13.github.io/EBXC-R-L-Z/"><meta property="og:image" content="https://ebxc-7s13.github.io/EBXC-R-L-Z/docs/cover.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-64.png" type="image/png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="theme-color" content="#0b0f14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="R L Z">
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","rapier":"./lib/rapier.mjs","./js/ambient.js":"./js/ambient.js?v=7dabb729","./js/animals.js":"./js/animals.js?v=7dabb729","./js/armory.js":"./js/armory.js?v=7dabb729","./js/assets.js":"./js/assets.js?v=7dabb729","./js/atlas.js":"./js/atlas.js?v=7dabb729","./js/audio.js":"./js/audio.js?v=7dabb729","./js/boats.js":"./js/boats.js?v=7dabb729","./js/body.js":"./js/body.js?v=7dabb729","./js/brand.js":"./js/brand.js?v=7dabb729","./js/carmodel.js":"./js/carmodel.js?v=7dabb729","./js/cast.js":"./js/cast.js?v=7dabb729","./js/cinema.js":"./js/cinema.js?v=7dabb729","./js/citizens.js":"./js/citizens.js?v=7dabb729","./js/city.js":"./js/city.js?v=7dabb729","./js/citygen.js":"./js/citygen.js?v=7dabb729","./js/citymat.js":"./js/citymat.js?v=7dabb729","./js/codes.js":"./js/codes.js?v=7dabb729","./js/combat.js":"./js/combat.js?v=7dabb729","./js/craft.js":"./js/craft.js?v=7dabb729","./js/device.js":"./js/device.js?v=7dabb729","./js/dims.js":"./js/dims.js?v=7dabb729","./js/districts.js":"./js/districts.js?v=7dabb729","./js/dogs.js":"./js/dogs.js?v=7dabb729","./js/drop.js":"./js/drop.js?v=7dabb729","./js/env.js":"./js/env.js?v=7dabb729","./js/explore.js":"./js/explore.js?v=7dabb729","./js/fauna.js":"./js/fauna.js?v=7dabb729","./js/film.js":"./js/film.js?v=7dabb729","./js/flora.js":"./js/flora.js?v=7dabb729","./js/fx.js":"./js/fx.js?v=7dabb729","./js/groups.js":"./js/groups.js?v=7dabb729","./js/guide.js":"./js/guide.js?v=7dabb729","./js/guns.js":"./js/guns.js?v=7dabb729","./js/herd.js":"./js/herd.js?v=7dabb729","./js/hide.js":"./js/hide.js?v=7dabb729","./js/icons.js":"./js/icons.js?v=7dabb729","./js/jobs.js":"./js/jobs.js?v=7dabb729","./js/kits.js":"./js/kits.js?v=7dabb729","./js/lake.js":"./js/lake.js?v=7dabb729","./js/lakeside.js":"./js/lakeside.js?v=7dabb729","./js/lakeworld.js":"./js/lakeworld.js?v=7dabb729","./js/lib.js":"./js/lib.js?v=7dabb729","./js/main.js":"./js/main.js?v=7dabb729","./js/manual.js":"./js/manual.js?v=7dabb729","./js/missions.js":"./js/missions.js?v=7dabb729","./js/moves.js":"./js/moves.js?v=7dabb729","./js/nature.js":"./js/nature.js?v=7dabb729","./js/occlude.js":"./js/occlude.js?v=7dabb729","./js/pace.js":"./js/pace.js?v=7dabb729","./js/panels.js":"./js/panels.js?v=7dabb729","./js/parkside.js":"./js/parkside.js?v=7dabb729","./js/peaks.js":"./js/peaks.js?v=7dabb729","./js/people.js":"./js/people.js?v=7dabb729","./js/post.js":"./js/post.js?v=7dabb729","./js/property.js":"./js/property.js?v=7dabb729","./js/props.js":"./js/props.js?v=7dabb729","./js/quality.js":"./js/quality.js?v=7dabb729","./js/rail.js":"./js/rail.js?v=7dabb729","./js/sea.js":"./js/sea.js?v=7dabb729","./js/shadows.js":"./js/shadows.js?v=7dabb729","./js/shots.js":"./js/shots.js?v=7dabb729","./js/sky.js":"./js/sky.js?v=7dabb729","./js/splash.js":"./js/splash.js?v=7dabb729","./js/streaks.js":"./js/streaks.js?v=7dabb729","./js/street.js":"./js/street.js?v=7dabb729","./js/sunmap.js":"./js/sunmap.js?v=7dabb729","./js/swing.js":"./js/swing.js?v=7dabb729","./js/texgpu.js":"./js/texgpu.js?v=7dabb729","./js/touch.js":"./js/touch.js?v=7dabb729","./js/traffic.js":"./js/traffic.js?v=7dabb729","./js/trim.js":"./js/trim.js?v=7dabb729","./js/urban.js":"./js/urban.js?v=7dabb729","./js/valley.js":"./js/valley.js?v=7dabb729","./js/vehicle.js":"./js/vehicle.js?v=7dabb729","./js/warm.js":"./js/warm.js?v=7dabb729","./js/waves.js":"./js/waves.js?v=7dabb729","./js/weather.js":"./js/weather.js?v=7dabb729","./js/wheel.js":"./js/wheel.js?v=7dabb729","./js/wings.js":"./js/wings.js?v=7dabb729","./js/wonders.js":"./js/wonders.js?v=7dabb729","./js/world.js":"./js/world.js?v=7dabb729"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","rapier":"./lib/rapier.mjs","./js/ambient.js":"./js/ambient.js?v=d3aba7bf","./js/animals.js":"./js/animals.js?v=d3aba7bf","./js/armory.js":"./js/armory.js?v=d3aba7bf","./js/assets.js":"./js/assets.js?v=d3aba7bf","./js/atlas.js":"./js/atlas.js?v=d3aba7bf","./js/audio.js":"./js/audio.js?v=d3aba7bf","./js/boats.js":"./js/boats.js?v=d3aba7bf","./js/body.js":"./js/body.js?v=d3aba7bf","./js/brand.js":"./js/brand.js?v=d3aba7bf","./js/carmodel.js":"./js/carmodel.js?v=d3aba7bf","./js/cast.js":"./js/cast.js?v=d3aba7bf","./js/cinema.js":"./js/cinema.js?v=d3aba7bf","./js/citizens.js":"./js/citizens.js?v=d3aba7bf","./js/city.js":"./js/city.js?v=d3aba7bf","./js/citygen.js":"./js/citygen.js?v=d3aba7bf","./js/citymat.js":"./js/citymat.js?v=d3aba7bf","./js/codes.js":"./js/codes.js?v=d3aba7bf","./js/combat.js":"./js/combat.js?v=d3aba7bf","./js/craft.js":"./js/craft.js?v=d3aba7bf","./js/device.js":"./js/device.js?v=d3aba7bf","./js/dims.js":"./js/dims.js?v=d3aba7bf","./js/districts.js":"./js/districts.js?v=d3aba7bf","./js/dogs.js":"./js/dogs.js?v=d3aba7bf","./js/drop.js":"./js/drop.js?v=d3aba7bf","./js/env.js":"./js/env.js?v=d3aba7bf","./js/explore.js":"./js/explore.js?v=d3aba7bf","./js/fauna.js":"./js/fauna.js?v=d3aba7bf","./js/film.js":"./js/film.js?v=d3aba7bf","./js/flora.js":"./js/flora.js?v=d3aba7bf","./js/fx.js":"./js/fx.js?v=d3aba7bf","./js/groups.js":"./js/groups.js?v=d3aba7bf","./js/guide.js":"./js/guide.js?v=d3aba7bf","./js/guns.js":"./js/guns.js?v=d3aba7bf","./js/herd.js":"./js/herd.js?v=d3aba7bf","./js/hide.js":"./js/hide.js?v=d3aba7bf","./js/icons.js":"./js/icons.js?v=d3aba7bf","./js/jobs.js":"./js/jobs.js?v=d3aba7bf","./js/kits.js":"./js/kits.js?v=d3aba7bf","./js/lake.js":"./js/lake.js?v=d3aba7bf","./js/lakeside.js":"./js/lakeside.js?v=d3aba7bf","./js/lakeworld.js":"./js/lakeworld.js?v=d3aba7bf","./js/lib.js":"./js/lib.js?v=d3aba7bf","./js/main.js":"./js/main.js?v=d3aba7bf","./js/manual.js":"./js/manual.js?v=d3aba7bf","./js/meadow.js":"./js/meadow.js?v=d3aba7bf","./js/missions.js":"./js/missions.js?v=d3aba7bf","./js/moves.js":"./js/moves.js?v=d3aba7bf","./js/nature.js":"./js/nature.js?v=d3aba7bf","./js/occlude.js":"./js/occlude.js?v=d3aba7bf","./js/pace.js":"./js/pace.js?v=d3aba7bf","./js/panels.js":"./js/panels.js?v=d3aba7bf","./js/parkside.js":"./js/parkside.js?v=d3aba7bf","./js/pax.js":"./js/pax.js?v=d3aba7bf","./js/peaks.js":"./js/peaks.js?v=d3aba7bf","./js/people.js":"./js/people.js?v=d3aba7bf","./js/post.js":"./js/post.js?v=d3aba7bf","./js/property.js":"./js/property.js?v=d3aba7bf","./js/props.js":"./js/props.js?v=d3aba7bf","./js/quality.js":"./js/quality.js?v=d3aba7bf","./js/rail.js":"./js/rail.js?v=d3aba7bf","./js/ranch.js":"./js/ranch.js?v=d3aba7bf","./js/sea.js":"./js/sea.js?v=d3aba7bf","./js/shadows.js":"./js/shadows.js?v=d3aba7bf","./js/shots.js":"./js/shots.js?v=d3aba7bf","./js/sky.js":"./js/sky.js?v=d3aba7bf","./js/splash.js":"./js/splash.js?v=d3aba7bf","./js/streaks.js":"./js/streaks.js?v=d3aba7bf","./js/street.js":"./js/street.js?v=d3aba7bf","./js/sunmap.js":"./js/sunmap.js?v=d3aba7bf","./js/swing.js":"./js/swing.js?v=d3aba7bf","./js/temple.js":"./js/temple.js?v=d3aba7bf","./js/texgpu.js":"./js/texgpu.js?v=d3aba7bf","./js/touch.js":"./js/touch.js?v=d3aba7bf","./js/traffic.js":"./js/traffic.js?v=d3aba7bf","./js/trail.js":"./js/trail.js?v=d3aba7bf","./js/trains.js":"./js/trains.js?v=d3aba7bf","./js/trim.js":"./js/trim.js?v=d3aba7bf","./js/urban.js":"./js/urban.js?v=d3aba7bf","./js/valley.js":"./js/valley.js?v=d3aba7bf","./js/vehicle.js":"./js/vehicle.js?v=d3aba7bf","./js/warm.js":"./js/warm.js?v=d3aba7bf","./js/waves.js":"./js/waves.js?v=d3aba7bf","./js/weather.js":"./js/weather.js?v=d3aba7bf","./js/wheel.js":"./js/wheel.js?v=d3aba7bf","./js/wings.js":"./js/wings.js?v=d3aba7bf","./js/wonders.js":"./js/wonders.js?v=d3aba7bf","./js/world.js":"./js/world.js?v=d3aba7bf"}}</script>
 <link rel="modulepreload" href="lib/three.module.js">
 <link rel="modulepreload" href="lib/three.core.js">
 <link rel="modulepreload" href="lib/rapier.mjs">
-<link rel="modulepreload" href="js/ambient.js?v=7dabb729">
-<link rel="modulepreload" href="js/animals.js?v=7dabb729">
-<link rel="modulepreload" href="js/armory.js?v=7dabb729">
-<link rel="modulepreload" href="js/assets.js?v=7dabb729">
-<link rel="modulepreload" href="js/atlas.js?v=7dabb729">
-<link rel="modulepreload" href="js/audio.js?v=7dabb729">
-<link rel="modulepreload" href="js/boats.js?v=7dabb729">
-<link rel="modulepreload" href="js/body.js?v=7dabb729">
-<link rel="modulepreload" href="js/brand.js?v=7dabb729">
-<link rel="modulepreload" href="js/carmodel.js?v=7dabb729">
-<link rel="modulepreload" href="js/cast.js?v=7dabb729">
-<link rel="modulepreload" href="js/cinema.js?v=7dabb729">
-<link rel="modulepreload" href="js/citizens.js?v=7dabb729">
-<link rel="modulepreload" href="js/city.js?v=7dabb729">
-<link rel="modulepreload" href="js/citygen.js?v=7dabb729">
-<link rel="modulepreload" href="js/citymat.js?v=7dabb729">
-<link rel="modulepreload" href="js/codes.js?v=7dabb729">
-<link rel="modulepreload" href="js/combat.js?v=7dabb729">
-<link rel="modulepreload" href="js/craft.js?v=7dabb729">
-<link rel="modulepreload" href="js/device.js?v=7dabb729">
-<link rel="modulepreload" href="js/dims.js?v=7dabb729">
-<link rel="modulepreload" href="js/districts.js?v=7dabb729">
-<link rel="modulepreload" href="js/dogs.js?v=7dabb729">
-<link rel="modulepreload" href="js/drop.js?v=7dabb729">
-<link rel="modulepreload" href="js/env.js?v=7dabb729">
-<link rel="modulepreload" href="js/explore.js?v=7dabb729">
-<link rel="modulepreload" href="js/fauna.js?v=7dabb729">
-<link rel="modulepreload" href="js/film.js?v=7dabb729">
-<link rel="modulepreload" href="js/flora.js?v=7dabb729">
-<link rel="modulepreload" href="js/fx.js?v=7dabb729">
-<link rel="modulepreload" href="js/groups.js?v=7dabb729">
-<link rel="modulepreload" href="js/guide.js?v=7dabb729">
-<link rel="modulepreload" href="js/guns.js?v=7dabb729">
-<link rel="modulepreload" href="js/herd.js?v=7dabb729">
-<link rel="modulepreload" href="js/hide.js?v=7dabb729">
-<link rel="modulepreload" href="js/icons.js?v=7dabb729">
-<link rel="modulepreload" href="js/jobs.js?v=7dabb729">
-<link rel="modulepreload" href="js/kits.js?v=7dabb729">
-<link rel="modulepreload" href="js/lake.js?v=7dabb729">
-<link rel="modulepreload" href="js/lakeside.js?v=7dabb729">
-<link rel="modulepreload" href="js/lakeworld.js?v=7dabb729">
-<link rel="modulepreload" href="js/lib.js?v=7dabb729">
-<link rel="modulepreload" href="js/main.js?v=7dabb729">
-<link rel="modulepreload" href="js/manual.js?v=7dabb729">
-<link rel="modulepreload" href="js/missions.js?v=7dabb729">
-<link rel="modulepreload" href="js/moves.js?v=7dabb729">
-<link rel="modulepreload" href="js/nature.js?v=7dabb729">
-<link rel="modulepreload" href="js/occlude.js?v=7dabb729">
-<link rel="modulepreload" href="js/pace.js?v=7dabb729">
-<link rel="modulepreload" href="js/panels.js?v=7dabb729">
-<link rel="modulepreload" href="js/parkside.js?v=7dabb729">
-<link rel="modulepreload" href="js/peaks.js?v=7dabb729">
-<link rel="modulepreload" href="js/people.js?v=7dabb729">
-<link rel="modulepreload" href="js/post.js?v=7dabb729">
-<link rel="modulepreload" href="js/property.js?v=7dabb729">
-<link rel="modulepreload" href="js/props.js?v=7dabb729">
-<link rel="modulepreload" href="js/quality.js?v=7dabb729">
-<link rel="modulepreload" href="js/rail.js?v=7dabb729">
-<link rel="modulepreload" href="js/sea.js?v=7dabb729">
-<link rel="modulepreload" href="js/shadows.js?v=7dabb729">
-<link rel="modulepreload" href="js/shots.js?v=7dabb729">
-<link rel="modulepreload" href="js/sky.js?v=7dabb729">
-<link rel="modulepreload" href="js/splash.js?v=7dabb729">
-<link rel="modulepreload" href="js/streaks.js?v=7dabb729">
-<link rel="modulepreload" href="js/street.js?v=7dabb729">
-<link rel="modulepreload" href="js/sunmap.js?v=7dabb729">
-<link rel="modulepreload" href="js/swing.js?v=7dabb729">
-<link rel="modulepreload" href="js/texgpu.js?v=7dabb729">
-<link rel="modulepreload" href="js/touch.js?v=7dabb729">
-<link rel="modulepreload" href="js/traffic.js?v=7dabb729">
-<link rel="modulepreload" href="js/trim.js?v=7dabb729">
-<link rel="modulepreload" href="js/urban.js?v=7dabb729">
-<link rel="modulepreload" href="js/valley.js?v=7dabb729">
-<link rel="modulepreload" href="js/vehicle.js?v=7dabb729">
-<link rel="modulepreload" href="js/warm.js?v=7dabb729">
-<link rel="modulepreload" href="js/waves.js?v=7dabb729">
-<link rel="modulepreload" href="js/weather.js?v=7dabb729">
-<link rel="modulepreload" href="js/wheel.js?v=7dabb729">
-<link rel="modulepreload" href="js/wings.js?v=7dabb729">
-<link rel="modulepreload" href="js/wonders.js?v=7dabb729">
-<link rel="modulepreload" href="js/world.js?v=7dabb729">
+<link rel="modulepreload" href="js/ambient.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/animals.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/armory.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/assets.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/atlas.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/audio.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/boats.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/body.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/brand.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/carmodel.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/cast.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/cinema.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/citizens.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/city.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/citygen.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/citymat.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/codes.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/combat.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/craft.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/device.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/dims.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/districts.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/dogs.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/drop.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/env.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/explore.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/fauna.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/film.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/flora.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/fx.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/groups.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/guide.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/guns.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/herd.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/hide.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/icons.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/jobs.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/kits.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/lake.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/lakeside.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/lakeworld.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/lib.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/main.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/manual.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/meadow.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/missions.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/moves.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/nature.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/occlude.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/pace.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/panels.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/parkside.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/pax.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/peaks.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/people.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/post.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/property.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/props.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/quality.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/rail.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/ranch.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/sea.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/shadows.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/shots.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/sky.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/splash.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/streaks.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/street.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/sunmap.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/swing.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/temple.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/texgpu.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/touch.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/traffic.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/trail.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/trains.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/trim.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/urban.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/valley.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/vehicle.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/warm.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/waves.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/weather.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/wheel.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/wings.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/wonders.js?v=d3aba7bf">
+<link rel="modulepreload" href="js/world.js?v=d3aba7bf">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="icons/logo.webp" as="image">
 <link rel="preload" href="fonts/tektur.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/saira-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@800&text=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E3%82%AB%E3%82%AA%E3%82%B1%E5%96%AB%E8%8C%B6%E5%BA%97%E9%9B%BB%E6%B0%97%E8%A1%97%E3%83%9B%E3%83%86%E3%83%AB%E6%9C%AC%E5%B1%8B%E8%96%AC%E5%B1%80%E5%AF%BF%E5%8F%B8&display=swap">
-<link rel="stylesheet" href="css/game.css?v=7dabb729">
+<link rel="stylesheet" href="css/game.css?v=d3aba7bf">
 </head>
 <body class="title">
 <canvas id="c" aria-label="Game view"></canvas>
@@ -171,7 +177,7 @@
 <div class="set"><span>Driving</span><div class="opts" id="steer2"><button data-v="stick">Stick</button><button data-v="buttons">Buttons</button></div></div><div class="set"><span>Show</span><div class="opts" id="uview"><button data-v="car">In a vehicle</button><button data-v="foot">On foot</button></div></div>
 <p>Drag any group of buttons to where your thumbs like it. <button id="ctlr">Reset all</button></p></div></div>
 <div id="film" class="sheet" hidden><div class="card" role="dialog" aria-labelledby="fh"><h2 id="fh">Your film, our screen</h2><p>Pick a video from this device. It plays straight from your disk and is never uploaded.</p><div class="drop"><b id="fn">Choose a video</b><span id="fd">or drop one here. MP4 and WebM work best.</span><input id="ff" type="file" accept="video/*,.mkv,.mov" aria-label="Choose a video"></div><p id="fe" class="err" hidden role="alert"></p><p id="fc"></p><div class="acts"><button id="fb" class="main" disabled>Buy ticket and play</button><button id="fx">Not now</button></div></div></div>
-<script type="module" src="js/main.js?v=7dabb729"></script>
+<script type="module" src="js/main.js?v=d3aba7bf"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', async () => { try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; setTimeout(() => r.active?.postMessage({ store: [location.href.split(/[?#]/)[0], ...performance.getEntriesByType('resource').map(e => e.name.split('?')[0])] }), 15000); } catch {} });</script>
 </body>
 </html>

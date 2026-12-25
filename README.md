@@ -18,6 +18,16 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 
 ## What is in it
 
+### Snowbell Monastery, on top of the highest mountain
+
+- **A stairway of 4,667 steps**, two kilometers long, from the park road through golden forest and bare cliffs up into the snow. Stone lanterns, prayer flags, rest houses with hot butter tea, and tourists and pilgrims on the way. No time? Go along with the pilgrims and arrive two hours later.
+- **The monastery** at the end of it: a great hall with a golden Buddha and monks at prayer, a court, a white stupa, prayer wheels you can spin and a bell you can ring. It snows up there all year.
+- It is a place of peace. Guns stay away, and nobody there can be hurt.
+
+### Sundown Stables
+
+- **Nine horses for hire** at a red barn south of the city, $40 a ride. Walk, trot, gallop at 67 km/h, jump fences, ride through forests, up mountains and even up the stairway. Every gun works from the saddle. Whistle and your horse comes to you.
+
 ### Mirror Lake World, in the middle of the park
 
 A lake 580 meters across, with a promenade, a fence all the way round and one gate. The pass costs $50, once.
@@ -31,15 +41,15 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 ### Blackpine National Park
 
 - **Ten places to find:** Painted Springs with geysers that throw you into the sky, Treetop Village on rope bridges, Windmill Fields, Bone Valley, Monkey Temple with a golden prize, Panda Grove, Acacia Camp, Red Arches, Frost Hollow under northern lights, and the Green Maze with a new prize every day. Silver Veil Falls and the family area Sunny Meadow are there as well.
-- **33 kinds of animals**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. The groups graze, rest, sleep at night with one or two on watch, and hunt each other: they stalk, chase and feed.
+- **33 kinds of animals**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. They have real fur, drawn hair by hair when you come close. The groups graze, rest, sleep at night with one or two on watch, and hunt each other: they stalk, chase and feed.
 - **They ignore you, until you go supersonic.** You can walk right between them. Run at superhuman speed and every group within 260 meters attacks at once.
-- **Mountains you can climb.** Real eroded ranges surround the park, up to 791 meters. Walk up, and climb with hands and feet where the rock is too steep. Six named summits have a cairn, a flag, a prize and a view over the lake to the city.
+- **Mountains you can climb.** Real eroded ranges surround the park, up to 791 meters. Walk up, and climb with hands and feet where the rock is too steep. Five more named summits have a cairn, a flag, a prize and a view over the lake to the city.
 - The barrier opens for people with the $1,000 park pass, which you buy once.
 
 ### Halcyon Bay
 
 - A coastal city with traffic, crowds and police, a film studio, a stunt yard, a market, a pier and container docks. Shop windows, awnings, cafe tables, fire escapes, street trees, banners, name signs, scooters, oil stains and cracked asphalt.
-- **Trains you can ride.** The Halcyon Express circles the whole map in 10.9 km with a window seat and a guide. The Skyline metro runs straight through the towers. Both are free.
+- **Trains you can walk around in.** The Halcyon Express circles the whole map in 10.9 km. The Skyline metro runs straight through the towers. Step in at a platform, walk from car to car while it runs, take a seat, get off where you like. Guns work in there too, and the passengers run. Both are free.
 - **The Hangar**, a building to own for $3,000, with room for ten vehicles and a helipad. **The Meridian**, a cinema you can walk into and show a video from your own device ($100, the file is never uploaded), or buy for $5,000.
 - **Street life.** Grandparents, children hand in hand with a grown-up, dogs in eight coats and pigeons.
 
@@ -54,6 +64,7 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 
 ### Light, water and motion
 
+- **Grass and forest** are real blades, seed heads, flowers, clover, ferns, young spruces, fallen leaves, twigs and cones, not pictures of them. Gusts of wind cross the meadows in waves. Under aspens the ground is golden, under pines it is brown with needles.
 - **Sunlight** is worked out from real air: white at noon, orange when it has to cross forty times as much of it in the evening. The sky, the haze and the light in the shade come from the same sums. Clouds are photographs, and their shadows drift over the hills.
 - **Shadows reach as far as you can see**, trees shade their own leaves, light bounces off the ground, and small things are dark where they touch it. The camera opens and closes like an eye.
 - **Water** moves with 44 waves, each at the speed a wave of its length really has. Boats, swimmers and falling things push it, and the ripples spread. Hulls float because of the water they press aside, so they heave and roll with every wave.
@@ -64,18 +75,22 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 
 | | |
 |---|---|
+| ![Snowbell Monastery in the snow](docs/monastery.jpg) | ![The way up through the snow](docs/snow-stairs.jpg) |
+| ![Galloping across the meadow](docs/horse.jpg) | ![Sundown Stables](docs/stables.jpg) |
+| ![The great hall](docs/hall.jpg) | ![Inside the Halcyon Express](docs/train-inside.jpg) |
+| ![Wolf, lion, tiger, bear, horse, deer, elephant, gorilla and zebra](docs/animals.jpg) | ![In the forest beside the park road](docs/forest.jpg) |
 | ![On the summit of Cloudcomb, with the lake and the city far below](docs/summit.jpg) | ![Climbing a rock face](docs/climb.jpg) |
 | ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) | ![The promenade and a coffee house](docs/promenade.jpg) |
 | ![Elephants with their young at a pond](docs/herd.jpg) | ![Elk, bison and horses attack after a supersonic run](docs/attack.jpg) |
 | ![The gate of Mirror Lake World](docs/lake-gate.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
 | ![Diving to the sunken ship](docs/dive.jpg) | ![A speedboat on the lake](docs/speedboat.jpg) |
 | ![Painted Springs](docs/springs.jpg) | ![Monkey Temple](docs/temple.jpg) |
-| ![Tiger, cheetah, panda, gorilla, hippo, rhino, monkey, lion and white wolf](docs/animals.jpg) | ![Giraffes in the park](docs/wildlife.jpg) |
+| ![Zebras and gazelles in the savanna](docs/wildlife.jpg) | ![The bullet train above the park](docs/train-outside.jpg) |
 | ![Treetop Village at night](docs/treetop.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
 | ![Halcyon Bay by day](docs/city-day.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
 | ![The map of the park, the mountains and the city](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
 | ![The manual](docs/manual.jpg) | ![A bullpup rifle on a crossing](docs/guns.jpg) |
-| ![The bullet train above the park](docs/train-outside.jpg) | ![The Hangar with ten vehicles](docs/hangar.jpg) |
+| ![The Hangar with ten vehicles](docs/hangar.jpg) | |
 
 ![On a phone, sideways and upright](docs/phone.jpg)
 
@@ -101,13 +116,24 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | Drop people | Type a number, 0 sends them away | Quick wheel |
 | In the cinema | Space: pause. Arrows: skip and volume. F: fill the view | Tap the screen for the film controls |
 
+### Horses
+
+| | Computer | Phone or tablet |
+|---|---|---|
+| Hire, get on | E | The button in the middle |
+| Ride, gallop | W A S D, Shift | The stick, pushed far to gallop |
+| Jump | Space | Jump |
+| Get off | F | Get off |
+| Whistle for your horse | H | The button in the middle |
+
 ### Helicopter and trains
 
 | | Computer | Phone or tablet |
 |---|---|---|
 | Climb, sink | Space, Shift | Up, Down |
 | Tilt and turn | W S, A D. Let go and it hovers | The stick. Let go and it hovers |
-| Go up to a platform, board, get off | E | The button in the middle |
+| Go up to a platform, sit down, stand up | E | The button in the middle |
+| Walk through the train | W A S D | The stick |
 | Look out of the window | Mouse | Drag |
 | Outside view | C | Camera |
 
@@ -177,6 +203,8 @@ Then open http://localhost:8080.
 - Far shadows cost almost nothing: whenever the sun has moved a little, the graphics chip works out one height map of shadow for the whole region in eight small steps, and everything reads from it (`js/sunmap.js`).
 - Fish, coral, park sights and lake buildings are split into groups that only draw when you are near and facing them (`js/kits.js`, `js/sea.js`).
 - Shadows of trees and buildings are kept and reused; only moving things are redrawn (`js/shadows.js`).
+- Grass and undergrowth are square tiles that travel with you. Each plant finds its own place, height and soil on the graphics chip, and tiles behind you are never drawn (`js/meadow.js`).
+- Fur is a stack of thin layers, only for the six animals closest to you (`js/hide.js`).
 - A bare depth pass finds the front leaves, so each forest pixel is lit about once (`js/flora.js`).
 - Window frames, sills, pipes and lamps on buildings exist only near the camera and in front of it, and sink into the wall with distance (`js/trim.js`).
 - The mountains are 37 square kilometers of land from a simulation of rain and rivers (`build/peaks.c`), stored in 1.6 MB. Only the piece around you exists in full detail; the rest is a few large tiles (`js/peaks.js`).

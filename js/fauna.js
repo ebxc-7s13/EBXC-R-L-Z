@@ -39,6 +39,7 @@ Object.assign(FAUNA, {
   ibex: { label: 'Ibex', mesh: 'ibex', mass: 85, pts: 240, leg: .78, walk: 1.2, cross: [2.4, 5], run: 12, knock: 2, H: 1.35, L: .74, W: .16, blood: .9, r: [.175, .20, .10, .07, .055, .028, .070, .030], hoof: [.29, -.45], nose: [0, 1.043, .775], see: 50, gz: 1.2, bite: 10, dare: 8 },
   tortoise: { label: 'Giant tortoise', mesh: 'tortoise', mass: 60, pts: 150, leg: .22, walk: .16, cross: [.2, .3], run: .34, knock: 1.8, H: .5, L: .42, W: .27, blood: .5, r: [.21, .20, .055, .05, .06, .055, .06, .055], hoof: [.32, -.27], nose: [0, .315, .555], see: 10, gz: .25, scale: 1.7 },
 });
+for (const [k, f] of [['tiger', 1.7], ['polar', 1.1], ['panda', 1.0], ['blackbear', 1.05], ['snowfox', 1.8], ['fox', 1.8], ['whitewolf', 1.2], ['hyena', .9], ['chocolate', .35], ['blacklab', .35], ['dalmatian', .3], ['sheepdog', 1.9], ['golden', 1.5], ['shepherd', 1.2], ['panther', .8]]) if (FAUNA[k]) FAUNA[k].fur = f;
 export const TWIN = { leopard: 'cheetah', panther: 'cheetah', tiger: 'lioness', hyena: 'wolf', whitewolf: 'wolf', snowfox: 'wolf', blackbear: 'bear', polar: 'bear', panda: 'bear' };
 export const HP = { cheetah: 90, monkey: 20, gorilla: 260, rhino: 620, hippo: 560, gazelle: 45, ibex: 90, tortoise: 160, tiger: 280, leopard: 130, panther: 140, hyena: 80, panda: 240, wolf: 70, fox: 28, bear: 340, boar: 110, hare: 10, croc: 260, horse: 200, dun: 200, black: 200, zebra: 180, lion: 260, lioness: 200, giraffe: 420, moose: 240, dog: 45, terrier: 18 };
 

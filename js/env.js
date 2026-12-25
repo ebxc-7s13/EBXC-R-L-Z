@@ -4,7 +4,7 @@ import { HDR } from './post.js';
 import { clamp, lerp, smooth, noiseVolume } from './lib.js';
 import { SKY, light, lift } from './sky.js';
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), black = new THREE.DataTexture(new Uint8Array(4), 1, 1); black.needsUpdate = true;
-export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { value: v3(4.6, 3.3, 1.95) }, uAmb: { value: v3(.46, .5, .56) }, uHz: { value: v3(.5, .62, .78) }, uHg: { value: v3(1.25, .92, .62) }, uNight: { value: 0 }, uCity: { value: black }, uCityR: { value: new THREE.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uClock: { value: 0 }, uRain: { value: 0 }, uFr: { value: 0 }, uPud: { value: 0 }, uOver: { value: 0 }, uMist: { value: 0 }, uSub: { value: new THREE.Vector4(0, 0, 0, 0) }, uN3: { value: noiseVolume() }, uShM: { value: black }, uShP: { value: new THREE.Vector4(0, 0, 0, 0) }, uShC: { value: new THREE.Vector4(0, 0, 80, 1) }, uBnc: { value: v3(.2, .17, .1) }, uCl: { value: 0 } };
+export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { value: v3(4.6, 3.3, 1.95) }, uAmb: { value: v3(.46, .5, .56) }, uHz: { value: v3(.5, .62, .78) }, uHg: { value: v3(1.25, .92, .62) }, uNight: { value: 0 }, uCity: { value: black }, uCityR: { value: new THREE.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uClock: { value: 0 }, uRain: { value: 0 }, uFr: { value: 0 }, uPud: { value: 0 }, uOver: { value: 0 }, uMist: { value: 0 }, uSub: { value: new THREE.Vector4(0, 0, 0, 0) }, uN3: { value: noiseVolume() }, uShM: { value: black }, uShP: { value: new THREE.Vector4(0, 0, 0, 0) }, uShC: { value: new THREE.Vector4(0, 0, 80, 1) }, uBnc: { value: v3(.2, .17, .1) }, uCl: { value: 0 }, uRm: { value: [0, 0, 0].map(() => new THREE.Vector4()) }, uRmS: { value: new THREE.Vector4(0, 0, 0, 0) }, uRmC: { value: v3(1.46, 1.40, 1.28) } };
 /* The picture is drawn smaller than it is shown, so textures are read a little sharper than usual */
 export const env = s => { s.fragmentShader = '#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
 export const CY = 30; // city ground level
@@ -18,9 +18,10 @@ const DECL = `
 #ifndef ENVU
 #define ENVU
 vec3 nmZ(vec4 t){vec2 n=t.xy*2.-1.;return vec3(n,sqrt(max(0.,1.-dot(n,n))));}vec3 nm01(vec4 t){return nmZ(t)*.5+.5;}
-uniform vec3 uSun,uSunC,uAmb,uHz,uHg;uniform float uNight,uWet,uClock,uRain,uPud,uOver,uMist;uniform sampler2D uCity;uniform vec4 uCityR,uSub;uniform highp sampler2D uShM;uniform vec4 uShP,uShC;uniform vec3 uBnc;uniform float uCl;
+uniform vec3 uSun,uSunC,uAmb,uHz,uHg;uniform float uNight,uWet,uClock,uRain,uPud,uOver,uMist;uniform sampler2D uCity;uniform vec4 uCityR,uSub;uniform highp sampler2D uShM;uniform vec4 uShP,uShC;uniform vec3 uBnc;uniform float uCl;uniform vec4 uRm[3],uRmS;uniform vec3 uRmC;
 ${SEA}
 vec3 cityLight(vec3 p,vec3 n){vec2 c=(p.xz-uCityR.xy)*uCityR.z;if(uCityR.w<=0.||c.x<0.||c.y<0.||c.x>1.||c.y>1.)return vec3(0.);vec3 l=texture2D(uCity,c+n.xz*.0016).rgb;l=l*l*uCityR.w+vec3(.34,.35,.50)*uNight;float h=p.y-${CY.toFixed(1)};return l*mix(.45,1.,n.y*.5+.5)*exp(-max(h-4.,0.)*.12);}
+/* rooms that move: the three railway cars around the player, each a box with lamps along its ceiling. uRm: center and heading, uRmS: half sizes and how many */ float roomLamp(vec3 p,vec3 n){float r=0.;for(int i=0;i<3;i++){if(float(i)>=uRmS.w)break;vec3 d=p-uRm[i].xyz;float s=sin(uRm[i].w),c=cos(uRm[i].w);vec2 l=vec2(d.x*c-d.z*s,d.x*s+d.z*c);if(abs(l.x)<uRmS.x&&abs(l.y)<uRmS.z&&abs(d.y)<uRmS.y)r=mix(.42,1.,n.y*.5+.5)*mix(1.1,.8,clamp(.5-d.y/uRmS.y*.5,0.,1.));}return r;}
 /* shadows of drifting clouds */ float cloudShade(vec2 p){float t=uClock*.006,a=sin(p.x*.0128+1.7*sin(p.y*.0093+t)+t*3.)+sin(p.y*.0151+1.3*sin(p.x*.0112-t*.7))+.5*sin((p.x+p.y)*.0290+t*2.);return 1.-uCl*smoothstep(.55,1.35,a);}
 /* x: does the sun get here past every hill, wood and tower? y: how much of the sky can be seen */ vec2 sunSky(vec3 p,vec3 n){vec2 q=(p.xz+n.xz*5.-uShP.xy)*uShP.zw;if(uShP.z<=0.||q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec2(1.);vec2 h=texture(uShM,q).rg;return vec2(smoothstep(h.r-6.,h.r+1.2,p.y+max(n.y,0.)*1.2),mix(.30,1.,exp(-max(0.,h.g-p.y-1.5)*.040)));}
 #endif
@@ -55,6 +56,7 @@ reflectedLight.indirectDiffuse*=skyS;
 /* what a shiny surface mirrors is not only sky: look along the mirrored ray and see whether houses or trees stand in the way */
 {vec3 wp0=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,Rw=(vec4(reflect(-geometryViewDir,geometryNormal),0.)*viewMatrix).xyz;float hl=max(length(Rw.xz),.05);vec2 hp=wp0.xz+Rw.xz/hl*24.,hq=(hp-uShP.xy)*uShP.zw;if(uShP.z>0.&&uShC.w>.5&&hq.x>0.&&hq.y>0.&&hq.x<1.&&hq.y<1.){vec2 cl=floor(hp/17.);float top=texture(uShM,hq).g+(fract(sin(dot(cl,vec2(12.9898,78.233)))*43758.5453)-.45)*16.*step(1008.,wp0.x),sf=3.+26.*material.roughness,hid=smoothstep(-sf,sf,top-(wp0.y+24.*Rw.y/hl))*(1.-smoothstep(.75,.98,Rw.y));reflectedLight.indirectSpecular*=mix(vec3(1.),clamp(uBnc*1.7/max(uHz,vec3(.02)),vec3(.12),vec3(1.)),hid);}else reflectedLight.indirectSpecular*=mix(1.,skyS,.7);}
 #endif
+if(uRmS.w>0.){float rl=roomLamp(cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,(vec4(geometryNormal,0.)*viewMatrix).xyz);if(rl>0.){reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.45+rl*uRmC*diffuseColor.rgb*.318;reflectedLight.indirectSpecular*=.5;}}
 if(uCityR.w>0.){vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz;vec3 wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec3 cl=cityLight(wp,wn);reflectedLight.indirectDiffuse+=cl*diffuseColor.rgb*.318;
 #ifdef STANDARD
 vec3 rv=reflect(-geometryViewDir,geometryNormal);reflectedLight.indirectSpecular+=cl*(1.-material.roughness)*(.03+.35*pow(1.-clamp(dot(geometryNormal,geometryViewDir),0.,1.),4.));
