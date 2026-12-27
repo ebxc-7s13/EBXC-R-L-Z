@@ -117,10 +117,13 @@ async function run(){
     g.arms.pick(i);g.fast(6);g.arms.fire=1;g.fast(2);g.arms.fire=0;
     check(g.arms.gun===kit.items[i]&&kit.current.model.visible&&kit.phase>0&&!g.arms.m.visible,'Equip and use '+kit.current.name);
   }
-  h.place(4140,79,0);g.S.cy=0;g.fast(15);g.arms.fire=1;g.fast(3);g.arms.fire=0;
+  h.place(4140,79,0);g.S.cy=0;g.fast(15);g.arms.fire=1;g.fast(14);g.arms.fire=0;
+  const diag=()=>JSON.stringify([h.pos,h.yaw,kit.current.id,g.arms.cool,kit.phase,kit.grain[3].m.position,kit.ride,g.S.mode]);
+  if(!kit.bundles)log(diag());
   check(kit.bundles>=2,'Reaper cuts grain in a swath');
   h.place(3610,-29.4,Math.PI);g.S.cy=Math.PI;g.arms.pick(5);g.fast(15);
   g.arms.fire=1;g.fast(2);g.arms.fire=0;
+  if(!kit.hits)log(diag());
   check(kit.hits&&kit.targets.some(t=>t.reset>0),'Gada knocks down straw target');
   for(const x of [3860,4140,4330]){
     h.place(x,0,1.57);g.fast(4);g.frame(0,.033);check(h.floor&&h.pos.y>28,'Ground '+x);
