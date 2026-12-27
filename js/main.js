@@ -71,11 +71,11 @@ import { Temple } from './temple.js';
 import { Ranch } from './ranch.js';
 
 const $ = i => document.getElementById(i), URLP = new URLSearchParams(location.search), rnd = (a, b) => a + Math.random() * (b - a);
-const save = { car: 'vandal', paint: {}, where: 'city', time: 'night', rain: 'auto', v: 5, gore: 'full', q: device.tier, steer: 'buttons', fps: '60', best: {}, cash: 0, pass: 0 };
+const save = { car: 'vandal', paint: {}, where: 'city', time: 'day', rain: 'auto', v: 5, gore: 'full', q: device.tier, steer: 'buttons', fps: '60', best: {}, cash: 0, pass: 0 };
 const HOURS = { day: 14.7, sunset: 17.35, night: 21.5 };
-const keep = () => { try { localStorage.setItem('blackpine1', JSON.stringify(save)); } catch { } };
-try { Object.assign(save, JSON.parse(localStorage.getItem('blackpine1') || '{}')); } catch { }
-if (JSON.parse(localStorage.getItem('blackpine1') || '{}').v !== 5) { save.v = 5; save.q = device.tier; save.rain = 'auto'; }
+const keep = () => { if (URLP.has('test')) return; try { localStorage.setItem('blackpine1', JSON.stringify(save)); } catch { } };
+if (!URLP.has('test')) try { Object.assign(save, JSON.parse(localStorage.getItem('blackpine1') || '{}')); } catch { }
+if (URLP.has('test') || JSON.parse(localStorage.getItem('blackpine1') || '{}').v !== 5) { save.v = 5; save.q = device.tier; save.rain = 'auto'; }
 if (save.v4 !== 1) { save.v4 = 1; save.steer = 'stick'; save.ui = null; } save.ui = { k: 1, o: .5, pos: {}, ...(save.ui || {}) }; if (save.v2 !== 2) { save.v2 = 2; save.half = false; } /* this version is lighter: find out again whether 60 frames work here */ if (URLP.get('q')) save.q = URLP.get('q');
 if (!QUALITY[save.q]) save.q = 'medium'; if (!CARS[save.car] || CARS[save.car].boat) save.car = 'vandal'; if (!['30', '60', 'max'].includes(save.fps)) save.fps = '60'; if (!HOURS[save.time]) save.time = 'night'; for (const k in CARS) { save.paint[k] = CARS[k].paints[save.paint[k]] ? save.paint[k] : 0; } for (const k of ['where', 'time', 'car', 'rain']) if (URLP.get(k) && (k !== 'time' || HOURS[URLP.get(k)]) && (k !== 'car' || CARS[URLP.get(k)])) save[k] = URLP.get(k); if (!save.pass && !URLP.has('test')) save.where = 'city'; save.cash = Math.max(0, Math.round(+save.cash || 0));
 const V = () => new THREE.Vector3(), t1 = V(), t2 = V(), t3 = V();
