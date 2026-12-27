@@ -41,8 +41,11 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 ### Blackpine National Park
 
 - **Ten places to find:** Painted Springs with geysers that throw you into the sky, Treetop Village on rope bridges, Windmill Fields, Bone Valley, Monkey Temple with a golden prize, Panda Grove, Acacia Camp, Red Arches, Frost Hollow under northern lights, and the Green Maze with a new prize every day. Silver Veil Falls and the family area Sunny Meadow are there as well.
-- **33 kinds of animals**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. They have real fur, drawn hair by hair when you come close. The groups graze, rest, sleep at night with one or two on watch, and hunt each other: they stalk, chase and feed.
-- **They ignore you, until you go supersonic.** You can walk right between them. Run at superhuman speed and every group within 260 meters attacks at once.
+- **Expanded park wildlife**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. They have real fur, drawn hair by hair when you come close. The groups graze, rest, sleep at night with one or two on watch, and hunt each other: they stalk, chase and feed.
+- **Ibis Reach Bird Sanctuary.** Open Animals on your map to find the wetland and ten snake habitats. Watch waterbirds along the bank and look for a barn owl after dusk.
+- **Approach slowly.** You can scatter a herd by sprinting or shooting. Only nearby predators can chase you. Watch for flanking packs and short cheetah sprints.
+- **Scavenging and decay.** Back away to watch vultures and hyenas feed. You can revisit the bones of animals and people during the same run. A new run clears the remains.
+- **Long daylight.** At normal speed you get 30 minutes of day and 6 minutes of night.
 - **Mountains you can climb.** Real eroded ranges surround the park, up to 791 meters. Walk up, and climb with hands and feet where the rock is too steep. Five more named summits have a cairn, a flag, a prize and a view over the lake to the city.
 - The barrier opens for people with the $1,000 park pass, which you buy once.
 
@@ -81,7 +84,7 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | ![Wolf, lion, tiger, bear, horse, deer, elephant, gorilla and zebra](docs/animals.jpg) | ![In the forest beside the park road](docs/forest.jpg) |
 | ![On the summit of Cloudcomb, with the lake and the city far below](docs/summit.jpg) | ![Climbing a rock face](docs/climb.jpg) |
 | ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) | ![The promenade and a coffee house](docs/promenade.jpg) |
-| ![Elephants with their young at a pond](docs/herd.jpg) | ![Elk, bison and horses attack after a supersonic run](docs/attack.jpg) |
+| ![Elephants with their young at a pond](docs/herd.jpg) | ![Elk, bison and horses in the park](docs/attack.jpg) |
 | ![The gate of Mirror Lake World](docs/lake-gate.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
 | ![Diving to the sunken ship](docs/dive.jpg) | ![A speedboat on the lake](docs/speedboat.jpg) |
 | ![Painted Springs](docs/springs.jpg) | ![Monkey Temple](docs/temple.jpg) |

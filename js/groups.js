@@ -1,13 +1,13 @@
 // The life of a group. Every herd, pack and troop has a place it calls home and does things together: grazing,
 // strolling to the next patch, lying down, sleeping while one stays awake, stalking, chasing and sharing a meal.
-// None of them minds the player. Only when somebody runs by at superhuman speed do they look up, and then all of them come at once.
+// Individual approach distance, fear and recovery are independent of herd hunts.
 import { clamp, lerp, smooth } from './lib.js';
 import { WATER } from './dims.js';
 import { ENV } from './env.js';
 const R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), TAU = Math.PI * 2, near = a => Math.atan2(Math.sin(a), Math.cos(a));
 const STAND = new Set(['elephant', 'tortoise', 'hippo']); // sleeps the way it stands
 const PAW = new Set(['wolf', 'bear', 'lion', 'lioness', 'cheetah', 'gorilla', 'monkey']);
-export const RANGE = 260, RAGE = 11;
+export const RANGE = 32, RAGE = 0;
 
 export class Groups {
   constructor(wild, KIND) { this.wild = wild; this.K = KIND; this.hunts = []; this.next = 8; this.rage = 0; this.t = 0; }
@@ -34,34 +34,66 @@ export class Groups {
   settle(a, act) { if (a.K.sitty && act === 'rest' && R() < a.K.sitty) { a.sits = 1; return; } if (STAND.has(a.kind) && !(a.kind === 'hippo' && a.pos.y > WATER)) { a.deep = act === 'sleep' ? 1 : 0; return; } a.laze = true; a.deep = act === 'sleep' ? 1 : R() < .3 ? 1 : 0; if (act !== 'sleep') a.flop = 0; }
 
   update(dt, me, near, cam, fwd) {
-    const W = this.wild; this.t += dt; if (near && me.foot && me.fast) { if (this.rage <= 0) this.call(me); this.rage = RAGE; } else this.rage = me.foot && near ? this.rage - dt : 0;
-    if ((this.next -= dt) < 0) { this.next = R(11, 24); this.plan(cam, fwd); }
+    const W = this.wild; this.t += dt; this.rage = 0;
+    if ((this.next -= dt) < 0) { this.next = R(6, 13); this.plan(cam, fwd); }
     for (const s of W.sites) { if (!s.on || !s.act || !s.on.length || s.kind === 'croc') continue; if (s.hunt || s.prey) continue; if (s.act === 'walk') { let q = 0, n = 0; for (const a of s.on) if (!a.dead && a.state === 'graze') { const c = Math.cos(s.hd), i = Math.sin(s.hd); q += Math.hypot(s.gx + i * a.su + c * a.sv - a.pos.x, s.gz + c * a.su - i * a.sv - a.pos.z); n++; } const k = this.K[s.kind].walk * .88 * (n ? 1 - smooth(2.2, 6, q / n) : 1), d = Math.hypot(s.tx - s.gx, s.tz - s.gz); const x = s.gx + Math.sin(s.hd) * k * dt, z = s.gz + Math.cos(s.hd) * k * dt; if (d < 1 || !this.fits(s, x, z)) s.at = 0; else { s.gx = x; s.gz = z; } } if ((s.at -= dt) < 0) this.choose(s); }
     for (let i = this.hunts.length; i--;) if (!this.hunt(this.hunts[i], dt)) this.end(this.hunts.splice(i, 1)[0]);
   }
-  // ---------- all of them, at once
-  call(me) { for (const a of this.wild.live) if (!a.dead && !a.K.dog && !a.ranch) a.react = R(.1, .75); }
-  /* one that is in the mood: returns true while it is after the player */
+  flee(a, x, z, shot) {
+    const heavy = a.K.mass > 550, agile = /hare|gazelle|monkey|ibex|springbok|chamois/.test(a.sort);
+    Object.assign(a, { state: 'flee', until: R(3, 6) + (shot ? 5 : 0),
+      fd: Math.atan2(a.pos.x - x, a.pos.z - z) + R(-.55,.55),
+      fear: 1, laze:false, sits:0, deep:0, down:0, freeze:0, react:undefined,
+      pace: a.temper * (heavy ? .64 : agile ? 1.07 : .92) });
+  }
+  alarm(victim, origin) {
+    for (const a of this.wild.live) {
+      if (a.dead || !a.active || a.ranch || a.K.dog) continue;
+      const together = victim.site && a.site === victim.site;
+      if (!together && Math.hypot(a.pos.x-victim.pos.x,a.pos.z-victim.pos.z) > (a.K.hunter ? 14 : 38)) continue;
+      if (a.K.croc) { a.dash=0; a.prey=null; a.bask=0; a.cool=18; a.retreat=7; continue; }
+      this.flee(a, origin.x, origin.z, true);
+    }
+  }
   roused(a, dt, me, d) {
-    if (this.rage <= 0 || a.K.dog || a.ranch) { if (a.state === 'charge') this.calm(a); return false; } if (a.state === 'charge') { if (d > RANGE * 1.25) { this.calm(a); return false; } return true; } if (d > RANGE) return false; if (a.K.croc && this.wild.w.grid(this.wild.w.H, me.x, me.z) > WATER + 3.4) return false;
+    const K = a.K, radius = (K.dare || 18) * a.temper * (me.fast ? .7 : .42);
+    a.restUntil ??= 0;
+    if (a.state === 'charge' && (!me.foot || d > radius*1.8 || this.t > a.giveUp || a.retreat > 0)) {
+      this.calm(a); a.restUntil = this.t + R(12,26);
+    }
+    if (!me.foot || a.ranch || K.dog || a.state === 'hunt' || a.state === 'flee' || a.eat > 0 || a.retreat > 0) return false;
+    if (!K.hunter || a.size < .76*(K.scale || 1)) {
+      const limit = Math.min(38, (K.see || 32) * (me.fast ? .72 : me.v > 3 ? .39 : .16)) * a.temper;
+      if (d < limit && a.state === 'graze' && a.sort !== 'tortoise') this.flee(a,me.x,me.z,false);
+      return false;
+    }
+    if (K.croc && this.wild.w.grid(this.wild.w.H, me.x, me.z) > WATER + 3.4) { if(a.state==='charge') this.calm(a); return false; }
+    if (a.state === 'charge') return true;
+    if (d > radius || this.t < a.restUntil || Math.abs(me.y-a.pos.y)>3 || a.site?.hunt) { a.react=undefined; return false; }
+    a.giveUp = this.t + (K.croc ? 3 : a.sort==='cheetah' ? 5 : 8)*a.temper;
     a.react = (a.react ?? R(.1, .7)) - dt; if (a.react > 0) return false; a.react = undefined; a.state = 'charge'; a.prey = null; a.eat = 0; a.laze = false; a.sits = 0; a.deep = 0; a.bask = 0; a.freeze = 0; a.down = 0; a.bitT = R(.1, .5); this.wild.hooks.cry(a); return true;
   }
   calm(a) { a.state = 'graze'; a.react = undefined; a.fd = null; a.done = true; a.roam = R(1, 4); a.alert = 0; const s = a.site; if (s?.on && s.act && !s.hunt && s.act !== 'walk') { let x = 0, z = 0, n = 0; for (const b of s.on) if (!b.dead) { x += b.pos.x; z += b.pos.z; n++; } if (n && Math.hypot(x / n - s.gx, z / n - s.gz) > 8) { s.gx = x / n; s.gz = z / n; s.act = ''; this.start(s, 'walk'); } } }
 
   // ---------- hunting: a stalk, a chase, and a meal or an empty stomach
   plan(cam, fwd) {
-    if (this.rage > 0 || this.hunts.length > 1) return; const W = this.wild, L = W.sites, hun = L.filter(s => s.on?.length && !s.hunt && s.kind !== 'croc' && !s.isle && s.hab !== 'home' && !(s.hc > this.t) && Math.hypot(s.gx - s.x, s.gz - s.z) < 110 && (this.K[s.kind].hunter || s.kind === 'fox' || s.kind === 'snowfox') && !(s.act === 'sleep' && R() < .5) && s.on.some(a => !a.dead && a.state === 'graze' && a.size > .75 * (a.K.scale || 1))); if (!hun.length) return; let best = null, bq = 1e9;
-    for (const h of hun) { const Kh = this.K[h.kind], small = !Kh.hunter; for (const p of L) { if (p === h || !p.on?.length || p.prey || p.hunt || p.isle || p.hab === 'home' || p.hc > this.t || Math.hypot(p.gx - p.x, p.gz - p.z) > 110) continue; const Kp = this.K[p.kind]; if (Kp.hunter || Kp.croc || Kp.wade || Kp.mesh === 'tortoise' || Kp.mesh === 'gorilla' || Kp.mass > (small ? 12 : Kh.mass > 100 ? 760 : 330) || (Kp.scale || 1) ** 3 * Kp.mass > (Kh.mass > 100 ? 900 : 380)) continue; const d = Math.hypot(h.gx - p.gx, h.gz - p.gz); if (d > 210) continue; const ex = p.gx - cam.x, ez = p.gz - cam.z, ed = Math.hypot(ex, ez), q = d * .5 + ed * .6 + (ex * fwd.x + ez * fwd.z > ed * .5 ? 0 : 60) + R(90); if (q < bq && !W.w.fenced?.(p.gx, p.gz)) { bq = q; best = [h, p]; } } }
-    if (!best) return; const [h, p] = best, prey = p.on.filter(a => !a.dead && a.state === 'graze'); if (!prey.length) return; /* the small and the slow */ prey.sort((a, b) => a.size / (a.K.scale || 1) * R(.8, 1.2) - b.size / (b.K.scale || 1) * R(.8, 1.2)); const H = { h, p, a: prey[0], st: 'stalk', t: R(20, 28) + Math.hypot(h.gx - p.gx, h.gz - p.gz) / 2.4, win: R() < .58 }; h.hunt = p.prey = H; for (const a of h.on) if (!a.dead && a.state === 'graze' && a.size > .75 * (a.K.scale || 1)) { a.state = 'hunt'; a.laze = false; a.sits = 0; a.deep = 0; a.down = 0; } this.hunts.push(H);
+    if (this.hunts.length > 1) return; const W = this.wild, L = W.sites, hun = L.filter(s => s.on?.length && !s.hunt && s.kind !== 'croc' && !s.isle && s.hab !== 'home' && !(s.hc > this.t) && Math.hypot(s.gx - s.x, s.gz - s.z) < 110 && (this.K[s.kind].hunter || s.kind === 'fox' || s.kind === 'snowfox') && !(s.act === 'sleep' && R() < .5) && s.on.some(a => !a.dead && a.state === 'graze' && a.size > .75 * (a.K.scale || 1))); if (!hun.length) return; let best = null, bq = 1e9;
+    for (const h of hun) { const Kh = this.K[h.kind], small = !Kh.hunter || Kh.mass < 15; for (const p of L) { if (p === h || !p.on?.length || p.prey || p.hunt || p.isle || p.hab === 'home' || p.hc > this.t || Math.hypot(p.gx - p.x, p.gz - p.z) > 110) continue; const Kp = this.K[p.kind]; if (Kp.hunter || /^(fox|snowfox|boar|monkey)$/.test(p.kind) || Kp.croc || Kp.wade || Kp.mesh === 'tortoise' || Kp.mesh === 'gorilla' || Kp.mass > (small ? 12 : Kh.mass > 100 ? 760 : 330) || (Kp.scale || 1) ** 3 * Kp.mass > (Kh.mass > 100 ? 900 : 380)) continue; const d = Math.hypot(h.gx - p.gx, h.gz - p.gz); if (d > 210) continue; const ex = p.gx - cam.x, ez = p.gz - cam.z, ed = Math.hypot(ex, ez), q = d * .5 + ed * .6 + (ex * fwd.x + ez * fwd.z > ed * .5 ? 0 : 60) + R(90); if (q < bq && !W.w.fenced?.(p.gx, p.gz)) { bq = q; best = [h, p]; } } }
+    if (!best) return; const [h, p] = best, prey = p.on.filter(a => !a.dead && a.state === 'graze' && !a.K.hunter && a.K.mass <= (this.K[h.kind].mass > 100 ? 760 : this.K[h.kind].hunter && this.K[h.kind].mass>=15 ? 330 : 12)); if (!prey.length) return; /* the small and the slow */ prey.sort((a, b) => a.size / (a.K.scale || 1) * R(.8, 1.2) - b.size / (b.K.scale || 1) * R(.8, 1.2)); const H = { h, p, a: prey[0], st: 'stalk', t: R(20, 28) + Math.hypot(h.gx - p.gx, h.gz - p.gz) / 2.4, win: R() < .58 }; h.hunt = p.prey = H; for (const a of h.on) if (!a.dead && a.state === 'graze' && a.size > .75 * (a.K.scale || 1)) { a.state = 'hunt'; a.laze = false; a.sits = 0; a.deep = 0; a.down = 0; } this.hunts.push(H);
   }
   hunt(H, dt) {
-    const { h, p } = H, W = this.wild; if (!h.on || !p.on || !h.on.length || this.rage > 0) return false; const P = H.a, M = h.on.filter(a => !a.dead && a.state === 'hunt'); if (!M.length) return false; H.t -= dt; let mx = 0, mz = 0, bd = 1e9; for (const a of M) { mx += a.pos.x; mz += a.pos.z; bd = Math.min(bd, Math.hypot(a.pos.x - P.center.x, a.pos.z - P.center.z)); } mx /= M.length; mz /= M.length; h.gx = mx; h.gz = mz;
+    const { h, p } = H, W = this.wild; if (!h.on || !p.on || !h.on.length || !H.a.active || H.a.site !== p) return false; const P = H.a, M = h.on.filter(a => !a.dead && a.state === 'hunt'); if (!M.length) return false; H.t -= dt; let mx = 0, mz = 0, bd = 1e9; for (const a of M) { mx += a.pos.x; mz += a.pos.z; bd = Math.min(bd, Math.hypot(a.pos.x - P.center.x, a.pos.z - P.center.z)); } mx /= M.length; mz /= M.length; h.gx = mx; h.gz = mz;
     if (H.st === 'stalk') { if (P.dead || !P.active || H.t < 0) return false; const a0 = Math.atan2(mx - P.pos.x, mz - P.pos.z); M.forEach((a, i) => { const t = a0 + (i - (M.length - 1) / 2) * Math.min(.5, 1.9 / M.length), d = Math.max(5, bd - 9); a.hx = P.pos.x + Math.sin(t) * d; a.hz = P.pos.z + Math.cos(t) * d; a.low = 1; a.pace = this.K[h.kind].walk * (bd > 60 ? 2.6 : bd > 38 ? 1.5 : .95); });
       if (bd < (this.K[h.kind].run > 18 ? 30 : 17)) { H.st = 'chase'; H.t = R(9, 13); const f = Math.atan2(p.gx - mx, p.gz - mz) + R(-.3, .3); p.fd = f; for (const a of p.on) if (!a.dead && a.state === 'graze') { a.state = 'flee'; a.until = R(8, 12); a.fd = f + R(-.12, .12); a.fear = 1; a.laze = false; a.sits = 0; a.deep = 0; a.pace = a === P ? H.win ? .74 : 1.05 : 1; } if (P.far < 130) W.hooks.cry(M[0]); } return true; }
-    if (H.st === 'chase') { if (!P.active || H.t < 0 || P.dead && H.by !== 1) return false; for (const a of M) { const d = Math.hypot(P.center.x - a.pos.x, P.center.z - a.pos.z), t = clamp(d / 24, 0, .8); a.hx = P.center.x + P.vel.x * t; a.hz = P.center.z + P.vel.z * t; a.low = 0; a.pace = a.K.run * (H.win ? 1.06 : .97); if (d < 1.15 * a.size + P.K.L * P.size * .55 && !P.dead) { const v = { x: (P.center.x - a.pos.x) / d, y: 0, z: (P.center.z - a.pos.z) / d }; H.by = 1; W.fell(P, v); if (a.far < 130) W.hooks.cry(a); H.st = 'feed'; H.t = R(45, 80); h.on.forEach((b, i) => { b.gi = i; b.ring = i / h.on.length * TAU + R(-.2, .2); }); } } let x = 0, z = 0, n = 0; for (const a of p.on) if (!a.dead) { x += a.pos.x; z += a.pos.z; n++; } if (n) { p.gx = x / n; p.gz = z / n; } return true; }
+    if (H.st === 'chase') { if (!P.active || H.t < 0 || P.dead && H.by !== 1) return false; for (const a of M) { const d = Math.hypot(P.center.x - a.pos.x, P.center.z - a.pos.z), t = clamp(d / 24, 0, .8); const pack = /^(wolf|whitewolf|dhole|hyena|lion|lioness)$/.test(a.sort);
+      const side = pack && M.length>1 && d>6 ? (M.indexOf(a)-(M.length-1)*.5)*Math.min(.45,d*.02) : 0;
+      const lead = a.sort==='cheetah' ? t*1.35 : t;
+      a.hx = P.center.x + P.vel.x*lead - P.vel.z*side;
+      a.hz = P.center.z + P.vel.z*lead + P.vel.x*side;
+      a.low=0; a.pace=a.K.run*a.temper*(a.sort==='cheetah' && H.t<4 ? .58 : H.win ? 1.06 : .97); if (d < 1.15 * a.size + P.K.L * P.size * .55 && !P.dead) { const v = { x: (P.center.x - a.pos.x) / d, y: 0, z: (P.center.z - a.pos.z) / d }; H.by = 1; W.fell(P, v); if (a.far < 130) W.hooks.cry(a); H.st = 'feed'; H.t = R(45, 80); h.on.forEach((b, i) => { b.gi = i; b.ring = i / h.on.length * TAU + R(-.2, .2); }); } } let x = 0, z = 0, n = 0; for (const a of p.on) if (!a.dead) { x += a.pos.x; z += a.pos.z; n++; } if (n) { p.gx = x / n; p.gz = z / n; } return true; }
     /* the meal: everyone finds a place around it */ if (!P.dead || H.t < 0 || !P.active) return false; for (const a of h.on) if (!a.dead && a.state === 'graze') a.state = 'hunt'; for (const a of M) { const r = P.K.L * P.size * .5 + a.K.nose[2] * a.size * .92; a.hx = P.center.x + Math.sin(a.ring ??= R(TAU)) * r; a.hz = P.center.z + Math.cos(a.ring) * r; a.low = 0; a.pace = a.K.walk * 1.6; const d = Math.hypot(a.hx - a.pos.x, a.hz - a.pos.z); if (d < .5) { a.eat = 1; a.pace = 0; a.hx = P.center.x; a.hz = P.center.z; } } return true;
   }
-  end(H) { const { h, p } = H; h.hc = this.t + R(70, 140); p.hc = this.t + R(60, 120); h.hunt = null; p.prey = null; for (const s of [h, p]) { if (!s.on) continue; let x = 0, z = 0, n = 0; for (const a of s.on) { a.low = 0; a.pace = undefined; a.ring = undefined; if (a.dead) continue; if (a.state === 'hunt') a.state = 'graze'; x += a.pos.x; z += a.pos.z; n++; } if (!n) continue; s.gx = x / n; s.gz = z / n; s.act = ''; if (this.rage <= 0) this.start(s, s === h ? H.st === 'feed' ? 'sleep' : 'rest' : 'graze'); else s.act = 'graze'; } }
+  end(H) { const { h, p } = H; h.hc = this.t + R(70, 140); p.hc = this.t + R(60, 120); h.hunt = null; p.prey = null; for (const s of [h, p]) { if (!s.on) continue; let x = 0, z = 0, n = 0; for (const a of s.on) { a.low = 0; if(a.state!=='flee') a.pace = undefined; a.ring = undefined; if (a.dead) continue; if (a.state === 'hunt') a.state = 'graze'; x += a.pos.x; z += a.pos.z; n++; } if (!n) continue; s.gx = x / n; s.gz = z / n; s.act = ''; if (this.rage <= 0) this.start(s, s === h ? H.st === 'feed' ? 'sleep' : 'rest' : 'graze'); else s.act = 'graze'; } }
 
   // ---------- what one animal does while its group does something: [speed, direction]
   member(a, dt, me, d) {

@@ -43,9 +43,10 @@ export class Flora {
     for (let z = -half; z < half; z += st)for (let x = -half; x < half; x += st) {
       const X = x + (r() - .5) * st * .95, Z = z + (r() - .5) * st * .95, D = w.grid(w.D, X, Z), a = r(), b = r(), c = r(), h1 = r(); if (D < HW + 4.6 || this.clear(X, Z)) continue; if (D < 26 && X > 480 && Z < 60) { const o = w.road(X, Z); if (o.link && Math.abs(o.off - w.stream(o.l)) < 5.5) continue; }
       const f = w.grid(w.F, X, Z), h = w.grid(w.H, X, Z); if (h < WATER + 1) continue;
-      let p = f * f * .40; if (D < 60) p = Math.max(p, .16 * smooth(.25, .6, vnoise(X * .02 + 5, Z * .02))) * 1.25; if (f < .1) p = Math.max(p, .006); if (a > p) continue;
+      const jungle = X > 150 && Z > -600 && Z < 40 && h < WATER + 62;
+      let p = f * f * (jungle ? (this.q.name === 'low' ? .54 : .72) : .40); if (D < 60) p = Math.max(p, .16 * smooth(.25, .6, vnoise(X * .02 + 5, Z * .02))) * 1.25; if (f < .1) p = Math.max(p, .006); if (a > p) continue;
       const g = fbm(X * .008 + 90, Z * .008 + 30, 3), low = smooth(60, 34, h); let t, H;
-      if (g > .565 && h < 95) { t = id(b < .5 ? 'aspenA' : 'aspenB'); H = 13 + h1 * 7; } else if (g < .40 && b < .62 * low + .08) { t = id(b < .28 ? 'ash' : 'oak'); H = 12 + h1 * 6; } else { t = pines[(c * 4) | 0]; H = 15 + h1 * h1 * 17; if (c * 97 % 1 < .12) H *= .45; }
+      if (jungle && b < .8) { t = id(c < .5 ? 'oak' : 'ash'); H = 9 + h1 * 14; } else if (g > .565 && h < 95) { t = id(b < .5 ? 'aspenA' : 'aspenB'); H = 13 + h1 * 7; } else if (g < .40 && b < .62 * low + .08) { t = id(b < .28 ? 'ash' : 'oak'); H = 12 + h1 * 6; } else { t = pines[(c * 4) | 0]; H = 15 + h1 * h1 * 17; if (c * 97 % 1 < .12) H *= .45; }
       const T = { x: X, y: h - .25, z: Z, t, H, a: b * 6.283, r: H * (t < 4 ? .021 : .016) + .06, i: P.length }; P.push(T); const k = this.key(X, Z); let l = this.hash.get(k); if (!l) this.hash.set(k, l = []); l.push(T);
     }
   }
@@ -95,7 +96,7 @@ export class Flora {
       const D = w.grid(w.D, x, z), h = w.grid(w.H, x, z), f = w.grid(w.F, x, z), c = r(), u = r(); if (D < HW + 2 || h < WATER - .3 || this.clear(x, z)) continue; const o = { x, y: h, z, a: u * 6.28, s: 1 };
       if (h < WATER + 1.4) { if (c < .35) { o.s = .25 + r() * .5; rock.push(o); } continue; }
       if (c < .012 && D > HW + 3) { o.s = .28 + r() ** 3 * 1.5; if (D < 14) o.s = Math.min(o.s, .5); o.y -= .25 * o.s; rock.push(o); } else if (c < .020 && f > .3 && D > 12) { o.s = .7 + r() * .7; log.push(o); }
-      else if (f > .12 && c < .14 + f * .36) { o.s = .75 + r() * .9; fern.push(o); } else if (c > .90 && D > HW + 3.2) { o.s = 1.3 + r() * 1.7; bush.push(o); }
+      else if (f > .12 && c < .14 + f * (x > 150 && z > -600 && z < 40 ? .60 : .36)) { o.s = .75 + r() * .9; fern.push(o); } else if (c > .90 && D > HW + 3.2) { o.s = 1.3 + r() * 1.7; bush.push(o); }
     }
     if (w.peaks) for (let k = 0, n = 0; k < 9000 && n < 760; k++) { const x = (r() * 2 - 1) * 1430, z = (r() * 2 - 1) * 1430; if (Math.max(Math.abs(x), Math.abs(z)) < 1034 || x > 960) continue; if (w.trail?.clear(x, z, 9)) continue; const h = w.peaks.at(x, z); if (h < 60 || h > 330 || w.peaks.forest(x, z) > .6) continue; n++; const s = .5 + r() ** 3 * 2.4; rock.push({ x, y: h - .3 * s, z, a: r() * 6.28, s }); }
     this.rocks = rock; const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
