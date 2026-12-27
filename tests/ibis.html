@@ -75,6 +75,37 @@ async function run(){
     if(lvl===6)check(cops.response.air[1]?.m.root.visible&&cops.units.some(u=>u.role==='army'),'Army convoy and second helicopter');
   }
   cops.clear();g.fast(2);check(!cops.units.length&&cops.response.air.every(a=>!a.m.root.visible),'Stand down');
+  const coast=g.passage;
+  g.sky.set(11);
+  const code=k=>w.document.querySelectorAll('#codel button').forEach(b=>{if(b.firstElementChild.textContent===k)b.click()});
+  h.place(1620,0,0);code('BOARD');g.fast(2);check(h.rolling===11,'Skateboard');
+  code('SCOOT');g.fast(2);check(h.rolling===14&&!g.codes.on.BOARD,'Kick scooter');
+  code('SCOOT');code('JESUS');
+  h.place(2590,0,1.57,26.8);g.fast(4);
+  check(!h.swim&&h.floor&&Math.abs(h.pos.y-26.8)<.1,'Walk on sea');
+  check(!coast.box.hidden&&coast.bar.value>0,'Passage progress');
+  code('JETPACK');h.place(2890,0,1.57,51);g.fast(3);
+  check(h.jet&&h.pos.y>48&&coast.bar.value>.45,'Air crossing');
+  const land=await coast.load();
+  check(land&&land.stands.length===8&&land.vendors.length>80,'Loaded four markets and stands');
+  const count=g.phys.colliders.len();await coast.load();
+  check(g.phys.colliders.len()===count,'No duplicate colliders');
+  code('JETPACK');h.place(3609,0,1.57);g.S.cy=1.57;g.fast(5);g.frame(0,.033);
+  check(coast.arrived&&!h.rolling&&land.root.visible&&h.pos.y>28,'Landfall');
+  check(w.document.getElementById('map').style.visibility==='hidden','Uncharted coast');
+  for(const [x,z,k] of land.stands.slice(0,2)){
+    h.place(x,z,1.57);g.fast(2);coast.offer().do();g.fast(3);g.frame(0,.033);
+    check(coast.kind===k,'Local ride '+k);
+    coast.offer().do();g.fast(2);
+  }
+  for(const x of [3860,4140,4330]){
+    h.place(x,0,1.57);g.fast(4);g.frame(0,.033);check(h.floor&&h.pos.y>28,'Ground '+x);
+  }
+  h.place(2950,0,-1.57,26.8);g.fast(3);check(!coast.box.hidden,'Westbound crossing');
+  h.place(2180,0,-1.57);g.fast(4);check(!land.root.visible&&coast.box.hidden,'Return home');
+  code('JESUS');check(!h.waterWalk,'Restore swimming');
+  h.place(3580,0,1.57);g.S.cy=1.57;g.S.cp=-.14;g.fast(3);g.frame(0,.033);
+  check(!g.R.getContext().isContextLost(),'Rendered market');
   log('COMPLETE');
 }
 run().catch(e=>log('FAIL · '+e.stack));

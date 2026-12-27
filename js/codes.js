@@ -1,7 +1,10 @@
 // Words that change the game. Type one while playing, or press it in the list.
 // Several letters are also game keys, so once two letters match a word the key's own job waits half a second.
 export const CODES = [
-  { w: 'SWING', g: 'You', t: 'Become Halyard and cross the city on cables' }, { w: 'BOUNCE', g: 'You', t: 'Jump six meters high' }, { w: 'JETPACK', g: 'You', t: 'Hold Space to fly on foot', p: 'Hold Jump to fly on foot' }, { w: 'ARMOR', g: 'You', t: 'Nothing hurts you or your vehicle' },
+  { w: 'SWING', g: 'You', t: 'Become Halyard and cross the city on cables' }, { w: 'BOUNCE', g: 'You', t: 'Jump six meters high' }, { w: 'JESUS', g: 'You', t: 'Walk and sprint over the lake and sea' },
+  { w: 'BOARD', g: 'You', t: 'Ride a skateboard on city streets' },
+  { w: 'SCOOT', g: 'You', t: 'Ride a two-wheel kick scooter in town' },
+  { w: 'JETPACK', g: 'You', t: 'Hold Space to fly on foot', p: 'Hold Jump to fly on foot' }, { w: 'ARMOR', g: 'You', t: 'Nothing hurts you or your vehicle' },
   { w: 'ARSENAL', g: 'Guns', t: 'Draw your guns', once: 1 }, { w: 'BANG', g: 'Guns', t: 'Every bullet explodes' },
   { w: 'SKYWARD', g: 'Vehicles', t: 'Vehicles fly. Hold Space to rise', p: 'Vehicles fly. Hold Drift to rise' }, { w: 'ZOOM', g: 'Vehicles', t: 'Nitro never runs out' }, { w: 'VALET', g: 'Vehicles', t: 'A random vehicle is delivered to you', once: 1 }, { w: 'CHOPPER', g: 'Vehicles', t: 'A helicopter is delivered to you', once: 1 }, { w: 'OVERHAUL', g: 'Vehicles', t: 'Repair your vehicle on the spot', once: 1 }, { w: 'BULLION', g: 'Vehicles', t: 'Paint your vehicle gold', once: 1 },
   { w: 'LAWLESS', g: 'Police', t: 'The police look away' }, { w: 'WARRANT', g: 'Police', t: 'Full wanted level, right now', once: 1 },
