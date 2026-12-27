@@ -21,7 +21,7 @@ import { Reserve } from './reserve.js';
 import { Wings } from './wings.js';
 import { Property } from './property.js';
 import { Response } from './response.js';
-import { Passage } from './passage.js?v=28ff103a';
+import { Passage } from './passage.js?v=7fdc2391';
 import { Civic } from './civic.js';
 import { Missions } from './missions.js';
 import { FX } from './fx.js';
@@ -284,7 +284,7 @@ async function boot() {
 
   // ---- input
   const wake = f => { if (S.foot) f(); else hint('Get out of the vehicle first', 1.8); };
-  const passage = new Passage(scene,hero,RAPIER,phys,device.phone||save.q==='low',hint);
+  const passage = new Passage(scene,hero,RAPIER,phys,device.phone||save.q==='low',hint,D.T);
   const codes = new Codes({ $, chime: () => snd.chime(2), say: (c, on) => pop(c.w, c.once || on ? c.p && document.body.classList.contains('touch') ? c.p : c.t : 'Off'), fx: {
     SWING: on => { if (on) { codes.off('JETPACK'); if (!S.foot) hint('Get out of the vehicle and you are Halyard', 3); } else swing.leave(); }, BOUNCE: on => { hero.big = on ? 2.4 : 1; }, JESUS: on => { hero.waterWalk=on; if(on)hero.deepen(false); }, BOARD: on => {if(on)codes.off('SCOOT')}, SCOOT: on => {if(on)codes.off('BOARD')}, JETPACK: on => { if (on) codes.off('SWING'); hero.jet = on; }, ARMOR: on => { combat.god = on; }, ARSENAL: () => { if (!arms.out) armsKey(); }, BANG: on => { combat.boomy = on; if (on && !arms.out && !cine.on) armsKey(); },
     SKYWARD: on => { S.sky = on; if (on && !S.foot) hint(`Hold ${document.body.classList.contains('touch') ? 'Drift' : 'Space'} to rise. Steer and drive as usual. Let go to come down.`, 4); }, ZOOM: on => { S.zoom = on; }, VALET: () => valet(), CHOPPER: () => valet('kestrel'), OVERHAUL: () => { car.model.clean(); S.hp = 100; car.alive = true; S.overT = 0; }, BULLION: () => { car.model.paint('#e0a326'); },

@@ -62,6 +62,17 @@ export function facade(T) {
           fR=mix(fR,.41,trimLine);
           fN=normalize(mix(fN,N+vec3(n3(vec3(rid*3.,sd))-.5,(n3(vec3(rid*5.,sd+2.))-.5)*.7,n3(vec3(rid*7.,sd+7.))-.5)*.022,gl));}
         c*=mix(.62,1.,smoothstep(0.,5.,u.y+(st==5?0.:9.)));}
+      // Streaks below window edges and grime concentrated at street height.
+      if(ds<95.&&abs(N.y)<.45&&st!=8&&st!=9){
+        float runoff=n3(vec3(u.x*4.1,u.y*.29,sd+15.));
+        float soot=(1.-smoothstep(.04,2.8,abs(vWp.y-30.)))*(.26+.32*grime);
+        float dirtMask=(1.-gl)*near*clamp(soot+.142*smoothstep(.47,.82,runoff),0.,.52);
+        c*=1.-dirtMask*vec3(.76,.84,.94);
+        fR=clamp(fR+dirtMask*.16,0.,1.);
+        float panel=hh(floor(u/vec2(2.8,3.24))+sd);
+        fR+=gl*(.009+.034*panel);
+        fEm*=1.-gl*.135*panel;
+      }
       float wetWall=uWet*(1.-gl)*(.24+.44*grime)*clamp(1.-abs(N.y),0.,1.);
       fR=mix(fR,.28,wetWall);c*=1.-wetWall*.23;
       diffuseColor.rgb=c;`)
@@ -99,6 +110,11 @@ export function ground(T, mir) {
       else if(k==2){vec3 g=mix(texture2D(tG,p*.31).rgb,texture2D(tG,p.yx*.07).rgb,.5);c=mix(vec3(.075,.135,.025),vec3(.17,.20,.05),nz)*(.35+2.*g.g);gW=0.;vec2 q=p;float pth=min(abs(sin(p.x*.055)*13.+p.y-180.),abs(p.x-1550.+sin(p.y*.09)*6.));if(p.y>120.&&p.y<240.)c=mix(texture2D(tV,p*.4).rgb*vec3(.85,.76,.62),c,smoothstep(1.5,1.9,pth+nf*.3));}
       else if(k==4){float r=.5+.5*sin(p.x*3.+n3(vec3(p*.6,1.))*7.);c=mix(vec3(.50,.40,.265),vec3(.60,.50,.35),nz)*(.86+.12*r*(1.-smoothstep(10.,40.,ds))+.06*nh);float w=smoothstep(${(CY - 1.9).toFixed(1)},${(CY - 3).toFixed(1)},vWp.y);c*=1.-.45*w;gR=mix(.95,.35,w);gW=0.;}
       else{float pl=fract(p.y/.22);c=vec3(.36,.25,.16)*(.6+.6*n3(vec3(floor(p.y/.22),p.x*.7,1.)))*(1.-.6*ln(min(pl,1.-pl),.04,e*3.));gR=.8;gW=uWet*.3;}
+      if(k==0&&ds<48.){
+        float gritMask=(1.-smoothstep(12.,48.,ds))*smoothstep(.43,.79,nh);
+        c*=1.+gritMask*(.54*nf-.31);
+        gR=clamp(gR+.14*gritMask,0.,1.);
+      }
       c*=mix(1.,.55,gW*.7);gR=mix(gR,.07,gW*gW);gN=normalize(mix(gN,vec3(0.,0.,1.),gW*.85));if(uRain>.02&&ds<34.&&vWn.y>.5)gN.xy+=rip(p)*uRain*(.25+gW)*.75*(1.-ds/34.);diffuseColor.rgb*=c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', '{vec3 wn=normalize(vWn);if(wn.y>.5)wn=normalize(vec3(gN.x*.7,max(gN.z,.3),-gN.y*.7)+wn*.6);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}')
       .replace('#include <opaque_fragment>', `if(mrK>.5&&gW>.02&&vWn.y>.5){vec2 mu=vMr.xy/vMr.w;vec2 j=gN.xy*.022+(vec2(n3(vec3(p*2.3,1.)),n3(vec3(p*2.3,9.)))-.5)*.007*(1.5-gW);vec3 R=vec3(0.);float ws=0.;for(int i=-3;i<=3;i++){float o=float(i);float w=exp(-o*o*.18);R+=min(texture2D(mrT,mu+j+vec2(0.,o*.011*(1.35-gW))).rgb,vec3(14.))*w;ws+=w;}R/=ws;float fr=.045+.955*pow(1.-clamp(normalize(vViewPosition).y*0.+abs(normalize(cameraPosition-vWp).y),0.,1.),4.2);outgoingLight=mix(outgoingLight,R*vec3(.95,.97,1.),clamp(fr*gW*1.25+.05*gW,0.,.85));}

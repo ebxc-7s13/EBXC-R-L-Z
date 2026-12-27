@@ -79,11 +79,13 @@ export function buildCar(kind, pack, paintHex) {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vR;uniform vec4 hits[8];uniform float dirt,stripe;float vBl;${GLSL_NOISE}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
         ${stripe ? 'if(stripe>.5&&vR.y>.62&&!(vR.z>-1.66&&vR.z<-.72&&false)){float sx=abs(vR.x);float st=smoothstep(.095,.100,sx)-smoothstep(.235,.24,sx);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.72,.55),st);}' : ''}
+        float grazing=1.-abs(dot(normalize(vViewPosition),normalize(vNormal)));
+        diffuseColor.rgb*=mix(vec3(.97),vec3(1.14,1.18,1.21),grazing*grazing);
         vBl=0.;float bn=n3(vR*11.)*.5+n3(vR*vec3(34.,34.,9.))*.35+n3(vR*90.)*.15;
         for(int i=0;i<8;i++){float r=hits[i].w;if(r>0.){vec3 d=vR-hits[i].xyz;d.z*=d.z<0.?.42:1.;vBl=max(vBl,smoothstep(1.02,.55,length(d)/r+(bn-.5)*1.7));}}
         float dt=clamp((.62-vR.y)*1.7,0.,1.)*(.35+n3(vR*5.))*dirt;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.11,.07),clamp(dt,0.,.85));
         diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.004,.003),vec3(.07,.001,.001),bn),vBl);`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.9,clamp(dt,0.,1.)),.16,vBl);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.9,clamp(dt,0.,1.)),.16,vBl);float beads=smoothstep(.56,.84,bn)*uRain;roughnessFactor=mix(roughnessFactor,.12,uWet*.36+beads*.39);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=(1.-vBl)*(1.-clamp(dt,0.,1.));')
         .replace('#include <opaque_fragment>', 'diffuseColor.a=max(diffuseColor.a,vBl);\n#include <opaque_fragment>');
     }; m.customProgramCacheKey = () => 'bloody' + (stripe ? 1 : 0); return m;

@@ -1,10 +1,11 @@
 import * as T from 'three';
+import { shade } from './shadows.js';
 import { G } from './vehicle.js';
 
 // All approach distances use the actual eastward displacement, including during flight.
 export class Passage {
-  constructor(scene,hero,RP,phys,low,hint){
-    Object.assign(this,{scene,hero,RP,phys,low,hint});
+  constructor(scene,hero,RP,phys,low,hint,textures){
+    Object.assign(this,{scene,hero,RP,phys,low,hint,textures});
     const box=this.box=document.createElement('div');
     box.style.cssText='position:fixed;top:15%;left:50%;transform:translateX(-50%);width:min(72vw,370px);padding:12px 18px;background:#092125e8;border-radius:10px;color:#fff;font:600 13px system-ui;z-index:20;pointer-events:none';
     this.label=document.createElement('div');
@@ -15,14 +16,14 @@ export class Passage {
   }
   load(){
     if(this.pending)return this.pending;
-    this.pending=import('./delta.js?v=28ff103a').then(async m=>{
-      const land=await m.build(this.low);
+    this.pending=import('./delta.js?v=7fdc2391').then(async m=>{
+      const land=await m.build(this.low,this.textures);
       const colliders=[];
       try{
         for(const [x,y,z,w,h,d] of land.walls)
           colliders.push(this.phys.createCollider(this.RP.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(x,y,z).setCollisionGroups(G.world)));
       }catch(err){for(const c of colliders)this.phys.removeCollider(c,true);throw err}
-      this.land=land;this.scene.add(land.root);this.hero.w.coast=m.height;this.hero.eastLimit=4460;
+      this.land=land;this.scene.add(land.root,land.scenery);this.hero.w.coast=m.height;this.hero.eastLimit=4460;
       return land;
     }).catch(err=>{
       console.error(err);this.failed=true;this.pending=null;
@@ -52,7 +53,7 @@ export class Passage {
           part(new T.BoxGeometry(.55,.05,.05),0x222732,0,1.16,.36);
         }
       }
-      this.models[kind]=group;this.scene.add(group);
+      group.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});this.models[kind]=group;this.scene.add(group);
     }
     this.gears=this.models[kind];this.gears.visible=true;
   }
@@ -67,7 +68,9 @@ export class Passage {
       this.box.hidden=false;
     }else this.box.hidden=true;
     if(this.land){
-      this.land.root.visible=x>2950;
+      const visible=x>2950;
+      if(this.land.scenery.visible!==visible)shade.dirty=true;
+      this.land.root.visible=this.land.scenery.visible=visible;
       if(x>2950)this.land.update(dt,p,night);
       if(x>3470&&this.hero.w.height(x,p.z)>27&&!this.arrived){this.arrived=true;this.hint('INDIA  •  Kadalapuram     /     Return west across the sea',6)}
       if(x<2300)this.arrived=false;

@@ -1,5 +1,6 @@
 // A fictional Telugu coast. Geometry is assembled once, away from startup.
 import * as T from 'three';
+import { surfaces,canopy,cutMetal } from './coastlight.js?v=7fdc2391';
 const Y=28.4, TAU=Math.PI*2, sin=Math.sin, cos=Math.cos;
 const width=x=>Math.min(425,45+(x-3480)*.62)+12*sin(x*.039)+8*sin(x*.105);
 export function height(x,z){
@@ -9,6 +10,7 @@ export function height(x,z){
 const cube=new T.BoxGeometry(), ball=new T.SphereGeometry(.5,8,5),
   drum=new T.CylinderGeometry(.5,.5,1,9), skirt=new T.CylinderGeometry(.32,.5,1,10),
   tire=new T.TorusGeometry(.43,.07,5,14);
+const steel=cutMetal();
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.84});
 const tmp=new T.Object3D(),ink=new T.Color();
 class Batch {
@@ -23,6 +25,27 @@ class Batch {
       this.c.push(ink.r,ink.g,ink.b);
     }
     for(const j of g.index.array)this.i.push(base+j);
+  }
+  // Horizontal sections, with tapered folds along the warp of the cloth.
+  form(rows,color,pleats=0,n=24){
+    const first=this.p.length/3;
+    ink.set(color);
+    for(let i=0;i<rows.length;i++){
+      const [y,w,d,z=0]=rows[i],lo=rows[Math.max(0,i-1)],hi=rows[Math.min(rows.length-1,i+1)];
+      for(let j=0;j<n;j++){
+        const a=j*TAU/n,u=sin(a),v=cos(a),wave=pleats?sin(pleats*a+.85*y):0;
+        const scale=1+.046*wave;
+        this.p.push(w*u*scale,y,z+d*v*scale);
+        const slope=((lo[1]-hi[1])*u*u+(lo[2]-hi[2])*v*v+((lo[3]||0)-(hi[3]||0))*v)/Math.max(.004,hi[0]-lo[0]);
+        const r=pleats ? .17*cos(a*pleats+.85*y):0;
+        const N=new T.Vector3(u-r*v,slope,v+r*u).normalize();this.n.push(N.x,N.y,N.z);
+        const shade=.94+.085*wave;this.c.push(ink.r*shade,ink.g*shade,ink.b*shade);
+        if(i){
+          const k=first+(i-1)*n+j,l=first+(i-1)*n+(j+1)%n;
+          this.i.push(k,l,k+n,l,l+n,k+n);
+        }
+      }
+    }
   }
   box(...a){this.put(cube,...a)}
   orb(...a){this.put(ball,...a)}
@@ -156,7 +179,9 @@ function animal(k){
   }
   return b.mesh();
 }
-export async function build(low){
+export async function build(low,textures){
+  const masonry=surfaces(textures,low),scenery=new T.Group(),branches=[],lamps=new Batch();
+  scenery.name='INDIA • buildings and canopy';scenery.userData.still=true;scenery.visible=false;
   let seed=721;
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),pick=a=>a[Math.floor(rand()*a.length)];
   const root=new T.Group(),walls=[],stands=[],pools=[],signs=[],wet=new Batch();
@@ -176,7 +201,7 @@ export async function build(low){
     colors.push(ink.r,ink.g,ink.b);
   }
   ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals();
-  const land=new T.Mesh(ground,paint);land.receiveShadow=true;root.add(land);
+  const land=new T.Mesh(ground,masonry);land.receiveShadow=true;scenery.add(land);
   const pause=()=>new Promise(r=>setTimeout(r,0));
   const names=['కూరగాయలు • VEGETABLES','పూల మార్కెట్ • FLOWERS','చాయ్ • TEA','మెడికల్స్ • PHARMACY','వస్త్రాలు • TEXTILES','కిరాణా • STORES','సినిమా • TONIGHT','బండి • CART STAND','కడలిపురం • KADALAPURAM','రేవు • REVU','పల్లె • PALLE','సైకిల్ • CYCLES','రిక్షా • RICKSHAW'];
   function board(x,y,z,id,w=5,h=.85,side=1){
@@ -197,6 +222,12 @@ export async function build(low){
       }else{
         for(const s of [-1,1])b.box(x,h+.92,z+2.91*s,w+.77,.22,6.45,0x9d472c,.27*s);
       }
+      // A terracotta ridge, stepped render bands and downpipes.
+      b.cyl(x,h+1.8,z,.26,w+.92,.26,0x87351f,0,0,Math.PI/2);
+      for(const s of [-1,1]){
+        b.box(x,h+.1,z+5.82*s,w+.7,.17,.24,0x523323);
+        b.cyl(x+s*(w/2-.22),h*.5,z-side*5.81,.119,h,.119,0x634d39);
+      }
       // Awnings and window hoods cast narrow bands of shade on the plaster.
       const front=z-side*5.54;
       b.box(x,.22,front,w,.44,.11,0x665848);
@@ -205,6 +236,8 @@ export async function build(low){
         b.box(x,f*3.28+2.94,front-side*.42,w+.2,.17,1.35,cream);
         for(const dx of [-3.5,0,3.5]){
           b.box(x+dx,1.44+f*3.28,front,2.29,f?1.51:2.66,.16,f?blue:0x53585b);
+          b.box(x+dx,1.43+f*3.28,front-side*.12,.077,f?1.54:2.68,.091,0x3e2e24);
+          b.box(x+dx,.64+f*3.28,front-side*.18,2.52,.12,.41,cream);
           for(let n=-1;n<2;n++)b.box(x+dx,1.45+f*3.28+n*.47,front-side*.11,2.31,.049,.05,0xb0a891);
         }
         if(f){
@@ -231,7 +264,7 @@ export async function build(low){
     for(const dx of [-17,-11])row.cyl(cx+dx,1.9,-7.4,.11,3.8,.11,dark);
     for(const [k,s] of [['CART',1],['CYCLE',-1],['RICKSHAW',0]]){
       const x=cx+3*s,z=s?9*s:14,m=vehicle(k);
-      m.position.set(x,Y,z);m.rotation.y=Math.PI/2;root.add(m);stands.push([x,z,k]);
+      m.position.set(x,Y,z);m.rotation.y=Math.PI/2;m.castShadow=true;scenery.add(m);stands.push([x,z,k]);
       row.box(x,1.34,z+s,.09,2.68,.09,dark);board(x,2.55,z+s,k==='CART'?7:s?11:12,3.2,.72,-s||-1);
     }
     await pause();
@@ -258,6 +291,16 @@ export async function build(low){
       }
     }
     
+    // Brass oil lanterns, tied to forked timber posts.
+    for(const side of [-1,1]){
+      const z=8*side;
+      b.cyl(x,1.83,z,.095,3.66,.095,0x624126);
+      b.box(x,3.52,z-side*.32,.08,.092,.86,0x6c4526);
+      b.cyl(x,3.36,z-side*.62,.018,.29,.018,dark);
+      b.put(skirt,x,3.23,z-side*.62,.36,.145,.36,0x875027);
+      lamps.cyl(x,3.02,z-side*.62,.211,.31,.211,gold);
+      b.cyl(x,2.85,z-side*.62,.29,.068,.29,0x603f28);
+    }
     if(x%64===0){
       const z=rand()>.5?14:-14;
       for(let i=0;i<65;i++){
@@ -277,7 +320,8 @@ export async function build(low){
       const a=j*TAU/7,r=kind===0?3.6:2.2;
       const xx=x+r*cos(a),zz=z+r*sin(a);
       b.cyl(x+.5*r*cos(a),h-.88,z+.5*r*sin(a),.25,r+1,.25,0x694932,0,-a,-1.05);
-      b.orb(xx,h+rand(),zz,kind===0?5:3.8,kind===2?4:3.1,4.2,pick([0x244b25,0x486a28,0x5f7f33]));
+      branches.push([xx,h+.53,zz,kind===0?2.6:2.1]);
+      b.orb(xx,h+rand(),zz,kind===0?3.7:2.9,kind===2?3:2.4,3.1,pick([0x244b25,0x486a28,0x5f7f33]));
       if(kind===0)b.cyl(xx,h*.47,zz,.119,h,.119,0x806041);
       if(kind===1)for(let k=0;k<4;k++)b.orb(xx+rand(),h-1.12,zz+rand(),.15,.24,.15,k%2?gold:0xa8ba39);
     }
@@ -307,6 +351,9 @@ export async function build(low){
     const x=cx+j*5.8,z=side*11.5,b=chunk(x,z),flowers=side===1;
     b.box(x,.43,z,4.7,.81,1.94,0x935532);block(x,z,4.7,.84,1.94);
     for(const dx of [-2.21,2.21])b.cyl(x+dx,1.42,z,.083,2.84,.083,dark);
+    // Slatted teak fronts and cane basket rims.
+    for(let n=0;n<5;n++)b.box(x,.11+n*.145,z-side*.99,4.68,.116,.07,n%2?0x96592f:0x743c21);
+    for(const dx of [-2.18,0,2.18])b.box(x+dx,.43,z-side*1.05,.088,.78,.06,0x542f18);
     const c=pick([red,blue,leaf,gold]);
     for(let i=-4;i<=4;i++){
       b.box(x+i*.58,2.76,z,.581,.12,4.7,i%2?cream:c,-side*.105);
@@ -316,7 +363,13 @@ export async function build(low){
     for(let k=-2;k<=2;k++){
       const col=flowers?pick([gold,0xff6b13,cream,0xe63865]):pick([0x8aa331,0xc53b21,0x42752e,0x984964]);
       b.cyl(x+k*.89,.91,z,.87,.16,.87,0xc89153);
-      for(let l=0;l<7;l++)b.orb(x+k*.89+.27*cos(l),l===6?1.21:1.07,z+.27*sin(l),.28,.26,.28,col);
+      b.put(tire,x+k*.89,.99,z,.97,.97,.41,0x7b4c2b,Math.PI/2);
+      for(let l=0;l<9;l++){
+        const angle=l*2.4,rad=.11*Math.sqrt(l);
+        const xx=x+k*.89+rad*cos(angle),zz=z+rad*sin(angle);
+        b.orb(xx,1.23-rad*.43,zz,.225,flowers?.192:k%2?.32:.21,.223,col,.22*sin(l),0,.4*cos(l));
+        if(l%2===0)b.orb(xx+.044,1.33-rad*.43,zz,.116,.044,.076,leaf,0,angle,.36);
+      }
       if(flowers&&k%2===0)for(let l=0;l<6;l++)b.orb(x+k*.87,2.18-l*.13,z-.48,.144,.16,.14,l%3?gold:cream);
     }
     vendors.push([x,z+side*1.39,side>0?Math.PI:0]);
@@ -355,11 +408,14 @@ export async function build(low){
       const k=.93+.055*sin(x*1.71+z*.38)+.054*Math.min(1,y/3);
       b.c[i]*=k;b.c[i+1]*=k;b.c[i+2]*=k;
     }
-    const m=b.mesh();m.position.y=Y;root.add(m);
+    const m=b.mesh(masonry);m.position.y=Y;m.castShadow=true;scenery.add(m);
   }
   chunks.clear();
+  canopy(scenery,textures,branches,low);
+  const lampMat=new T.MeshStandardMaterial({color:0xffcf75,emissive:0xffa244,emissiveIntensity:0});
+  const lanterns=lamps.mesh(lampMat);lanterns.position.y=Y;scenery.add(lanterns);
   const puddles=wet.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.076,metalness:.3}));
-  puddles.position.y=Y;root.add(puddles);
+  puddles.position.y=Y;scenery.add(puddles);
   // One bilingual sign atlas. White border stays inside its own row.
   const cv=document.createElement('canvas');cv.width=1024;cv.height=128*names.length;
   const ctx=cv.getContext('2d'),signBatch=new Batch(),uv=[];
@@ -375,10 +431,11 @@ export async function build(low){
   }
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
   const labels=signBatch.mesh(new T.MeshBasicMaterial({map:tex}));
-  labels.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));labels.position.y=Y;root.add(labels);
+  labels.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));labels.position.y=Y;scenery.add(labels);
   await pause();
   function pool(m,n){
     const obj=new T.InstancedMesh(m.geometry,m.material,n);
+    obj.receiveShadow=true;obj.castShadow=!low && m.material===paint;
     obj.frustumCulled=false;obj.instanceMatrix.setUsage(T.DynamicDrawUsage);
     root.add(obj);pools.push(obj);return obj;
   }
@@ -416,6 +473,7 @@ export async function build(low){
     put(shadow,x,.073,z,0,1,-Math.PI/2,.34*s,.29*s,1);
   }
   function update(dt,p,night){
+    lampMat.emissiveIntensity=night*4.2;
     t+=dt;
     const range=low?76:133;
     for(const o of pools)o.count=0;
@@ -450,7 +508,8 @@ export async function build(low){
     for(const o of pools){o.visible=o.count>0;if(o.visible)o.instanceMatrix.needsUpdate=true}
   }
   const kit=new VillageKit(root);
-  return {root,update,walls,stands,vehicle,walkers,traffic,critters,vendors,kit};
+  kit.figure.traverse(m=>{if(m.isMesh)m.castShadow=true});
+  return {root,scenery,update,walls,stands,vehicle,walkers,traffic,critters,vendors,kit};
 }
 
 // The local inventory is independent of the garage and saved firearm selection.
@@ -474,7 +533,7 @@ function implement(i){
     b.box(0,1,.29,.84,.07,.07,wood);
     b.box(0,.21,1.25,1.53,.18,.52,red);
     for(let j=-7;j<=7;j++)b.box(j*.1,.12,1.64,.065,.06,.46,iron);
-    const m=b.mesh(),r=new Batch();
+    const m=b.mesh(steel),r=new Batch();
     for(let j=0;j<5;j++)r.box(0,.24*sin(j*TAU/5),.24*cos(j*TAU/5),1.32,.045,.055,gold);
     r.cyl(0,0,0,.09,1.39,.09,wood,0,0,Math.PI/2);
     m.reel=r.mesh();m.reel.position.set(0,.46,1.35);m.add(m.reel);return m;
@@ -498,7 +557,7 @@ function implement(i){
       y+=sin(ang)*len;z+=cos(ang)*len;
     }
   }
-  return b.mesh();
+  return b.mesh(steel);
 }
 class VillageKit {
   constructor(root){
@@ -506,28 +565,53 @@ class VillageKit {
     this.index=0;this.time=0;this.phase=0;this.bundles=0;this.hits=0;
     const figure=this.figure=new T.Group(),body=new Batch(),skin=0x915338;
     root.add(figure);figure.visible=false;
-    body.orb(0,1.16,0,.52,.7,.36,0x187268);
-    body.put(skirt,0,.713,0,.574,.59,.455,cream);
-    body.cyl(0,.455,0,.561,.039,.444,gold);
-    body.cyl(0,.96,0,.479,.109,.36,red);
-    body.orb(0,1.574,0,.337,.422,.333,skin);
-    body.orb(0,1.672,-.037,.358,.29,.35,dark);
+    const teal=0x146355,cotton=0xede0bb;
+    body.form([[.86,.17,.13],[.92,.174,.119],[1,.164,.105],[1.08,.169,.118],[1.23,.205,.139],[1.34,.221,.128],[1.398,.19,.098],[1.45,.077,.077]],teal,7,32);
+    body.form([[.555,.225,.167],[.59,.233,.17],[.73,.204,.149],[.83,.211,.151],[.91,.175,.13],[.96,.171,.125]],cotton,12,48);
+    for(const y of [.566,.599])body.form([[y,.238,.174],[y+.012,.239,.174]],0xb47723,12,48);
+    body.form([[.897,.193,.145],[.93,.19,.14],[.957,.177,.134]],0x942822,5);
+    body.cyl(0,1.46,0,.142,.178,.14,skin);
+    body.form([[1.395,.12,.093],[1.446,.092,.085],[1.466,.087,.083]],0x0b4944);
+    body.form([[1.485,.038,.045,.042],[1.505,.071,.082,.022],[1.55,.088,.102,.012],[1.609,.095,.104],[1.672,.093,.099],[1.71,.072,.083],[1.729,.018,.023]],skin);
+    body.orb(0,1.64,-.038,.205,.199,.188,0x251919);
+    body.orb(0,1.57,.111,.032,.055,.044,skin);
     for(const s of [-1,1]){
-      body.orb(.066*s,1.59,.153,.035,.021,.024,dark);
-      body.orb(.049*s,1.506,.154,.125,.037,.04,dark);
+      body.orb(.094*s,1.585,0,.031,.061,.037,skin);
+      body.orb(.036*s,1.602,.095,.032,.012,.011,0x38241c);
+      body.orb(.039*s,1.619,.093,.05,.008,.014,dark,0,0,s*.11);
+      body.orb(.021*s,1.54,.109,.056,.016,.018,dark,0,0,-s*.21);
     }
-    for(let j=0;j<3;j++)body.orb(0,1.706+j*.051,0,.436-j*.028,.148,.423,j===1?gold:red,0,0,.13);
-    body.box(-.15,1.147,-.168,.159,.763,.048,0xffa129,0,0,-.098);
-    for(let j=0;j<4;j++)body.box(-.17,.84+j*.052,-.198,.157,.017,.018,red);
+    for(let j=0;j<6;j++)body.orb(0,1.66+j*.016,-.013,.249-j*.009,.081,.267-j*.011,j===2?0xe5ad43:j%2?0x8b251c:0xb73720,0,0,j%2?.105:-.14);
+    body.orb(-.087,1.696,-.086,.077,.066,.081,red);
+    // Separate pleats and stitched borders across the shoulder and back.
+    for(let j=0;j<12;j++){
+      const x=-.189+j*.0103;
+      body.cyl(x,1.097,-.148+.005*cos(j*2),.018,.678,.023,j===1||j===10?red:j%2?0xe3a43c:0xd48a26,-.071,0,-.036);
+      body.orb(x+.011,1.4,0,.022,.124,.287,0xe1a546);
+      body.cyl(x-.013,.741,-.171,.006,.073+.012*cos(j),.007,0xb46824);
+    }
+    for(let j=0;j<3;j++)body.box(-.151,.78+j*.016,-.188,.125,.006,.008,red);
     figure.add(body.mesh());
     this.limbs=[];
     for(const s of [-1,1]){
-      const arm=new Batch(),leg=new Batch();
-      arm.cyl(0,-.31,0,.123,.59,.128,skin);arm.orb(0,-.11,0,.19,.33,.204,0x187268);
-      arm.orb(0,-.613,0,.141,.17,.16,skin);arm.cyl(0,-.521,0,.145,.05,.145,gold);
-      leg.cyl(0,-.324,0,.167,.619,.181,skin);leg.box(0,-.628,.058,.171,.099,.296,0x64351d);
-      const a=arm.mesh(),l=leg.mesh();a.position.set(.272*s,1.37,0);l.position.set(.115*s,.72,0);
-      this.limbs.push([a,l,s]);figure.add(a,l);
+      const arm=new Batch(),leg=new Batch(),shin=new Batch(),forearm=new Batch();
+      arm.form([[-.314,.045,.046],[-.236,.055,.059],[-.135,.06,.066],[-.09,.043,.046]],skin);
+      arm.form([[-.178,.068,.07],[-.146,.07,.075],[-.035,.085,.087],[.027,.061,.066],[.054,.012,.018]],teal,5);
+      arm.cyl(0,-.167,0,.141,.012,.15,0x0a4338);
+      forearm.form([[-.275,.029,.034],[-.195,.037,.04],[-.076,.052,.054],[-.021,.05,.052],[.023,.034,.037]],skin);
+      forearm.cyl(0,-.236,0,.078,.018,.083,0xbe8733);
+      forearm.orb(0,-.301,.005,.076,.114,.095,skin);
+      for(let i=0;i<4;i++)forearm.orb(-.018*s,-.335,.032-i*.019,.045,.059,.023,skin);
+      forearm.orb(-.031*s,-.297,.04,.041,.073,.038,skin);
+      leg.form([[-.399,.06,.065],[-.28,.076,.081],[-.1,.096,.109],[0,.078,.08]],cotton,6);
+      shin.form([[-.395,.037,.047],[-.302,.039,.046],[-.19,.058,.066,-.016],[-.115,.066,.071,-.009],[0,.057,.06],[.034,.046,.047]],skin);
+      shin.orb(0,-.402,.059,.108,.089,.248,skin);
+      shin.orb(0,-.437,.065,.128,.038,.281,0x452818);
+      shin.orb(0,-.393,.09,.121,.081,.063,0x633a25);
+      const a=arm.mesh(),l=leg.mesh(),k=shin.mesh(),f=forearm.mesh();
+      a.position.set(.223*s,1.349,0);l.position.set(.102*s,.859,0);
+      k.position.y=-.397;f.position.y=-.305;l.add(k);a.add(f);
+      this.limbs.push([a,l,s,k,f]);figure.add(a,l);
     }
     for(const item of this.items){figure.add(item.model);item.model.visible=false}
     this.rings=[];
@@ -662,16 +746,26 @@ class VillageKit {
     if(this.duel&&live)this.spar(a,dt,p,drawn);
     this.phase=drawn?Math.max(0,this.phase-dt/g.time):0;
     const swing=sin(this.phase*Math.PI),walk=sin(this.step)*Math.min(.72,h.speed*.22);
-    for(const [arm,leg,s] of this.limbs){
-      leg.rotation.x=ride?-.92:walk*s;
-      arm.rotation.x=ride||drawn&&g.id===7?-1.08:drawn&&s>0?-1.19-.64*swing:-walk*s;
+    const gait=Math.min(1,h.speed*.29),grip=ride||drawn&&g.id===7;
+    this.figure.position.y+=.016+.032*gait*Math.abs(cos(this.step));
+    for(const [arm,leg,s,knee,elbow] of this.limbs){
+      const reach=drawn&&s>0;
+      leg.rotation.x=ride?-1.3:walk*s-.19*gait;
+      knee.rotation.x=ride?1.23:.06+gait*(.18+.8*Math.max(0,-cos(this.step)*s));
+      arm.rotation.x=grip?-.78:reach?-.68-.64*swing:-walk*s*.79+.08;
+      arm.rotation.z=.115*s;
+      elbow.rotation.x=grip?-.47:reach?-.88:-.21-.25*gait;
+      if(s>0){
+        const ax=arm.rotation.x,bx=ax+elbow.rotation.x;
+        g.model.position.set(.286,1.349-.305*cos(ax)-.307*cos(bx),-.305*sin(ax)-.307*sin(bx));
+      }
     }
     if(ride)this.figure.position.y+=.18;
     for(const item of this.items)item.model.visible=drawn&&item===g;
-    if(g.id===7)g.model.reel.rotation.x-=dt*(a.fire?13:Math.min(8,h.speed*2));
+    if(g.id===7){g.model.position.set(0,0,0);g.model.reel.rotation.x-=dt*(a.fire?13:Math.min(8,h.speed*2));}
     else{
-      g.model.position.set(.272,1.37-.61*cos(1.19+.64*swing),.61*sin(1.19+.64*swing));
-      g.model.rotation.set(-.39+.57*swing,this.phase?1.27*cos(this.phase*Math.PI):.25,.18);
+
+      g.model.rotation.set(-.39+.57*swing,this.phase?1.27*cos(this.phase*Math.PI):.48,.18);
     }
     for(const rows of [this.targets,this.grain])for(const t of rows){
       if(t.reset>0){

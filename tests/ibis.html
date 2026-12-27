@@ -134,11 +134,20 @@ async function run(){
     h.place(x,0,1.57);g.fast(4);g.frame(0,.033);check(h.floor&&Math.abs(h.pos.y-28.4)<.1,'Ground '+x);
   }
   h.place(2950,0,-1.57,26.8);g.fast(3);check(!coast.box.hidden,'Westbound crossing');
-  h.place(2180,0,-1.57);g.fast(4);check(!land.root.visible&&coast.box.hidden,'Return home');
+  h.place(2180,0,-1.57);g.fast(4);check(!land.root.visible&&!land.scenery.visible&&coast.box.hidden,'Return home');
   check(!g.arms.kit&&g.arms.gun.id===original&&!h.p.coastalOutfit,'Original equipment restored');
   code('JESUS');check(!h.waterWalk,'Restore swimming');
   h.place(3580,0,1.57);g.S.cy=1.57;g.S.cp=-.14;g.fast(3);g.arms.pick(1);g.fast(6);g.frame(0,.033);
+  check(land.scenery.visible&&land.scenery.userData.still&&land.scenery.children.some(m=>m.castShadow&&m.receiveShadow),'Cached building shadows');
+  check(kit.figure.children.filter(m=>m.castShadow).length>=5,'Articulated character casts shadows');
+  check(land.scenery.children.some(m=>m.isInstancedMesh&&m.count>0),'Instanced canopy');
   check(!g.R.getContext().isContextLost(),'Rendered market');
+  const view=new URLSearchParams(location.search).get('view');
+  if(view==='dusk')g.sky.set(17.55);
+  if(view==='night')g.sky.set(21);
+  if(view==='city'){h.place(1620,0,0);g.S.cy=0;g.sky.set(16)}
+  if(view==='rain'){g.save.rain='on';g.fast(180)}
+  g.fast(7);for(let i=0;i<6;i++)g.frame(0,.033);
   const gl=g.R.getContext();
   check(g.R.info.programs.every(p=>gl.getProgramParameter(p.program,gl.LINK_STATUS)),'All WebGL programs linked');
   log('COMPLETE');
