@@ -21,7 +21,7 @@ import { Reserve } from './reserve.js';
 import { Wings } from './wings.js';
 import { Property } from './property.js';
 import { Response } from './response.js';
-import { Passage } from './passage.js?v=e3bc7fd2';
+import { Passage } from './passage.js?v=23acd98e';
 import { Civic } from './civic.js';
 import { Missions } from './missions.js';
 import { FX } from './fx.js';

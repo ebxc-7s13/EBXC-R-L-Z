@@ -116,6 +116,8 @@ async function run(){
   code('JESUS');check(!h.waterWalk,'Restore swimming');
   h.place(3580,0,1.57);g.S.cy=1.57;g.S.cp=-.14;g.fast(3);g.frame(0,.033);
   check(!g.R.getContext().isContextLost(),'Rendered market');
+  const gl=g.R.getContext();
+  check(g.R.info.programs.every(p=>gl.getProgramParameter(p.program,gl.LINK_STATUS)),'All WebGL programs linked');
   log('COMPLETE');
 }
 run().catch(e=>log('FAIL · '+e.stack));

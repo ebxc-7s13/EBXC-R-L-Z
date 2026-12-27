@@ -299,19 +299,14 @@ export async function build(low){
       b.box(x,19,z-7,.36,4.25,.38,dark);b.box(x,19.6,z-7,2.58,.39,.38,dark);
     }
   }
-  const plaster=paint.clone();
-  plaster.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 deltaP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n deltaP=position;');
-    shader.fragmentShader='varying vec3 deltaP;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-      #include <color_fragment>
-      vec3 cell=floor(deltaP*24.);
-      float grit=fract(52.982*fract(dot(cell,vec3(.06711,.00583,.04612))));
-      float stain=sin(deltaP.x*2.+deltaP.z+sin(deltaP.z*4.1))*sin(deltaP.z*3.+deltaP.y*2.2);
-      diffuseColor.rgb*=.97+(.16*(grit-.5)+.055*stain)*(1.-smoothstep(12.,64.,length(vViewPosition)));
-    `);
-  };
+  // Bake sun bleaching and darker wall bases into vertex colours.
   for(const b of chunks.values()){
-    const m=b.mesh(plaster);m.position.y=Y;root.add(m);
+    for(let i=0;i<b.p.length;i+=3){
+      const x=b.p[i],y=b.p[i+1],z=b.p[i+2];
+      const k=.93+.055*sin(x*1.71+z*.38)+.054*Math.min(1,y/3);
+      b.c[i]*=k;b.c[i+1]*=k;b.c[i+2]*=k;
+    }
+    const m=b.mesh();m.position.y=Y;root.add(m);
   }
   chunks.clear();
   const puddles=wet.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.076,metalness:.3}));
