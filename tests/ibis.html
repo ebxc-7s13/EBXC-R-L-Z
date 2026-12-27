@@ -53,6 +53,28 @@ async function run(){
   check(g.sky.speed===1/150,'Day speed');
   g.sky.set(22);g.fast(2);check(g.sky.speed===1/30,'Night speed');
   check(!g.R.getContext().isContextLost(),'WebGL context active');
+  const {civic,cops,jobs}=g;
+  check(civic.bank.group && civic.hall.group,'Bank and City Hall frontage');
+  check(civic.routes.length===8&&civic.list().length===8,'Eight job listings');
+  g.combat.god=true;
+  h.place(civic.hall.x,civic.hall.z,0);g.fast(5);g.frame(0,.033);
+  const cash=g.save.cash,route=civic.routes[1];civic.start(route);
+  for(const [p,,seconds] of route.steps)civic.process(jobs.job,seconds+.1,p);
+  check(!jobs.job&&g.save.cash>cash,'Council payout');
+  civic.start(civic.routes[2]);jobs.bump(24);jobs.bump(24);civic.process(jobs.job,.03,h.pos);
+  check(!jobs.job,'Cargo failure');
+  await Promise.all(['police','van','kestrel'].map(k=>g.D.cars[k].need()));
+  h.place(1620,0,0);
+  for(const lvl of [2,4,5,6]){
+    cops.heat=lvl+.2;cops.cool=100;
+    for(let i=0;i<16;i++){cops.sp=0;cops.response.wait=0;g.fast(1);}
+    g.frame(0,.033);
+    if(lvl===2)check(cops.units.length===2,'Two patrol cars');
+    if(lvl===4)check(cops.units.filter(u=>u.role==='fbi').length>=2,'FBI vans');
+    if(lvl===5)check(cops.response.air[0]?.m.root.visible,'Air support');
+    if(lvl===6)check(cops.response.air[1]?.m.root.visible&&cops.units.some(u=>u.role==='army'),'Army convoy and second helicopter');
+  }
+  cops.clear();g.fast(2);check(!cops.units.length&&cops.response.air.every(a=>!a.m.root.visible),'Stand down');
   log('COMPLETE');
 }
 run().catch(e=>log('FAIL · '+e.stack));

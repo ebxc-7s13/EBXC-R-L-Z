@@ -12,7 +12,10 @@ export const MANUAL = [
   ['heli', 'Helicopter', [
     ['Climb, sink', 'Let go of everything and it hovers', 'Space, Shift', 'up / down'], ['Fly', 'Tilt forward or back and turn', 'W A S D', 'Stick'], ['Find one', 'At the pads on the map, or type CHOPPER']]],
   ['gun', 'Guns', [
-    ['Take out, put away', 'All 22 guns are yours. Bullets never run out', 'Shift + G', 'gun'], ['Change gun', 'Or a number key', 'Mouse wheel, 1 to 0', 'next'], ['Fire', 'On a phone hold it and slide to aim', 'Left click', 'fire'], ['Aim', 'Snipers look through a scope', 'Right click', 'aim'], ['Sniper jobs', 'Go up to the marked roof, find the right person and hit nobody else'], ['Wanted', 'Hurt people in the city and the police come. Stay out of sight to lose them']]],
+    ['Take out, put away', 'All 22 guns are yours. Bullets never run out', 'Shift + G', 'gun'], ['Change gun', 'Or a number key', 'Mouse wheel, 1 to 0', 'next'], ['Fire', 'On a phone hold it and slide to aim', 'Left click', 'fire'], ['Aim', 'Snipers look through a scope', 'Right click', 'aim'], ['Sniper jobs', 'Go up to the marked roof, find the right person and hit nobody else'], ['Wanted', 'Two stars bring two patrol cars, four call in black FBI vans, five add a helicopter and six bring the army and a second helicopter. Break contact to cool down.'],
+    ['City shifts','Find eight new routes under Jobs. Stop at the green marker and use E or the action button. Check the map for the daily rate. Your first completion each date pays the most.'],
+    ['Civic calendar','Look up City Hall in Jobs for today’s schedule. You can catch a transit rally every third date from 16:00 to 18:00 on the game clock.'],
+    ['Transfers','For Midnight transfer, escape the police before the beach handoff. On Cold chain and The last shift, heavy collisions damage cargo.']]],
   ['zip', 'Halyard, the swinging hero', [
     ['Become Halyard', 'Type SWING, or press it under Powers. Get out of your vehicle first'], ['Swing', 'Jump, then hold in the air. Let go to launch', 'Hold Space', 'up'], ['Zip', 'Fly to the point you look at', 'Q or right click', 'zip'], ['Dive', 'Drop fast and gather speed', 'Shift in the air', 'run'], ['Run on walls', 'Run at a wall and keep going. Jump off it', 'W at a wall', 'Stick at a wall']]],
   ['bolt', 'Powers and codes', [

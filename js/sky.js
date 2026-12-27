@@ -22,10 +22,18 @@ void main(){vec3 d=normalize(p),L=uTrue;float mu=dot(d,L),mp=max(mu,0.),y=max(d.
 /* clear air */ vec4 a=texture(tAir,vec3((da/PI*19.+.5)/20.,(sqrt(max(up,0.)/(PI*.5))*39.+.5)/40.,uKs));float g=.78,hg=(1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*mu,1.5));vec3 c=(a.rgb+a.a*hg*uSunN)*uGain;{ /* light that was scattered many times is whiter than the sums for once */ float Y=dot(c,vec3(.2126,.7152,.0722));c=mix(c,vec3(Y)*vec3(.94,1.,1.08),.16*day)*(1.+.14*day);}
 c+=mix(vec3(.012,.018,.042),vec3(.004,.007,.020),pow(y,.52))*(1.-day);
 float cg=smoothstep(.2,1.,dot(normalize(vec3(d.x,0.,d.z)+1e-4),vec3(1.,0.,0.))*.5+.5)*exp(-y*5.);
-/* clouds of a summer day, lit by this sun and this sky */ vec2 dq=dome(az+uDrift,up);vec4 k=vec4(textureLod(tDay,dq,lod).rgb,0.);if(envp<.5){ /* clouds are mist: their rims dissolve */ vec2 w=textureLod(tDay,dq,2.4).rg;k.g=mix(k.g,w.y,.62);k.r=mix(k.r,w.x,.25);}float th=mix(.34,-.35,smoothstep(.02,.45,uOver)),cov=smoothstep(th,1.+min(th,0.)*.9,k.g)*smoothstep(-.005,.035,d.y),lit=k.r*1.6;
+/* clouds of a summer day, lit by this sun and this sky */ vec2 dq=dome(az+uDrift,up);
+float shear=sin(az*4.+uDrift*48.+up*3.)*.0025;
+dq.y+=shear*smoothstep(.03,.38,y)*(1.-smoothstep(.85,1.,y));vec4 k=vec4(textureLod(tDay,dq,lod).rgb,0.);if(envp<.5){ /* clouds are mist: their rims dissolve */ vec2 w=textureLod(tDay,dq,2.4).rg;k.g=mix(k.g,w.y,.62);k.r=mix(k.r,w.x,.25);}float th=mix(.34,-.35,smoothstep(.02,.45,uOver)),cov=smoothstep(th,1.+min(th,0.)*.9,k.g)*smoothstep(-.005,.035,d.y),lit=k.r*1.6;
 vec3 cd=uSunT*(.46*lit*sqrt(lit)*(1.-.75*uOver)+.02)*smoothstep(-.03,.12,e)*(1.+1.2*pow(mp,8.)*(1.-uOver))+uSkyA*uGain*(.16+.20*lit),cn=vec3(.010,.013,.022)*(.4+lit*1.1)+vec3(.05,.03,.06)*cg*lit;vec3 cl=mix(cn,cd,smoothstep(-.10,.02,e));
 /* a photographed evening takes over while the sun is low; its glow always sits where the sun is */ float w=smoothstep(.27,.09,e)*smoothstep(-.17,-.05,e)*(1.-smoothstep(.2,.6,uOver));
-c=mix(c,cl,cov*(1.-w));if(w>0.){vec3 v=photo(tLow,dome(mod(az-sa+PI,2.*PI)-PI,up),lod);v*=mix(vec3(1.),vec3(.62,.44,.60),smoothstep(.02,-.10,e))*mix(.055,.30,smoothstep(-.12,.10,e));c=mix(c,v+c*.10,w);}
+float rim=4.*cov*(1.-cov)*day*(1.-uOver);
+float halo=pow(mp,18.)*.75+pow(mp,95.)*1.25;
+cl+=rim*halo*uSunT*.32;
+cl*=mix(.88,1.06,smoothstep(.05,.8,lit));
+float veil=exp(-y*7.)*day*(1.-uOver)*smoothstep(0.,.04,y);
+c=mix(c,cl,cov*(1.-w));
+c=mix(c,uHz+uSunT*.038*pow(mp,6.),veil*.16);if(w>0.){vec3 v=photo(tLow,dome(mod(az-sa+PI,2.*PI)-PI,up),lod);v*=mix(vec3(1.),vec3(.62,.44,.60),smoothstep(.02,-.10,e))*mix(.055,.30,smoothstep(-.12,.10,e));c=mix(c,v+c*.10,w);}
 /* and a grey one when it rains */ float gr=smoothstep(.30,.85,uOver);if(gr>0.){vec3 v=photo(tGrey,dome(az+uDrift*2.,up),lod);v=mix(vec3(dot(v,vec3(.33))),v,.5)*mix(vec3(.011,.014,.022)+vec3(.05,.03,.06)*cg,vec3(.40,.43,.47)*mix(.55,1.,smoothstep(0.,.4,e)),smoothstep(-.12,.10,e));c=mix(c,v,gr);cov=max(cov,gr);}
 c+=vec3(.10,.055,.13)*cg*(1.-day)*(1.-gr*.5);
 if(day<.9&&d.y>0.){vec3 g=d*190.;vec3 i=floor(g);float h=h31(i);if(h>.9915){vec3 o=fract(g)-.5;float s=smoothstep(.34,.0,length(o));c+=vec3(.8+.4*fract(h*77.),.9,1.1)*s*(h-.9915)*170.*(1.-day)*(1.-cov)*(1.-w)*smoothstep(0.,.2,d.y);}

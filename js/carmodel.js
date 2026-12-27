@@ -88,7 +88,7 @@ export function buildCar(kind, pack, paintHex) {
         .replace('#include <opaque_fragment>', 'diffuseColor.a=max(diffuseColor.a,vBl);\n#include <opaque_fragment>');
     }; m.customProgramCacheKey = () => 'bloody' + (stripe ? 1 : 0); return m;
   };
-  const paint = bloody(new THREE.MeshPhysicalMaterial({ color: paintHex ?? spec.paints[0], map: tex, metalness: kind === 'vandal' ? .5 : kind === 'taxi' || kind === 'police' || kind === 'bus' || kind === 'van' ? .05 : spec.neon ? .62 : .5, roughness: .34, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.35 }), true);
+  const paint = bloody(new THREE.MeshPhysicalMaterial({ color: paintHex ?? spec.paints[0], map: tex, metalness: kind === 'vandal' ? .5 : kind === 'taxi' || kind === 'police' || kind === 'bus' || kind === 'van' ? .05 : spec.neon ? .62 : .5, roughness: .29, clearcoat: 1, clearcoatRoughness: .095, envMapIntensity: 1.42 }), true);
   const M = {
     paint, carbon: bloody(std('#1d1d20', .42, .3, { envMapIntensity: 1.15 })), glass: bloody(new THREE.MeshPhysicalMaterial({ color: '#07090b', roughness: .05, metalness: 0, transparent: true, opacity: .80, clearcoat: 1, envMapIntensity: 1.2 })), louver: std('#0c0c0d', .5, .4),
     ledF: std('#fff', .3, 0, { emissive: '#dfeaff', emissiveIntensity: 5 }), lampW: std('#fff6e0', .15, 0, { emissive: '#ffe3ad', emissiveIntensity: 2.4 }), lampglass: std('#0a0b0d', .08, .2), ledR: std('#500', .3, 0, { emissive: '#ff1208', emissiveIntensity: 2.2 }), lampO: std('#803800', .3, 0, { emissive: '#ff7a10', emissiveIntensity: .7 }),

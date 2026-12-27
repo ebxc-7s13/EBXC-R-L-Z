@@ -61,7 +61,7 @@ export class Jobs {
     const c = this.city.D.dist.cinema; if (foot && near(c.door[0], c.door[1], 3.2)) return { text: 'Enter the Meridian', tag: 'Enter', do: () => this.enter() }; if (!foot && near(c.door[0] + 14, c.door[1], 15)) this.nudge('Park, get out and walk in through the doors', 'cin');
     if (near(this.garage.x, this.garage.z, 5.5)) { if (foot) this.nudge('Bring a vehicle to have it repaired', 'gar'); else return this.save.cash >= REPAIR ? { text: `Repair and repaint, ${cash(REPAIR)}`, tag: 'Repair', do: () => this.repair() } : { text: this.short(REPAIR), tag: 'Garage', dead: 1 }; }
     if (this.rampAt && near(this.rampAt[0], this.rampAt[1], 9) && !S.rush && !foot && this.save.pass) return { text: 'Start a two-minute rampage', tag: 'Rampage', do: () => this.rampage() };
-    if (this.job) return null; let b = null, bd = foot ? 3 : 11; for (const s of this.stations) if (s.w && !s.w.p.rag && s.w.mode === 'stand') { const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; b = s; } } if (!b) return null;
+    const civic=this.civic?.offer(me); if(civic)return civic; if (this.job) return null; let b = null, bd = foot ? 3 : 11; for (const s of this.stations) if (s.w && !s.w.p.rag && s.w.mode === 'stand') { const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; b = s; } } if (!b) return null;
     if (b.kind === 'contract') return { text: `Talk to ${this.who(b)}`, tag: 'Talk', do: () => this.contract(b) }; if (foot) return b.id ? { text: `Talk to ${this.who(b)}`, tag: 'Talk', do: () => { this.say(this.who(b), pick(CAST[b.id].lines)); this.nudge('Come back with a car to give them a ride', 'ride' + b.id); } } : { text: 'They need a ride. Bring a car.', tag: 'Ride', dead: 1 };
     if (car.model.kind === 'bike' || car.model.kind === 'moto') return { text: 'They need a vehicle with a spare seat', tag: 'Ride', dead: 1 }; const f = b.fare ??= this.fare(b); return { text: `Give ${this.who(b)} a ride to ${f.name}, ${cash(f.pay)}`, tag: 'Pick up', do: () => this.ride(b) };
   }
@@ -72,7 +72,7 @@ export class Jobs {
   ride(s) {
     const f = s.fare; s.fare = null; const p = s.w.p; this.cits.walk.splice(this.cits.walk.indexOf(s.w), 1); s.w = null; s.gone = true; this.job = { kind: 'ride', s, who: this.who(s), id: s.id, f, t: 0, par: f.d / 14 + 14, tip: Math.round(f.pay * .5 / 5) * 5, bump: 0, line: 0, next: 4, boarding: { p, t: 0, x: p.x, z: p.z } }; this.people.play(p, 'walk', 1.6); this.ex.setMark(f.x, f.z); this.ex.mark.name = f.name; this.snd.door();
   }
-  bump(dv) { const j = this.job; if (j?.kind === 'ride' && dv > 3) { j.tip = Math.max(0, r5(j.tip - dv * 2.5)); if (dv > 6 && this.t - (j.ouch || 0) > 6) { j.ouch = this.t; this.say(j.who, pick(['Ow. Eyes on the road.', 'That was a wall. That was clearly a wall.', 'I am taking that off the tip.'])); } } }
+  bump(dv) { const j = this.job; if(j?.kind==='civic'&&j.r.type==='fragile'&&dv>3)j.cargo-=Math.min(60,(dv-3)*4); if (j?.kind === 'ride' && dv > 3) { j.tip = Math.max(0, r5(j.tip - dv * 2.5)); if (dv > 6 && this.t - (j.ouch || 0) > 6) { j.ouch = this.t; this.say(j.who, pick(['Ow. Eyes on the road.', 'That was a wall. That was clearly a wall.', 'I am taking that off the tip.'])); } } }
   /* ---------- contracts ---------- */
   contract(s) {
     const M = MARKS[this.next % MARKS.length], again = this.next >= MARKS.length ? 1.15 : 1; this.talk('Mister Tallow', M.brief, s.w?.p); let x, z; const near = this.me; for (let k = 0; k < 60; k++) { const i = 1 + Math.random() * 6 | 0, j = 1 + Math.random() * 8 | 0; x = AV[i].c; z = (ST[j].c + ST[j + 1].c) / 2; const d = Math.hypot(x - near.x, z - near.z); if (d > 330 && d < 760) break; }
@@ -90,7 +90,7 @@ export class Jobs {
   gone(c) { if (this.snipe?.gone(c)) return; const j = this.job; if (j?.kind === 'kill' && j.c === c) { j.c = null; j.w = { p: c, soft: false, keep: 0 }; this.struck(c, 12); } }
 
   /* ---------- the person to look for, for the maps ---------- */
-  get target() { const j = this.job; if (j?.kind !== 'kill' || j.stage === 'away') return null; const o = j.w ? j.w.p : j.c || j; return { x: o.x, z: o.z, name: j.who }; }
+  get target() { const j = this.job; if(j?.kind==='civic')return j.r.steps[j.step][0]; if (j?.kind !== 'kill' || j.stage === 'away') return null; const o = j.w ? j.w.p : j.c || j; return { x: o.x, z: o.z, name: j.who }; }
 
   /* ---------- places that take money ---------- */
   buyPass() { if (!this.spend(PASS)) return; this.save.pass = 1; this.keep(); this.pop('Park pass', 'Welcome to Blackpine National Park'); this.snd.chime(3); this.sync?.(); }
@@ -99,7 +99,7 @@ export class Jobs {
   fail(why) { const j = this.job; if (!j) return; this.job = null; this.ex.setMark(null); if (j.boarding) this.people.remove(j.boarding.p); if (j.w) { j.w.keep = 0; } if (j.c) j.c.keep = j.c.mark = 0; if (j.s) j.s.cool = 30; if (why) this.pop('', why); }
 
   update(dt, S, car, hero, me, live) {
-    this.me = me; this.t += dt; if (this.late && (this.late -= dt) <= 0) { this.late = 0; this.keep(); } if (!live) return; const far = (o, d) => Math.hypot(o.x - me.x, o.z - me.z) > d;
+    this.me = me; this.t += dt; if(live){this.civic?.update(dt,me);if(this.job?.kind==='civic')this.civic.process(this.job,dt,me);} if (this.late && (this.late -= dt) <= 0) { this.late = 0; this.keep(); } if (!live) return; const far = (o, d) => Math.hypot(o.x - me.x, o.z - me.z) > d;
     /* waiting people come and go with distance */ if ((this.pt -= dt) < 0) { this.pt = .4; for (const s of this.stations) { if (s.cool > 0) { s.cool -= .4; continue; } if (s.gone) { if (this.job?.s === s) continue; s.gone = false; if (s.free) s.x = undefined; } if (s.free && (s.x === undefined || !s.w && far(s, 460))) { if (me.x > 900) this.move(s); if (s.x === undefined) continue; } if (s.w && !this.cits.walk.includes(s.w)) s.w = null; if (!far(s, 120)) this.place(s); else if (s.w && far(s, 150)) this.drop(s); } }
     const j = this.job; if (j?.kind === 'ride') {
       j.t += dt; const b = j.boarding; if (b) { b.t += dt; const p = b.p, tx = car.pos.x - Math.cos(Math.atan2(car.fwd.x, car.fwd.z)) * (car.hx + .5), tz = car.pos.z + Math.sin(Math.atan2(car.fwd.x, car.fwd.z)) * (car.hx + .5), d = Math.hypot(tx - p.x, tz - p.z); if (d > .5 && b.t < 4) { p.yaw = Math.atan2(tx - p.x, tz - p.z); const v = Math.min(d, 2.6 * dt); p.x += Math.sin(p.yaw) * v; p.z += Math.cos(p.yaw) * v; p.y = this.world.height(p.x, p.z); } else { this.people.remove(p); j.boarding = null; this.snd.door(); j.lines = j.id ? CAST[j.id].lines : j.s.chat; } }
@@ -115,7 +115,7 @@ export class Jobs {
   clear() { this.fail(); for (const s of this.stations) { s.w = null; s.busy = false; s.gone = false; s.cool = 0; if (s.free) s.x = undefined; } this.hot = 0; }
 
   // One line for the corner of the screen
-  get status() { if (this.snipe?.on) return this.snipe.status; const j = this.job; if (this.cops.lvl && this.hot && (!j || j.stage !== 'away')) return [`Lose the police to keep ${cash(this.hot)}`, null]; if (!j) return null; if (j.kind === 'ride') return j.boarding ? [`${j.who} is getting in`, null] : [`Take ${j.who} to ${j.f.name}`, `${cash(j.f.pay)}${j.tip ? `, tip up to ${cash(r5(j.tip * clamp(1.6 - j.t / j.par)))}` : ''}`, clamp(1.6 - j.t / j.par)]; return j.stage === 'away' ? ['Lose the police to get paid', cash(j.pay)] : [`Find ${j.who}${j.M.how === 'drive' && !j.w ? ', in a dark ' + (j.M.kind === 'nyx' ? 'sports car' : 'sedan') : ''}`, `${cash(j.pay)}. Run ${/Female/.test(j.M.base) ? 'her' : 'him'} down or use a gun.`]; }
+  get status() { if(this.job?.kind==='civic')return this.civic.status(this.job); if (this.snipe?.on) return this.snipe.status; const j = this.job; if (this.cops.lvl && this.hot && (!j || j.stage !== 'away')) return [`Lose the police to keep ${cash(this.hot)}`, null]; if (!j) return null; if (j.kind === 'ride') return j.boarding ? [`${j.who} is getting in`, null] : [`Take ${j.who} to ${j.f.name}`, `${cash(j.f.pay)}${j.tip ? `, tip up to ${cash(r5(j.tip * clamp(1.6 - j.t / j.par)))}` : ''}`, clamp(1.6 - j.t / j.par)]; return j.stage === 'away' ? ['Lose the police to get paid', cash(j.pay)] : [`Find ${j.who}${j.M.how === 'drive' && !j.w ? ', in a dark ' + (j.M.kind === 'nyx' ? 'sports car' : 'sedan') : ''}`, `${cash(j.pay)}. Run ${/Female/.test(j.M.base) ? 'her' : 'him'} down or use a gun.`]; }
 
   /* ---------- for the big map ---------- */
   get list() {

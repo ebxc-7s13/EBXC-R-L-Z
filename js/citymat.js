@@ -47,14 +47,23 @@ export function facade(T) {
         else if(st==0){c*=.35;fR=.35;fM=.55;}else if(st==5){c*=.55+.6*tx.r;if(u.y>3.55){c*=.5;}}
         else{c*=.55+.75*tx.r;c*=mix(1.,.6,grime*.75);fR=.88;fN=normalize(N+(nm01(texture2D(tCn,cu))-.5).xzy*.35*near);}
         if(ds<64.&&st!=9){float k=1.-smoothstep(34.,64.,ds);/* the wall around a window is shaded by its frame, and rain has drawn streaks under the sill */vec2 ed=abs(q)-hw;float rim=(1.-smoothstep(0.,.05,max(ed.x*fw,ed.y*fh)))*(1.-gl);c*=1.-.34*rim*k;float un=step(q.y,-hw.y)*step(abs(q.x),hw.x*1.04);float stk=n3(vec3(u.x*7.,u.y*.55,sd))*.6+n3(vec3(u.x*19.,u.y*.9,sd+3.))*.4;c*=1.-un*smoothstep(.42,.72,stk)*.34*k*smoothstep(-.5,-hw.y,q.y)*(st==0?0.:1.);c*=1.+(n3(vec3(u*26.,sd))-.5)*.16*k*(st==0?0.:1.);if(st==2||st==10||st==1){float jn=ln(fract(u.y/fh)-.004,.003,af*.6)+ln(fract(u.x/(fw*2.))-.002,.002,af*.4);c*=1.-.35*clamp(jn,0.,1.)*k;}}
+        float bevel=clamp(1.-smoothstep(18.,74.,ds),0.,1.);
+        vec2 reveal=(hw-abs(q))*vec2(fw,fh);
+        float lip=(1.-smoothstep(.016,.086,min(abs(reveal.x),abs(reveal.y))))*bevel;
+        c*=1.-.28*lip;
         float sill=(st==2||st==3)?ln(q.y+hw.y+.02,.02,aa.y)*step(abs(q.x),hw.x+.04):0.;c=mix(c,vec3(.55,.53,.5),sill*.8);
         if(gl>.004){vec3 Tn=normalize(vec3(N.z,0.,-N.x));vec3 d=vec3(dot(V,Tn),V.y,max(.05,-dot(V,N)));float bsy=st==5?.75:1.;float on=step(1.-vS.z*mix(.35,1.,nt),h1);if(st==5)on=step(h1,mix(.75,.93,nt));float lit=on*mix(.32,1.15,nt)*(.55+.8*h2);
           vec3 rm;vec2 rs=st==0?vec2(4.8,3.4):vec2(fw,fh);vec2 rf=st==0?vec2(fract(u.x/4.8),f.y):f;if(near>.01){rm=room(rf,rs,normalize(d),h1*91.+id.x+id.y*3.1,lit+.05*(1.-nt)+.004,st==5?1.+2.999*hh(vec2(floor(id.x*.5),sd+2.)):0.);}vec3 fl=mix(vec3(1.,.72,.42),vec3(.72,.86,1.),step(.62,h2))*(lit*.34+.012*(1.-nt))*(.7+.5*hh(id+9.));rm=mix(fl,rm,near);
           float cur=step(.55,h2)*step(st==5?2.:.0,0.);if(cur>.5){float k=h1*.62;float cv=smoothstep(k+.02,k-.0,abs(abs(q.x/hw.x)-1.));vec3 cc=mix(vec3(.75,.70,.62),vec3(.45,.5,.58),h1);rm=mix(rm,cc*(lit*.30+.03*(1.-nt))*(.8+.2*sin(u.x*40.)),cv);}
           if(ds<50.&&st!=5&&st!=0){ /* blinds half way down, and the shade the frame throws on the glass */float k=1.-smoothstep(28.,50.,ds);float bl=step(.62,h1)*step(h1,.82);float dn=.15+h2*.75;float yy=(hw.y-q.y)/(2.*hw.y);float sl=fract(q.y*fh*11.);rm=mix(rm,vec3(.62,.60,.56)*(lit*.30+.05*(1.-nt)+.008)*(.55+.55*smoothstep(.1,.5,sl)*smoothstep(1.,.6,sl)),bl*step(yy,dn)*k);rm*=1.-.55*k*max(smoothstep(.10,.0,(hw.y-q.y)*fh),smoothstep(.07,.0,(hw.x-abs(q.x))*fw));}
           float mul=st==0?0.:ln(q.x,.006,aa.x)*step(st==5?2.:0.,0.);rm*=1.-mul*.8;vec3 tint=st==0?mix(vec3(1.),vC*1.7,.55):vec3(1.);fEm=mix(fEm,rm*tint*mix(st==5?1.7:1.25,st==5?.62:.80,nt),gl);vec3 gc=st==0?mix(vC,vec3(.62,.72,.80),.45):vec3(.40,.46,.52);float gd=(1.-nt)*(st==5?.35:.8);c=mix(c,mix(st==0?vC*vC*.16:vec3(.02,.025,.03),gc*(st==0?.80:.62),gd),gl);fR=mix(fR,st==0?.055:.09,gl);fM=mix(fM,mix(st==0?.35:0.,.92,gd),gl);
+          float trimLine=gl*bevel*(1.-smoothstep(.017,.045+af,abs(q.x)*fw))*step(2.5,fw);
+          c=mix(c,vec3(.055,.063,.069),trimLine*.85);fEm*=1.-trimLine;
+          fR=mix(fR,.41,trimLine);
           fN=normalize(mix(fN,N+vec3(n3(vec3(rid*3.,sd))-.5,(n3(vec3(rid*5.,sd+2.))-.5)*.7,n3(vec3(rid*7.,sd+7.))-.5)*.022,gl));}
         c*=mix(.62,1.,smoothstep(0.,5.,u.y+(st==5?0.:9.)));}
+      float wetWall=uWet*(1.-gl)*(.24+.44*grime)*clamp(1.-abs(N.y),0.,1.);
+      fR=mix(fR,.28,wetWall);c*=1.-wetWall*.23;
       diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=fR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=fM;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(fN,0.)).xyz);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=fEm;');
@@ -74,7 +83,11 @@ export function ground(T, mir) {
       float bx(float x,float a,float b,float e){return smoothstep(a-e,a+e,x)*(1.-smoothstep(b-e,b+e,x));}`)
       .replace('#include <map_fragment>', `
       int k=int(vK+.5);vec2 p=vWp.xz;float ds=length(vViewPosition),e=.012+ds*.0011;float nz=n3(vec3(p*.09,1.))*.6+n3(vec3(p*.33,4.))*.4,nf=n3(vec3(p*5.,2.)),nh=n3(vec3(p*21.,7.));vec3 c;gN=vec3(0.,0.,1.);gR=.9;float wet=0.;
-      if(k==0||k>=6){c=mix(texture2D(tA,p*.21).rgb,texture2D(tA,p.yx*.077).rgb,.45);gN=nm01(texture2D(tAn,p*.21))*2.-1.;c*=mix(.52,.92,nz);gR=.84;
+      if(k==0||k>=6){c=mix(texture2D(tA,p*.21).rgb,texture2D(tA,p.yx*.077).rgb,.45);gN=nm01(texture2D(tAn,p*.21))*2.-1.;c*=mix(.52,.92,nz);gR=clamp(.81+(nf-.5)*.19,.55,.96);
+        float verge=smoothstep(607.,621.,abs(p.y)+7.*(nz-.5)+4.*(nf-.5));
+        if(k==0)c=mix(c,vec3(.079,.115,.049)*(.66+.55*nz),verge);
+        float patchCut=abs(fract(p.x*.137+nz*.28+nf*.009)-.5);
+        c*=1.-.29*(1.-smoothstep(.001,.004+ds*.00045,patchCut))*(1.-smoothstep(10.,32.,ds));
         if(k==0){vec4 gx=texelFetch(tGr,ivec2(clamp(p.x-1000.,0.,1535.),0),0),gz=texelFetch(tGr,ivec2(clamp(p.y+768.,0.,1535.),0),0);vec2 a=vec2(p.x-gx.x,p.y-gz.z);float hx=gx.y,hz=gz.w;vec2 t=vec2(abs(a.x)-hx,abs(a.y)-hz);float inX=step(t.x,0.),inZ=step(t.y,0.);float wr=smoothstep(.22,.55,nf*.5+nh*.5+.12);vec3 wh=vec3(.74,.73,.69)*wr,ye=vec3(.80,.50,.06)*wr;
           float ac=inX>.5?a.x:a.y,al=inX>.5?p.y:p.x,h=inX>.5?hx:hz,tt=inX>.5?t.y:t.x;float cr=inX*inZ;float x=abs(ac);bool wd=h>10.;float mk=0.;
           if(cr<.5){float cl=step(6.2,tt);float cen=wd?0.:ln(x-.16,.055,e);c=mix(c,ye,cen*cl);if(wd){mk=max(mk,ln(x-1.5,.06,e)*cl);mk=max(mk,ln(x-5.15,.06,e)*step(.5,fract(al/7.))*cl);mk=max(mk,ln(x-8.9,.06,e)*cl);}else{mk=max(mk,ln(x-4.6,.05,e)*step(.42,fract(al/5.6))*step(9.,tt));mk=max(mk,ln(fract(al/5.6)-.02,.01,e*.2)*bx(x,4.6,h,e)*step(9.,tt));}

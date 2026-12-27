@@ -42,11 +42,11 @@ export class Hero {
   push(v) { (this.pv ??= V()).x += v.x; this.pv.z += v.z; this.vy = Math.max(this.vy, v.y * 1.2 + 1.5); this.up = .15; this.floor = false; }
 }
 export class Police {
-  constructor(RP, phys, world, scene, pack, q) { this.a = [RP, phys, world, scene, pack]; this.max = q.name === 'low' ? 2 : 3; this.units = []; this.heat = 0; this.lvl = 0; this.cool = 0; this.pool = []; this.bust = 0; }
-  add(h) { if (this.off) return; this.heat = Math.min(3.9, this.heat + h); this.cool = 14; }
-  spawn(f) { if (!this.a[4].police.have) { this.a[4].police.need(); return; } const [RP, phys, world, scene, pack] = this.a; let best = null; for (let k = 0; k < 30; k++) { const v = Math.random() < .5, x = v ? AV[Math.random() * 9 | 0].c : f.pos.x + R(-160, 160), z = v ? f.pos.z + R(-160, 160) : ST[Math.random() * 11 | 0].c, d = Math.hypot(x - f.pos.x, z - f.pos.z); if (d < 85 || d > 175 || x < AV[0].c || x > AV[8].c || Math.abs(z) > 600) continue; best = [x, z, v]; break; } if (!best) return; let m = this.pool.pop(); if (!m) { m = buildCar('police', pack, '#e8e9ea'); scene.add(m.root); } m.root.visible = true; const u = { v: new Vehicle(RP, phys, world, m), m, stuck: 0, n: 0, rev: 0, wp: null, inp: { steer: 0, throttle: 0, brake: 0, hand: 0, nitro: 0 } }; const [x, z, vv] = best; u.v.placeAt(x + (vv ? -2 : 0), z + (vv ? 0 : 2), vv ? (f.pos.z > z ? 0 : Math.PI) : (f.pos.x > x ? Math.PI / 2 : -Math.PI / 2), 12); u.v.lights = 1; this.units.push(u); }
+  constructor(RP, phys, world, scene, pack, q) { this.a = [RP, phys, world, scene, pack]; this.max = q.name === 'low' ? 5 : q.name==='medium'?7:9; this.units = []; this.heat = 0; this.lvl = 0; this.cool = 0; this.pool = []; this.bust = 0; }
+  add(h) { if (this.off) return; this.heat = Math.min(6.95, this.heat + h); this.cool = 14; }
+  spawn(f,role='patrol') { const kind=role==='patrol'?'police':'van', asset=this.a[4][kind]; if(!asset.have){asset.need();return;} const [RP, phys, world, scene, pack] = this.a; let best = null; for (let k = 0; k < 30; k++) { const v = Math.random() < .5, x = v ? AV[Math.random() * 9 | 0].c : f.pos.x + R(-160, 160), z = v ? f.pos.z + R(-160, 160) : ST[Math.random() * 11 | 0].c, d = Math.hypot(x - f.pos.x, z - f.pos.z); if (d < 85 || d > 175 || x < AV[0].c || x > AV[8].c || Math.abs(z) > 600) continue; if(this.units.some(o=>Math.hypot(x-o.v.pos.x,z-o.v.pos.z)<15)) continue; best = [x, z, v]; break; } if (!best) return; const i=this.pool.findIndex(m=>m.role===role); let m=i<0?null:this.pool.splice(i,1)[0]; if(!m){m=buildCar(kind,pack,role==='patrol'?'#e8e9ea':role==='army'?'#424b32':'#090b10'); m.role=role; if(kind==='van')this.response.equip(m);scene.add(m.root);} m.root.visible = true; const u = { role,hp:role==='army'?245:role==='fbi'?175:100, v: new Vehicle(RP, phys, world, m), m, stuck: 0, n: 0, rev: 0, wp: null, inp: { steer: 0, throttle: 0, brake: 0, hand: 0, nitro: 0 } }; const [x, z, vv] = best; u.v.placeAt(x + (vv ? -2 : 0), z + (vv ? 0 : 2), vv ? (f.pos.z > z ? 0 : Math.PI) : (f.pos.x > x ? Math.PI / 2 : -Math.PI / 2), 12); u.v.lights = 1; this.units.push(u); }
   drop(u) { this.a[1].removeRigidBody(u.v.body); u.m.root.visible = false; u.m.clean(); this.pool.push(u.m); this.units.splice(this.units.indexOf(u), 1); }
-  clear() { while (this.units.length) this.drop(this.units[0]); this.heat = 0; this.lvl = 0; this.bust = 0; }
+  clear() { this.response?.clear(); this.sp=0; while (this.units.length) this.drop(this.units[0]); this.heat = 0; this.lvl = 0; this.bust = 0; }
   think(u, f, dt) {
     const v = u.v, p = v.pos, dx = f.pos.x + f.vel.x * .5 - p.x, dz = f.pos.z + f.vel.z * .5 - p.z, d = u.d = Math.hypot(f.pos.x - p.x, f.pos.z - p.z); let tx, tz, sp; const onRoad = Math.min(...AV.map(a => Math.abs(a.c - f.pos.x) - a.h), ...ST.map(s => Math.abs(s.c - f.pos.z) - s.h)) < 2, same = AV.some(a => Math.abs(a.c - p.x) < a.h && Math.abs(a.c - f.pos.x) < a.h + 3) || ST.some(s => Math.abs(s.c - p.z) < s.h && Math.abs(s.c - f.pos.z) < s.h + 3);
     if (d < 26 || same) { tx = p.x + dx; tz = p.z + dz; const fs = f.vel.length(); sp = this.armed && d < 17 ? 0 : d < 7.5 ? (fs > 9 ? fs - 1.5 : 0) : d < 14 ? (fs > 9 ? fs + 3 : 4) : Math.min(46, fs + 9 + d * .16, fs < 4 ? 5 + (d - 9) * .45 : 99); u.wp = null; }
@@ -57,7 +57,18 @@ export class Police {
   }
   step(H) { for (const u of this.units) u.v.pre(H, u.inp); } post(H) { for (const u of this.units) u.v.post(H); }
   update(dt, f, a, rdt, inCity) {
-    this.lvl = inCity || this.units.length ? Math.floor(this.heat) : Math.floor(this.heat); const want = this.lvl > 0 && inCity ? Math.min(this.max, this.lvl) : 0; this.sp = (this.sp || 0) - dt; if (this.units.length < want && this.sp < 0) { this.spawn(f); this.sp = 3.5; } let near = 1e9; for (const u of [...this.units]) { this.think(u, f, dt); near = Math.min(near, u.d); u.v.render(a, rdt); const t = ENV.uClock.value * 2.4 % 1; u.m.M.barR.emissiveIntensity = t < .5 ? 16 : 0; u.m.M.barB.emissiveIntensity = t < .5 ? 0 : 20; if (u.d > 260 || (this.lvl === 0 && u.d > 60) || u.v.flip > 4 || u.gone) this.drop(u); }
+    this.lvl=Math.min(6,Math.floor(this.heat));
+    const want=inCity?Math.min(this.max,[0,1,2,3,4,5,9][this.lvl]):0;
+    const plan=Array.from({length:want},(_,i)=>this.lvl===6 && i>=4?'army':this.lvl>=4 && i>=2?'fbi':'patrol');
+    this.sp=(this.sp||0)-dt;
+    if(this.sp<=0 && inCity){
+      const missing=plan.slice(), spare=[];
+      for(const u of this.units){const i=missing.indexOf(u.role);if(i<0)spare.push(u);else missing.splice(i,1);}
+      if(spare.length && (want||spare[0].d>60))this.drop(spare.sort((a,b)=>b.d-a.d)[0]);
+      if(missing.length){this.spawn(f,missing[0]);this.sp=this.lvl>3?.85:1.35;}
+    }
+    this.response?.update(dt,f,inCity);
+     let near = 1e9; for (const u of [...this.units]) { this.think(u, f, dt); near = Math.min(near, u.d); u.v.render(a, rdt); const t = ENV.uClock.value * 2.4 % 1; u.m.M.barR.emissiveIntensity = t < .5 ? 16 : 0; u.m.M.barB.emissiveIntensity = t < .5 ? 0 : 20; if (u.d > 260 || (this.lvl === 0 && u.d > 60) || u.v.flip > 4 || u.gone) this.drop(u); }
     this.near = near; if (near > 75) this.cool -= dt * 1.6; else this.cool -= dt * .12; if (this.cool <= 0 && this.heat > 0) { this.heat = Math.max(0, this.heat - dt * .5); if (this.heat < 1) this.heat = 0; } this.bust = near < 8.5 && f.vel.length() < 1.3 && this.lvl > 0 && !this.armed ? this.bust + dt : Math.max(0, this.bust - dt * 2); return this.bust > 2.8;
   }
 }
