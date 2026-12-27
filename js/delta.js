@@ -86,7 +86,12 @@ function vehicle(kind,rider=false){
   }
   if(rider&&!car){
     b.orb(0,1.2,0,.46,.6,.32,cream);b.orb(0,1.58,0,.32,.34,.33,auto?0x7f4526:dark);
-    for(const s of [-1,1])b.box(.21*s,1.23,.23,.1,.105,.55,0x904b32,.24);
+    for(const s of [-1,1]){
+      b.box(.21*s,1.23,.23,.1,.105,.55,0x904b32,.24);
+      b.box(.17*s,.88,.06,.17,.17,.5,0x30374a,.36);
+      b.box(.18*s,.58,.24,.135,.49,.15,0x30374a,-.13);
+      b.box(.18*s,.34,.31,.16,.11,.28,dark);
+    }
   }
   return b.mesh();
 }
@@ -95,11 +100,23 @@ function animal(k){
   if(k===3){
     for(let j=0;j<15;j++)b.orb(.15*sin(j*.68),.046,j*.113-.75,.116,.09,.22,j%3?0x4a3924:0x957c49);
   }else{
-    b.orb(0,.83,0,.68,.76,1.57,c);b.orb(0,1.1,.83,.48,.57,.59,c);
+    b.orb(0,.83,0,.68,.76,1.57,c);
+    b.orb(0,1.01,.59,.47,.72,.55,c);
+    if(cow){
+      for(const s of [-1,1]){
+        b.orb(.27*s,.85,-.23,.19,.42,.58,0x855034);
+        b.orb(.23*s,.91,.31,.22,.47,.31,0x916146);
+      }
+      b.orb(0,.49,-.48,.42,.31,.39,0xd59e80);
+    }b.orb(0,1.1,.83,.48,.57,.59,c);
     b.orb(0,1,1.08,.35,.28,.31,dark);
     b.box(0,.77,-.94,.052,.054,.73,c,-.52);
     for(const s of [-1,1]){
-      for(const z of [-.5,.5])b.cyl(.21*s,.345,z,.118,.69,.136,c);
+      for(const z of [-.5,.5]){
+        b.orb(.21*s,.57,z,.24,.45,.26,c);
+        b.cyl(.21*s,.295,z,.116,.51,.125,c);
+        b.orb(.21*s,.071,z+.025,.16,.14,.21,dark);
+      }
       b.orb(.25*s,1.26,.81,.22,.15,.15,c);
       if(cow)b.cyl(.16*s,1.42,.82,.07,.29,.07,dark,0,0,-s*.4);
       b.orb(.17*s,1.18,1,.057,.057,.057,dark);
@@ -150,7 +167,10 @@ export async function build(low){
         b.cyl(x+2,h+1.04,z,1.7,1.9,1.7,dark);
         for(let i=0;i<3;i++)b.cyl(x+2,h+.52+i*.5,z,1.77,.06,1.77,0x505155);
       }
+      // Awnings and window hoods cast narrow bands of shade on the plaster.
       const front=z-side*5.54;
+      b.box(x,.22,front,w,.44,.11,0x665848);
+      for(let j=0;j<6;j++)b.box(x,2.17+j*.11,front-side*.029,w,.11,.063,ink.set(0x725d4b).multiplyScalar(1.32-j*.14).getHex());
       for(let f=0;f<floors;f++){
         b.box(x,f*3.28+2.94,front-side*.42,w+.2,.17,1.35,cream);
         for(const dx of [-3.5,0,3.5]){
@@ -279,8 +299,19 @@ export async function build(low){
       b.box(x,19,z-7,.36,4.25,.38,dark);b.box(x,19.6,z-7,2.58,.39,.38,dark);
     }
   }
+  const plaster=paint.clone();
+  plaster.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 deltaP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n deltaP=position;');
+    shader.fragmentShader='varying vec3 deltaP;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 cell=floor(deltaP*24.);
+      float grit=fract(52.982*fract(dot(cell,vec3(.06711,.00583,.04612))));
+      float stain=sin(deltaP.x*2.+deltaP.z+sin(deltaP.z*4.1))*sin(deltaP.z*3.+deltaP.y*2.2);
+      diffuseColor.rgb*=.97+(.16*(grit-.5)+.055*stain)*(1.-smoothstep(12.,64.,length(vViewPosition)));
+    `);
+  };
   for(const b of chunks.values()){
-    const m=b.mesh();m.position.y=Y;root.add(m);
+    const m=b.mesh(plaster);m.position.y=Y;root.add(m);
   }
   chunks.clear();
   const puddles=wet.mesh(new T.MeshStandardMaterial({vertexColors:true,roughness:.076,metalness:.3}));
@@ -368,7 +399,9 @@ export async function build(low){
     for(const {cx,k,phase,z} of critters){
       if(Math.abs(cx-p.x)>range||Math.abs(z-p.z)>range)continue;
       const f=t*[.16,.57,1.7,.72][k]+phase;
-      put(animals[k],cx+3*sin(f),.067,z+1.7*cos(f)+.16*sin(f*6),Math.atan2(3*cos(f),-1.7*sin(f)),[1.17,.54,.145,1][k]);
+      const x=cx+3*sin(f),az=z+1.7*cos(f)+.16*sin(f*6);
+      put(shadow,x,.073,az,Math.atan2(3*cos(f),-1.7*sin(f)),1,-Math.PI/2,[.48,.24,.08,.12][k],[.91,.5,.15,.62][k],1);
+      put(animals[k],x,.067,az,Math.atan2(3*cos(f),-1.7*sin(f)),[1.17,.54,.145,1][k]);
     }
     for(const o of pools){o.visible=o.count>0;if(o.visible)o.instanceMatrix.needsUpdate=true}
   }

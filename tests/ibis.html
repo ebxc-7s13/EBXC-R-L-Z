@@ -90,7 +90,17 @@ async function run(){
   check(land&&land.stands.length===8&&land.vendors.length>80,'Loaded four markets and stands');
   const count=g.phys.colliders.len();await coast.load();
   check(g.phys.colliders.len()===count,'No duplicate colliders');
-  code('JETPACK');h.place(3609,0,1.57);g.S.cy=1.57;g.fast(5);g.frame(0,.033);
+  code('JETPACK');
+  const cross=(dir,limit)=>{
+    for(let i=0;i<1800&&dir*(limit-h.pos.x)>0;i++){
+      h.update(1/25,{side:0,fwd:1,run:true,jump:false},dir*Math.PI/2,0);
+      if(h.swim||!Number.isFinite(h.pos.y))throw Error('Lost footing '+h.pos.x);
+    }
+    check(dir*(h.pos.x-limit)>=0,'Continuous sea run to '+limit+' at '+Math.round(h.pos.x));
+  };
+  h.place(2220,0,Math.PI/2);cross(1,3510);
+  h.place(3510,0,-Math.PI/2);cross(-1,2220);
+  h.place(3609,0,1.57);g.S.cy=1.57;g.fast(5);g.frame(0,.033);
   check(coast.arrived&&!h.rolling&&land.root.visible&&h.pos.y>28,'Landfall');
   check(w.document.getElementById('map').style.visibility==='hidden','Uncharted coast');
   for(const [x,z,k] of land.stands.slice(0,2)){
