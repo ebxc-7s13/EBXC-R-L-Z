@@ -17,14 +17,21 @@ const V = () => new THREE.Vector3();
 export class Cinema {
   constructor(o) { // {RP, phys, scene, world, people, tex, post, R, sun, hemi, snd}
     Object.assign(this, o); this.on = false; this.built = false; this.film = null; this.seat = null; this.fill = false; this.glow = new THREE.Color(.5, .5, .5); this.dim = 1; this.cast = [];
-    const w = this.world, h0 = w.height; w.height = (x, z) => x > OX - 40 ? this.floor(x - OX, z - OZ) : h0(x, z); const n0 = w.normal; w.normal = function (x, z, v, e) { return x > OX - 40 ? v.set(0, 1, 0) : n0.call(this, x, z, v, e); };
+    const hall=this, w = this.world, h0 = w.height; w.height = (x, z) => hall.on && Math.abs(x-OX)<40 ? this.floor(x - OX, z - OZ) : h0(x, z); const n0 = w.normal; w.normal = function (x, z, v, e) { return hall.on && Math.abs(x-OX)<40 ? v.set(0, 1, 0) : n0.call(this, x, z, v, e); };
   }
   floor(x, z) { return OY + (z < H0 ? 0 : slope(z)); }
 
   build() {
     this.built = true; const P = [], B = [], S = [], r = rng(8), g = this.g = new THREE.Group(); g.position.set(OX, OY, OZ); this.scene.add(g);
     const p = (w, h, d, c, x, y, z, code = PLAIN, glow = 0, rx = 0, ry = 0, rz = 0) => P.push([box(w, h, d), c, x, y, z, rx, ry, rz, glow, code]);
-    const wall = (hx, hy, hz, x, y, z) => this.phys.createCollider(this.RP.ColliderDesc.cuboid(hx, hy, hz).setTranslation(OX + x, OY + y, OZ + z).setCollisionGroups(G.world));
+    this.indoorWalls=[];
+    const indoor=desc=>{
+      const c=this.phys.createCollider(desc);
+      c.setEnabled(this.on);
+      this.indoorWalls.push(c);
+      return c;
+    };
+    const wall = (hx, hy, hz, x, y, z) => indoor(this.RP.ColliderDesc.cuboid(hx, hy, hz).setTranslation(OX + x, OY + y, OZ + z).setCollisionGroups(G.world));
     const teal = '#1d4a50', cream = '#d9c9a4', gold = '#c8963a', wood = '#4a2a18', red = '#7c1420', dark = '#15110f';
 
     /* ---- the foyer */
@@ -37,7 +44,7 @@ export class Cinema {
     /* tickets on the left, popcorn on the right */ for (const [s, c, id] of [[-1, teal, 'tickets'], [1, '#7c1a14', 'snacks']]) { p(1.1, 1.08, 6, c, s * 7.2, .54, 6.6, PANEL); p(1.4, .08, 6.3, '#cfc4ae', s * 7.1, 1.12, 6.6, MARBLE); p(1.16, .08, 6.05, gold, s * 7.2, .1, 6.6, GOLD); p(.1, .12, 6, '#ffd98a', s * 6.62, .96, 6.6, PLAIN, 2); wall(.62, .8, 3.1, s * 7.2, .8, 6.6); p(.3, 1.2, 5, '#0f1c20', s * (FX - .3), 3.9, 6.6, PLAIN); B.push([id, s * (FX - .46), 3.9, 6.6, s < 0 ? PI / 2 : -PI / 2, 4.6, 1.15, 1.2]); for (const z of [3.4, 9.8]) P.push([cyl(.11, .11, 1.1, 10), gold, s * 6.6, .55, z, 0, 0, 0, 0, GOLD]); }
     p(.9, 1.3, 1.1, '#b3271c', 7.3, 1.8, 5.2, GOLD); p(.92, .8, .9, '#ffdf8a', 7.3, 1.86, 5.2, PLAIN, 1.7); p(1, .22, 1.2, gold, 7.3, 2.55, 5.2, GOLD); for (let k = 0; k < 40; k++) P.push([sph(.05, 5, 4), '#ffeebb', 6.98 + r() * .6, 1.55 + r() * .2, 4.85 + r() * .7, 0, 0, 0, .5, 0]); for (let k = 0; k < 5; k++) { p(.3, .55, .34, ['#d8482e', '#2f7f8f', '#d9a441', '#5b8f4e', '#8a3f5e'][k], 7.5, 1.44, 7 + k * .42, GOLD, .25); P.push([cyl(.07, .055, .2, 10), '#f4efe2', 6.75, 1.27, 7.1 + k * .32, 0, 0, 0, .1, 0]); } p(.5, .36, .06, '#17232a', -7.0, 1.42, 5.4, GOLD, 0, -.3, 1.2); p(.02, .28, .44, '#9fe8ff', -6.86, 1.42, 5.4, PLAIN, 1.2, 0, .35);
     let q = 0; for (const s of [-1, 1]) for (const z of [4.65, 9.15]) if (true) { p(.1, 2.3, 1.6, gold, s * (FX - .06), 3.0 - .0, z + (s > 0 ? 0 : 0), GOLD); P.pop(); } for (const [x, z, a] of [[-9.3, .16, 0], [-5.4, .16, 0], [5.4, .16, 0], [9.3, .16, 0], [-3.1, FZ - .06, PI], [-1.05, FZ - .06, PI], [1.05, FZ - .06, PI], [3.1, FZ - .06, PI]]) { p(1.62, 2.4, .1, gold, x, 2.65, z + (a ? .04 : -.04), GOLD); B.push(['p' + q++ % 8, x, 2.65, z + (a ? -.03 : .03), a, 1.44, 2.16, 1]); }
-    /* a round sofa under the chandelier, plants */ P.push([cyl(1.5, 1.5, .42, 28), red, 0, .26, FZ / 2, 0, 0, 0, 0, SEAT], [cyl(.55, .62, 1.05, 20), red, 0, .62, FZ / 2, 0, 0, 0, 0, SEAT], [cyl(.4, .3, .5, 14), gold, 0, 1.36, FZ / 2, 0, 0, 0, 0, GOLD]); for (let k = 0; k < 16; k++) { const a = k * 2.4, l = .5 + (k % 4) * .16; P.push([cone(.07, l, 4), k % 2 ? '#2f5a34' : '#3d6f3a', Math.cos(a) * .22, 1.6 + l / 3, FZ / 2 + Math.sin(a) * .22, Math.sin(a) * .6, 0, -Math.cos(a) * .6]); } this.phys.createCollider(this.RP.ColliderDesc.cylinder(.6, 1.5).setTranslation(OX, OY + .6, OZ + FZ / 2).setCollisionGroups(G.world));
+    /* a round sofa under the chandelier, plants */ P.push([cyl(1.5, 1.5, .42, 28), red, 0, .26, FZ / 2, 0, 0, 0, 0, SEAT], [cyl(.55, .62, 1.05, 20), red, 0, .62, FZ / 2, 0, 0, 0, 0, SEAT], [cyl(.4, .3, .5, 14), gold, 0, 1.36, FZ / 2, 0, 0, 0, 0, GOLD]); for (let k = 0; k < 16; k++) { const a = k * 2.4, l = .5 + (k % 4) * .16; P.push([cone(.07, l, 4), k % 2 ? '#2f5a34' : '#3d6f3a', Math.cos(a) * .22, 1.6 + l / 3, FZ / 2 + Math.sin(a) * .22, Math.sin(a) * .6, 0, -Math.cos(a) * .6]); } indoor(this.RP.ColliderDesc.cylinder(.6, 1.5).setTranslation(OX, OY + .6, OZ + FZ / 2).setCollisionGroups(G.world));
 
     /* ---- the hall */
     const L = H1 - H0, Zc = (H0 + H1) / 2; { const g0 = new THREE.PlaneGeometry(HX * 2, 1, 1, 1); g0.rotateX(-PI / 2); for (let z = H0; z < H1; z++) { const y0 = slope(z), y1 = slope(z + 1), a = Math.atan2(y0 - y1, 1); P.push([g0, '#3d1016', 0, (y0 + y1) / 2 + .003, z + .5, a, 0, 0, 0, CARPET]); } }
@@ -84,12 +91,12 @@ gl_FragColor=vec4(a*l+sp+c*f.x*mix(.55,1.,p.z<16.?1.:dim),1.);}` }); m.onBeforeC
 
   /* ---------- going in and out ---------- */
   enter(hero) {
-    if (!this.built) this.build(); this.on = true; this.g.visible = true; this.visitor = hero; hero.hallBounds = [OX - HX, OX + HX]; hero.place(OX, OZ + 1.4, 0); this.kept = this.post.scale; this.post.setScale(Math.min(.85, this.kept || .66)); this.post.cut = 1; const P = this.people, have = P.names.filter(n => P.av[n] && !/Child|Police|Chef|Construction|Male_Adult_20/.test(n)); this.crowd = [];
+    if (!this.built) this.build(); this.on = true; for(const c of this.indoorWalls)c.setEnabled(true); this.g.visible = true; this.visitor = hero; hero.hallBounds = [OX - HX, OX + HX]; hero.place(OX, OZ + 1.4, 0); this.kept = this.post.scale; this.post.setScale(Math.min(.85, this.kept || .66)); this.post.cut = 1; const P = this.people, have = P.names.filter(n => P.av[n] && !/Child|Police|Chef|Construction|Male_Adult_20/.test(n)); this.crowd = [];
     const add = (n, x, z, yaw, clip, y) => { const p = P.add(n, OX + x, OY + (y ?? this.floor(x, z) - OY), OZ + z, yaw, { clip }); p.noBlob = true; this.crowd.push(p); return p; };
     if (have.length) { const r = rng(have.length + 3), free = [...this.seats]; for (let k = 0; k < Math.min(18, this.seats.length); k++) { const i = (r() * free.length) | 0, s = free.splice(i, 1)[0]; if (Math.abs(s.x) < 2 && s.z > 28 && s.z < 34) continue; s.taken = 1; add(have[(r() * have.length) | 0], s.x, s.z + .02, 0, 'sit', s.y - .02); } add(have[0], -8.4, 6, PI / 2, 'idle'); add(have[1 % have.length], 8.4, 6.8, -PI / 2, 'idle'); add(have[2 % have.length], 5.6, 6.2, PI / 2, 'talk'); add(have[3 % have.length], -2.6, 10.4, 2.2, 'listen'); add(have[4 % have.length], -1.7, 11.1, -1, 'talk'); }
     const visit = this.crowd; this.stars = [['Cast_Ambrose', 3.4, 3.6, -2.4, 'look'], ['Cast_Odette', -3.6, 3.4, 2.2, 'talk']]; for (const [n, x, z, a, c] of this.stars) P.need(n).then(A => { if (A && this.on && visit === this.crowd) { const p = add(n, x, z, a, c); this.cast.push({ id: n, p }); } });
   }
-  leave() { this.on = false; if (this.visitor) { this.visitor.hallBounds = null; this.visitor = null; } if (this.cw !== undefined) { ENV.uCityR.value.w = this.cw; this.cw = undefined; } this.g.visible = false; for (const p of this.crowd) this.people.remove(p); for (const s of this.seats) s.taken = 0; this.crowd = []; this.cast = []; this.seat = null; this.fill = false; this.stop(); this.post.setScale(this.kept || .66); this.post.cut = 1; this.post.f.u.bloom.value = .34; this.post.still = null; }
+  leave() { this.on = false; for(const c of this.indoorWalls||[])c.setEnabled(false); if (this.visitor) { this.visitor.hallBounds = null; this.visitor = null; } if (this.cw !== undefined) { ENV.uCityR.value.w = this.cw; this.cw = undefined; } this.g.visible = false; for (const p of this.crowd) this.people.remove(p); for (const s of this.seats) s.taken = 0; this.crowd = []; this.cast = []; this.seat = null; this.fill = false; this.stop(); this.post.setScale(this.kept || .66); this.post.cut = 1; this.post.f.u.bloom.value = .34; this.post.still = null; }
   sit(hero) { const x = hero.pos.x - OX, z = hero.pos.z - OZ; let b = null, bd = 1e9; for (const s of this.seats) { if (s.taken) continue; const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; b = s; } } if (!b || bd > 2.6) return false; this.seat = b; b.taken = 2; this.back = [hero.pos.x, hero.pos.z]; hero.p.hide = true; return true; }
   stand(hero) { const s = this.seat; if (!s) return; s.taken = 0; this.seat = null; this.fill = false; hero.place(this.back[0], this.back[1], 0); hero.p.hide = false; }
   // What can be done from here?

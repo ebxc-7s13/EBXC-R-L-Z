@@ -100,6 +100,7 @@ async function run(){
   };
   h.place(2220,0,Math.PI/2);cross(1,3510);
   h.place(3510,0,-Math.PI/2);cross(-1,2220);
+  check(!g.cine.indoorWalls.some(c=>c.isEnabled()),'No cinema walls in open sea');
   const original=g.arms.gun.id;
   g.arms.toggle();
   h.place(3609,0,1.57);g.S.cy=1.57;g.fast(5);g.frame(0,.033);
@@ -125,8 +126,12 @@ async function run(){
   g.arms.fire=1;g.fast(2);g.arms.fire=0;
   if(!kit.hits)log(diag());
   check(kit.hits&&kit.targets.some(t=>t.reset>0),'Gada knocks down straw target');
+  h.place(3610,-40,Math.PI);g.S.cy=Math.PI;g.fast(5);coast.offer().do();
+  g.arms.pick(4);g.fast(30);g.arms.fire=1;g.fast(3);g.arms.fire=0;
+  check(kit.duel?.you===1,'First point in village sparring');
+  h.place(3610,-12,0);g.fast(2);check(!kit.duel,'Exit practice ring');
   for(const x of [3860,4140,4330]){
-    h.place(x,0,1.57);g.fast(4);g.frame(0,.033);check(h.floor&&h.pos.y>28,'Ground '+x);
+    h.place(x,0,1.57);g.fast(4);g.frame(0,.033);check(h.floor&&Math.abs(h.pos.y-28.4)<.1,'Ground '+x);
   }
   h.place(2950,0,-1.57,26.8);g.fast(3);check(!coast.box.hidden,'Westbound crossing');
   h.place(2180,0,-1.57);g.fast(4);check(!land.root.visible&&coast.box.hidden,'Return home');

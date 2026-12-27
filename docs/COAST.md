@@ -33,6 +33,8 @@ On landfall you change into a dhoti, teal tunic, shoulder cloth and head wrap. Y
 
 Take the central lane north from each stand to find three straw targets. Try the gada against one or use several quick knife swings. In either farming village take the central lane south past the last homes to find golden grain. Cut individual plants with a knife, billhook or sickle, or hold Swing with the reaper to cut a wider swath. You can harvest again after a minute. You cannot swing while riding.
 
+Continue north beyond the targets to the white practice circle. Press E or Action to challenge a staff fighter. Score five touches to win. Hold right-click or Focus while facing your partner to guard. Step out of the circle to finish early.
+
 ## Scope
 
 This is a stylized exploration region. Buildings and counters block movement. Street actors and traffic are ambient, outside the original combat and vehicle physics systems. Local rides use the character controller. The original city retains its jobs, police and garage. Travel distance drives the bar independently of network speed. A failed load keeps the crossing bounded and permits a westward retreat. Check tests/ibis.html for regression coverage.

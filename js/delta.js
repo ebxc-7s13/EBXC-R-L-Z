@@ -530,6 +530,14 @@ class VillageKit {
       this.limbs.push([a,l,s]);figure.add(a,l);
     }
     for(const item of this.items){figure.add(item.model);item.model.visible=false}
+    this.rings=[];
+    for(const x of [3610,3860,4140,4330]){
+      const line=new T.Mesh(new T.RingGeometry(4.84,5,56),new T.MeshBasicMaterial({color:cream}));
+      line.rotation.x=-Math.PI/2;line.position.set(x,Y+.09,-40);root.add(line);
+      const m=person(8).mesh(),staff=implement(4);
+      staff.position.set(.29,1,.27);m.add(staff);m.position.set(x,Y,-42);root.add(m);
+      this.rings.push({x,m,staff});
+    }
     this.targets=[];this.grain=[];
     const straw=new Batch();
     straw.cyl(0,.84,0,.14,1.7,.14,0x753b19);
@@ -565,7 +573,7 @@ class VillageKit {
     }
   }
   enter(a){
-    this.labels(true);this.figure.visible=true;this.phase=0;
+    this.owner=a;this.labels(true);this.figure.visible=true;this.phase=0;
     a.hero.p.coastalOutfit=true;
     this.panel??=document.createElement('div');
     this.panel.style.cssText='position:fixed;left:50%;bottom:10%;transform:translateX(-50%);padding:9px 16px;background:#23190eeb;color:#ffe1a1;border:1px solid #cb9952;border-radius:6px;font:600 13px system-ui;text-align:center;pointer-events:none;z-index:6';
@@ -574,14 +582,57 @@ class VillageKit {
     this.help(a);
   }
   leave(a){
-    this.labels(false);this.panel.remove();this.figure.visible=false;a.hero.p.coastalOutfit=false;
+    this.endDuel();this.labels(false);this.panel.remove();this.figure.visible=false;a.hero.p.coastalOutfit=false;
   }
   help(a){a.hint(a.ui.on?'Tools · Next to switch · hold Swing to use':'Shift + G  ·  Village kit     /     Scroll or 1–8     /     Click to swing',5)}
   select(d,a){
     this.index=(this.index+d+8)%8;this.phase=0;a.cool=.12;a.snd.tick();
   }
+  offer(p){
+    if(this.ride||this.duel||!this.figure.visible)return null;
+    const ring=this.rings.find(r=>Math.hypot(p.x-r.x,p.z+40)<5&&Math.abs(p.y-Y)<1.3);
+    if(!ring)return null;
+    return {text:'Staff sparring · first to 5',do:()=>{
+      this.duel={ring,you:0,rival:0,wait:1.5,stun:0};
+      const a=this.owner;
+      if(!a.out)a.toggle();
+      if(this.index===7)this.select(-3,a);
+      a.hint('Face your rival · hold Focus to guard · leave the circle to stop',4);
+    }};
+  }
+  endDuel(message){
+    if(!this.duel)return;
+    const r=this.duel.ring;
+    r.m.position.set(r.x,Y,-42);r.m.rotation.y=0;r.staff.rotation.x=0;
+    this.duel=null;
+    if(message)this.owner.hint(message,3);
+  }
+  spar(a,dt,p,drawn){
+    const d=this.duel,r=d.ring,m=r.m;
+    if(Math.hypot(p.x-r.x,p.z+40)>6||p.y>Y+3||this.ride||a.S.downT)return this.endDuel('Left the practice circle');
+    const dx=p.x-m.position.x,dz=p.z-m.position.z,dist=Math.hypot(dx,dz)||.001;
+    m.rotation.y=Math.atan2(dx,dz);
+    d.stun=Math.max(0,d.stun-dt);
+    const step=d.stun>0?-.9:dist>1.56?1.8:dist<1?-.9:0;
+    m.position.x+=step*dt*dx/dist;m.position.z+=step*dt*dz/dist;
+    if(d.stun<=0)d.wait-=dt;
+    r.staff.rotation.x=d.wait<.5?-1.2:d.wait>1.45?.78:0;
+    if(d.wait<=0){
+      const guard=drawn&&a.aim&&(-dx*sin(a.hero.yaw)-dz*cos(a.hero.yaw))>.25*dist;
+      if(dist<2.15&&!guard&&p.y<Y+1.2){d.rival++;a.ui.buzz(30)}
+      d.wait=1.7;
+    }
+    if(d.rival>=5||d.you>=5)this.endDuel(d.you>=5?'Practice won · '+d.you+' to '+d.rival:'Practice lost · '+d.you+' to '+d.rival);
+  }
   strike(a){
     const h=a.hero,g=this.current,fx=sin(h.yaw),fz=cos(h.yaw);
+    if(this.duel){
+      const d=this.duel,p=d.ring.m.position,x=p.x-h.pos.x,z=p.z-h.pos.z;
+      if(g.id!==7&&x*fx+z*fz>0&&Math.abs(z*fx-x*fz)<.83&&Math.hypot(x,z)<g.reach+.28&&d.stun<=0){
+        d.you++;d.stun=.43;a.snd.tick();a.ui.buzz(12);
+      }
+      return;
+    }
     let hit=false;
     for(const t of g.id===7?this.grain:g.cut?this.targets.concat(this.grain):this.targets){
       if(t.reset>0)continue;
@@ -608,6 +659,7 @@ class VillageKit {
     if(drawn&&a.fire&&a.cool<=0){
       this.phase=1;a.cool=g.time;a.snd.click();this.strike(a);
     }
+    if(this.duel&&live)this.spar(a,dt,p,drawn);
     this.phase=drawn?Math.max(0,this.phase-dt/g.time):0;
     const swing=sin(this.phase*Math.PI),walk=sin(this.step)*Math.min(.72,h.speed*.22);
     for(const [arm,leg,s] of this.limbs){
@@ -628,7 +680,7 @@ class VillageKit {
     }
     this.panel.hidden=!live||!a.out;
     if(!this.panel.hidden){
-      const label=ride?'Dismount to use tools':(g.id+1)+' / 8   ·   '+g.name+'   ·   '+g.cls+'   /   '+(g.cut?'Grain '+this.bundles:'Hits '+this.hits);
+      const label=this.duel?g.name+'  ·  You '+this.duel.you+' — '+this.duel.rival+' Rival  ·  '+(this.duel.wait<.5?'Guard!':'First to 5'):ride?'Dismount to use tools':(g.id+1)+' / 8   ·   '+g.name+'   ·   '+g.cls+'   /   '+(g.cut?'Grain '+this.bundles:'Hits '+this.hits);
       if(this.panel.textContent!==label)this.panel.textContent=label;
     }
   }

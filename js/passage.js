@@ -15,7 +15,7 @@ export class Passage {
   }
   load(){
     if(this.pending)return this.pending;
-    this.pending=import('./delta.js?v=e26d5a81').then(async m=>{
+    this.pending=import('./delta.js?v=28ff103a').then(async m=>{
       const land=await m.build(this.low);
       const colliders=[];
       try{
@@ -92,6 +92,7 @@ export class Passage {
     const p=this.hero.pos;
     if(!this.land||p.x<3500)return null;
     if(this.local)return {text:'Dismount',do:()=>{this.local=null}};
+    const ring=this.land.kit.offer(p);if(ring)return ring;
     for(const [x,z,k] of this.land.stands)if(Math.hypot(x-p.x,z-p.z)<5&&p.y<31)
       return {text:k==='CART'?'Drive a bullock cart':k==='RICKSHAW'?'Ride a pedal rickshaw':'Borrow a bicycle',do:()=>{this.local=k}};
     return null;
