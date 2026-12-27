@@ -87,7 +87,7 @@ async function run(){
   code('JETPACK');h.place(2890,0,1.57,51);g.fast(3);
   check(h.jet&&h.pos.y>48&&coast.bar.value>.45,'Air crossing');
   const land=await coast.load();
-  check(land&&land.stands.length===8&&land.vendors.length>80,'Loaded four markets and stands');
+  check(land&&land.stands.length===12&&land.vendors.length>80,'Loaded four markets and stands');
   const count=g.phys.colliders.len();await coast.load();
   check(g.phys.colliders.len()===count,'No duplicate colliders');
   code('JETPACK');
@@ -100,21 +100,36 @@ async function run(){
   };
   h.place(2220,0,Math.PI/2);cross(1,3510);
   h.place(3510,0,-Math.PI/2);cross(-1,2220);
+  const original=g.arms.gun.id;
+  g.arms.toggle();
   h.place(3609,0,1.57);g.S.cy=1.57;g.fast(5);g.frame(0,.033);
   check(coast.arrived&&!h.rolling&&land.root.visible&&h.pos.y>28,'Landfall');
   check(w.document.getElementById('map').style.visibility==='hidden','Uncharted coast');
-  for(const [x,z,k] of land.stands.slice(0,2)){
+  for(const [x,z,k] of land.stands.slice(0,3)){
     h.place(x,z,1.57);g.fast(2);coast.offer().do();g.fast(3);g.frame(0,.033);
     check(coast.kind===k,'Local ride '+k);
     coast.offer().do();g.fast(2);
   }
+  const kit=land.kit;
+  check(g.arms.kit===kit&&h.p.coastalOutfit&&g.arms.out&&!g.arms.m.visible,'Local outfit and inventory takeover');
+  check(land.traffic.every(t=>['CYCLE','RICKSHAW','CART'].includes(t.k)),'Traditional traffic only');
+  for(let i=0;i<8;i++){
+    g.arms.pick(i);g.fast(6);g.arms.fire=1;g.fast(2);g.arms.fire=0;
+    check(g.arms.gun===kit.items[i]&&kit.current.model.visible&&kit.phase>0&&!g.arms.m.visible,'Equip and use '+kit.current.name);
+  }
+  h.place(4140,79,0);g.S.cy=0;g.fast(15);g.arms.fire=1;g.fast(3);g.arms.fire=0;
+  check(kit.bundles>=2,'Reaper cuts grain in a swath');
+  h.place(3610,-29.4,Math.PI);g.S.cy=Math.PI;g.arms.pick(5);g.fast(15);
+  g.arms.fire=1;g.fast(2);g.arms.fire=0;
+  check(kit.hits&&kit.targets.some(t=>t.reset>0),'Gada knocks down straw target');
   for(const x of [3860,4140,4330]){
     h.place(x,0,1.57);g.fast(4);g.frame(0,.033);check(h.floor&&h.pos.y>28,'Ground '+x);
   }
   h.place(2950,0,-1.57,26.8);g.fast(3);check(!coast.box.hidden,'Westbound crossing');
   h.place(2180,0,-1.57);g.fast(4);check(!land.root.visible&&coast.box.hidden,'Return home');
+  check(!g.arms.kit&&g.arms.gun.id===original&&!h.p.coastalOutfit,'Original equipment restored');
   code('JESUS');check(!h.waterWalk,'Restore swimming');
-  h.place(3580,0,1.57);g.S.cy=1.57;g.S.cp=-.14;g.fast(3);g.frame(0,.033);
+  h.place(3580,0,1.57);g.S.cy=1.57;g.S.cp=-.14;g.fast(3);g.arms.pick(1);g.fast(6);g.frame(0,.033);
   check(!g.R.getContext().isContextLost(),'Rendered market');
   const gl=g.R.getContext();
   check(g.R.info.programs.every(p=>gl.getProgramParameter(p.program,gl.LINK_STATUS)),'All WebGL programs linked');

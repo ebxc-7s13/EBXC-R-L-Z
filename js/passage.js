@@ -15,7 +15,7 @@ export class Passage {
   }
   load(){
     if(this.pending)return this.pending;
-    this.pending=import('./delta.js?v=23acd98e').then(async m=>{
+    this.pending=import('./delta.js?v=e26d5a81').then(async m=>{
       const land=await m.build(this.low);
       const colliders=[];
       try{
@@ -32,7 +32,7 @@ export class Passage {
   }
   gear(kind){
     if(this.kind===kind)return;
-    this.kind=kind;this.hero.rolling=kind==='BOARD'?11:kind==='SCOOT'?14:kind==='AUTO'?16:kind==='CYCLE'?9:0;
+    this.kind=kind;this.hero.rolling=kind==='BOARD'?11:kind==='SCOOT'?14:kind==='CART'?5:kind==='RICKSHAW'?7:kind==='CYCLE'?9:0;
     if(this.gears)this.gears.visible=false;
     if(!kind)return;
     this.models??={};
@@ -42,7 +42,7 @@ export class Passage {
         const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c}));
         m.position.set(x,y,z);m.rotation.z=rot;group.add(m);
       };
-      if(this.land && (kind==='AUTO'||kind==='CYCLE')) group.add(this.land.vehicle(kind));
+      if(this.land && ['CART','CYCLE','RICKSHAW'].includes(kind)) group.add(this.land.vehicle(kind));
       else{
         part(new T.BoxGeometry(.25,.055,.92),scooter?0xe6bc49:0xcf4934,0,.105,0);
         for(const z of [-.36,.36])for(const side of scooter?[0]:[-.105,.105])
@@ -77,6 +77,7 @@ export class Passage {
       }
     }
     if(x<3500||!live||h.swim||h.jet&&h.held)this.local=null;
+    if(this.land)this.land.kit.ride=this.local;
     const town=x>1030&&x<2230&&Math.abs(p.z)<665;
     this.gear(live&&!h.mount&&!h.climb&&!h.swim?(this.local || (town && !(h.jet&&h.held) ? codes.on.BOARD?'BOARD':codes.on.SCOOT?'SCOOT':null:null)):null);
   }
@@ -92,7 +93,7 @@ export class Passage {
     if(!this.land||p.x<3500)return null;
     if(this.local)return {text:'Dismount',do:()=>{this.local=null}};
     for(const [x,z,k] of this.land.stands)if(Math.hypot(x-p.x,z-p.z)<5&&p.y<31)
-      return {text:k==='AUTO'?'Drive an auto':'Borrow a bicycle',do:()=>{this.local=k}};
+      return {text:k==='CART'?'Drive a bullock cart':k==='RICKSHAW'?'Ride a pedal rickshaw':'Borrow a bicycle',do:()=>{this.local=k}};
     return null;
   }
 }
