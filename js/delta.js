@@ -1,6 +1,6 @@
 // A fictional Telugu coast. Geometry is assembled once, away from startup.
 import * as T from 'three';
-import { surfaces,canopy,cutMetal } from './coastlight.js?v=7fdc2391';
+import { surfaces,canopy,cutMetal } from './coastlight.js?v=3dafe4bc';
 const Y=28.4, TAU=Math.PI*2, sin=Math.sin, cos=Math.cos;
 const width=x=>Math.min(425,45+(x-3480)*.62)+12*sin(x*.039)+8*sin(x*.105);
 export function height(x,z){
@@ -207,6 +207,7 @@ export async function build(low,textures){
   function board(x,y,z,id,w=5,h=.85,side=1){
     signs.push([x,y,z,id,w,h,side]);
   }
+  const footprints=[];
   const towns=[[3610,6,3],[3860,5,3],[4140,4,2],[4330,3,1]];
   for(const [cx,count,levels] of towns){
     const rural=levels<3;
@@ -215,6 +216,18 @@ export async function build(low,textures){
       const x=cx+j*13,z=side*(rural?21:23),b=chunk(x,z);
       const floors=1+Math.floor(rand()*levels),h=3.28*floors,w=10+rand()*2;
       block(x,z,w,h,11);
+      footprints.push([x,z,w+4,15]);
+      // Narrow louvres, sill and exposed service pipe on the lane-facing walls.
+      for(const s of [-1,1]){
+        const edge=x+s*w*.5;
+        b.cyl(edge+s*.09,h*.5,z+side*2,.105,h,.105,0x564b41);
+        for(let f=0;f<floors;f++){
+          const y=f*3.28+2;
+          b.box(edge,y,z-side*2,.12,1.06,1.66,0x343837);
+          b.box(edge,y+.61,z-side*2,.64,.108,1.98,cream);
+          for(let k=-1;k<=1;k++)b.box(edge+s*.07,y+k*.29,z-side*2,.105,.09,1.73,0x977656,0,0,s*.35);
+        }
+      }
       b.box(x,h/2,z,w,h,11,pick([0xe3c282,0xe5ae9b,0xece0bc,0x82bbae,0xaeb4cf,0xd9b6c0]));
       b.box(x,h+.12,z,w+.55,.24,11.6,rural?red:cream);
       if(rural){
@@ -275,7 +288,7 @@ export async function build(low,textures){
     b.box(x,.018,0,16,.04,13,mud?0x987045:0x957454);
     for(const s of [-1,1]){
       b.box(x,.009,s*7.45,16,.04,1.9,0x896544);
-      b.box(x,.046,s*2.2,16,.012,.34,0x795337);
+
       if(x%32===0){
         b.cyl(x,2.2,s*15,.16,4.4,.16,0x825738);
         for(let j=0;j<12;j++){
@@ -372,6 +385,7 @@ export async function build(low,textures){
       }
       if(flowers&&k%2===0)for(let l=0;l<6;l++)b.orb(x+k*.87,2.18-l*.13,z-.48,.144,.16,.14,l%3?gold:cream);
     }
+    footprints.push([x,z,6.1,3.86]);
     vendors.push([x,z+side*1.39,side>0?Math.PI:0]);
   }
   // Separate silhouettes for the gopuram, prayer hall and bell tower.
@@ -411,6 +425,22 @@ export async function build(low,textures){
     const m=b.mesh(masonry);m.position.y=Y;m.castShadow=true;scenery.add(m);
   }
   chunks.clear();
+  // One instanced draw for soft contact shade, even without a sun shadow map.
+  const mask=new Uint8Array(64*64*4);
+  for(let i=0;i<4096;i++){
+    const edge=Math.max(Math.abs((i%64)-31.5),Math.abs((i>>6)-31.5))/32;
+    mask[i*4+3]=Math.round(255*Math.min(1,(1-edge)*2.7)**2);
+  }
+  const shade=new T.DataTexture(mask,64,64);
+  shade.magFilter=shade.minFilter=T.LinearFilter;shade.needsUpdate=true;
+  const pads=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    map:shade,transparent:true,depthWrite:false,opacity:low?.59:.4
+  }),footprints.length);
+  const pad=new T.Object3D();pad.rotation.x=-Math.PI/2;
+  footprints.forEach(([x,z,w,d],i)=>{
+    pad.position.set(x,Y+.021,z);pad.scale.set(w,d,1);pad.updateMatrix();pads.setMatrixAt(i,pad.matrix);
+  });
+  scenery.add(pads);
   canopy(scenery,textures,branches,low);
   const lampMat=new T.MeshStandardMaterial({color:0xffcf75,emissive:0xffa244,emissiveIntensity:0});
   const lanterns=lamps.mesh(lampMat);lanterns.position.y=Y;scenery.add(lanterns);

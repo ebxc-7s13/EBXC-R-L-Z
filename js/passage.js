@@ -16,7 +16,7 @@ export class Passage {
   }
   load(){
     if(this.pending)return this.pending;
-    this.pending=import('./delta.js?v=7fdc2391').then(async m=>{
+    this.pending=import('./delta.js?v=3dafe4bc').then(async m=>{
       const land=await m.build(this.low,this.textures);
       const colliders=[];
       try{

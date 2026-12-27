@@ -29,11 +29,12 @@ export function surfaces(tex,low){
         float vegetation=smoothstep(.01,.12,diffuseColor.g-diffuseColor.r);
         vec3 turf=texture2D(coast_grass,st*.19).rgb;
         float broad=texture2D(coast_gravel,st*.037+vec2(.32,.5)).r;
-        float trench=abs(abs(bp.z+.15*sin(bp.x*.59)+.04*sin(bp.x*2.3))-2.18);
-        float track=(1.-smoothstep(.035,.26,trench))*smoothstep(-1.,2.,bp.x);
+        float drift=.26*sin(bp.x*.19)+.12*sin(bp.x*.53)+.14*(grit.g-.25);
+        float trench=abs(abs(bp.z+drift)-2.18-.08*sin(bp.x*.23));
+        float track=(1.-smoothstep(.025,.26+.20*broad,trench))*smoothstep(-1.,2.,bp.x);
         float soil=clamp(.35+grit.r*2.8+broad*.75,.32,1.48);
         diffuseColor.rgb*=mix(vec3(soil),clamp(turf*4.1+.31,.31,1.55),vegetation);
-        diffuseColor.rgb*=1.-.34*track;
+        diffuseColor.rgb*=1.-clamp(.56-grit.r*.77,.05,.52)*track;
         wetArea=clamp(wetArea*(.8+track+.32*soil),0.,1.);
         bump*=1.7;
         ${low?'':`vec3 pebble=texture2D(coast_gravel,st*.94).rgb;
