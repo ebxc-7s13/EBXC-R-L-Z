@@ -1,5 +1,4 @@
-// The ticket desk: choose a video from this device, pay, and control it from your seat. Nothing is ever uploaded.
-import { clamp } from './lib.js';
+// The ticket desk: choose a video from this device and buy a ticket. Nothing is ever uploaded.
 import { TICKET } from './cinema.js';
 import { cash } from './jobs.js';
 const $ = i => document.getElementById(i), hms = s => { s = Math.max(0, Math.floor(s || 0)); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`; }, size = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b > 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
@@ -8,7 +7,7 @@ export class Desk {
   constructor(cine, o) { // {save, spend, refund, opened, closed, started}
     this.c = cine; Object.assign(this, o); this.up = false; this.info = null; const d = this.drop = document.querySelector('#film .drop'), f = $('ff'); f.onchange = () => { if (f.files[0]) this.choose(f.files[0]); f.value = ''; };
     for (const n of ['dragenter', 'dragover']) d.addEventListener(n, e => { e.preventDefault(); d.classList.add('over'); }); for (const n of ['dragleave', 'drop']) d.addEventListener(n, () => d.classList.remove('over')); d.addEventListener('drop', e => { e.preventDefault(); const x = [...(e.dataTransfer?.files || [])]; const v = x.find(q => q.type.startsWith('video/')) || x[0]; if (v) this.choose(v); }); $('film').addEventListener('dragover', e => e.preventDefault()); $('film').addEventListener('drop', e => e.preventDefault());
-    $('fb').onclick = () => this.buy(); $('fx').onclick = () => this.shut(); $('rp').onclick = () => this.toggle(); $('rx').onclick = () => { cine.stop(); }; $('rf').onclick = () => this.fill(); $('rs').oninput = e => { const v = cine.video; if (v.duration) v.currentTime = e.target.value / 1000 * v.duration; this.awake = 3; }; $('rv').oninput = e => { cine.vol = e.target.value / 100; this.awake = 3; }; addEventListener('pointermove', () => this.awake = 3); addEventListener('pointerdown', () => this.awake = 3);
+    $('fb').onclick = () => this.buy(); $('fx').onclick = () => this.shut();
   }
   open() { this.up = true; this.info = null; this.opened(); $('film').hidden = false; $('fn').textContent = 'Choose a video'; $('fd').textContent = 'or drop one here. MP4 and WebM work best.'; $('fe').hidden = true; this.drop.classList.remove('has'); this.pic?.remove(); this.price(); $('ff').focus(); }
   get cost() { return this.save.own?.cinema ? 0 : TICKET; }
@@ -22,10 +21,4 @@ export class Desk {
     if (!this.info || this.save.cash < this.cost) return; const b = $('fb'); b.disabled = true; this.c.play(this.info).then(() => { if (this.cost) this.spend(this.cost); const i = this.info; this.shut(true); this.started(i); }, () => { this.c.stop(); this.info = null; this.price(); this.error('The film would not start, so you have not paid. Try choosing it again.'); });
   }
   shut(kept) { if (!this.up) return; this.up = false; this.job = null; $('film').hidden = true; if (!kept && !this.c.film) this.c.stop(); this.closed(); }
-  toggle() { const v = this.c.video; if (!this.c.film) return; v.paused ? v.play().catch(() => 0) : v.pause(); this.awake = 3; }
-  fill(on = !this.c.fill) { if (!this.c.seat) return; this.c.fill = on; this.awake = 3; }
-  key(code) { const c = this.c, v = c.video; if (!c.film) return false; this.awake = 2.5; if (code === 'Space' && c.seat) this.toggle(); else if (code === 'ArrowLeft' && c.seat) v.currentTime = Math.max(0, v.currentTime - 10); else if (code === 'ArrowRight' && c.seat) v.currentTime = Math.min(v.duration || 1e9, v.currentTime + 10); else if ((code === 'ArrowUp' || code === 'ArrowDown') && c.seat) { c.vol = clamp((c.vol ?? 1) + (code === 'ArrowUp' ? .1 : -.1)); $('rv').value = c.vol * 100; } else if (code === 'KeyF' && c.seat) this.fill(); else return false; return true; }
-  update(dt, live) {
-    const c = this.c, e = $('reel'), on = live && c.on && !!c.film, dark = on && !!c.seat && this.awake < 0 && !c.video.paused; if (dark !== this.dk) { this.dk = dark; document.body.classList.toggle('dark', dark); } if (e.hidden === on) e.hidden = !on; if (!on) return; this.awake = (this.awake || 0) - dt; const v = c.video; e.classList.toggle('quiet', this.awake < 0 && !v.paused && !e.matches(':hover,:focus-within')); if ((this.t = (this.t || 0) - dt) > 0) return; this.t = .25; $('rp').textContent = v.paused ? 'Play' : 'Pause'; $('rf').hidden = !c.seat; $('rf').textContent = c.fill ? 'Show the hall' : 'Fill the view'; const d = v.duration; $('rt').textContent = isFinite(d) ? `${hms(v.currentTime)} / ${hms(d)}` : hms(v.currentTime); if (document.activeElement !== $('rs') || !e.matches(':hover')) $('rs').value = isFinite(d) ? v.currentTime / d * 1000 : 0;
-  }
 }

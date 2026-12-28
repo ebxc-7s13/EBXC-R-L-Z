@@ -17,6 +17,8 @@ async function run(){
   check(g.wild.wilds&&g.sea.on,'Land and water models loaded');
   g.play();g.car().body.setLinvel({x:0,y:0,z:0},true);g.fast(6);g.getOut();g.fast(6);
   check(g.S.foot,'Exit car');
+  check(12/g.clockRate(6)===5400&&12/g.clockRate(18)===300,'90 minute day and 5 minute night');
+  check(g.cits.max>=102,'Expanded pedestrian budget');
   for(let visit=1;visit<=2;visit++){
     g.goIn();g.fast(36);g.frame(0,.033);
     check(g.cine.on&&Math.abs(h.pos.x-3000)<1,'Cinema entrance '+visit);
@@ -24,10 +26,15 @@ async function run(){
     for(let i=0;i<24;i++)h.update(.033,{side:0,fwd:1},0);
     g.fast(3);
     check(h.pos.z>z+1&&Math.abs(h.pos.x-3000)<1,'Walk through foyer');
+    check(g.cine.seats.filter(s=>s.taken===1).length>=184,'Cinema audience');
+    check(!w.document.getElementById('reel')&&g.cine.video.loop&&!g.cine.video.controls,'Looping film without overlay');
     const s=g.cine.seats.find(s=>!s.taken);
     h.place(3000+s.x,s.z,0);check(g.cine.sit(h),'Take seat');
-    g.frame(0,.033);g.cine.stand(h);g.goOut();g.fast(36);
+    g.frame(0,.033);
+    check(g.cine.offer(h)?.id==='stand','Stand up action');
+    g.cine.stand(h);g.goOut();g.fast(36);
     check(!g.cine.on&&h.pos.x<2700&&!h.hallBounds,'Return outdoors');
+    check(!g.cine.crowd.length&&!g.cine.seats.some(s=>s.taken),'Release audience on exit');
     await wait(80);
   }
   g.save.pass=true; h.place(r.bank.x,r.bank.z,0);g.wild.lastS=null;
