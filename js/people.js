@@ -11,7 +11,7 @@ const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), M = () =>
 export async function loadPeople() { const [j, b] = await Promise.all([get('people.json', 'json'), bin('people.txt')]); return { j, b }; }
 export const B = ['Root', 'Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'L_Clavicle', 'L_UpperArm', 'L_Forearm', 'L_Hand', 'R_Clavicle', 'R_UpperArm', 'R_Forearm', 'R_Hand', 'L_Thigh', 'L_Calf', 'L_Foot', 'L_Toe0', 'R_Thigh', 'R_Calf', 'R_Foot', 'R_Toe0'], ID = Object.fromEntries(B.map((n, i) => [n, i])), NB = B.length, W = NB * 3;
 /* nobody may ever hurt a child, or the grown-up who holds its hand */ export const spared = p => !!p.safe || /Child/.test(p.A.name);
-const SKIN = `attribute vec4 iP,iA,iB;attribute vec2 iS;attribute vec4 si,sw;uniform sampler2D bT,bD;varying float vSk,vBl;
+export const SKIN = `attribute vec4 iP,iA,iB;attribute vec2 iS;attribute vec4 si,sw;uniform sampler2D bT,bD;varying float vSk,vBl;
 mat4 bm(int r,int b){vec4 a,c,d;if(r>=0){a=texelFetch(bT,ivec2(b*3,r),0);c=texelFetch(bT,ivec2(b*3+1,r),0);d=texelFetch(bT,ivec2(b*3+2,r),0);}else{int q=-r-1;a=texelFetch(bD,ivec2(b*3,q),0);c=texelFetch(bD,ivec2(b*3+1,q),0);d=texelFetch(bD,ivec2(b*3+2,q),0);}return transpose(mat4(a,c,d,vec4(0.,0.,0.,1.)));}
 mat4 sk(float r){ivec4 k=ivec4(si+.5);int q=int(floor(r+.5));return bm(q,k.x)*sw.x+bm(q,k.y)*sw.y+(sw.z>0.?bm(q,k.z)*sw.z:mat4(0.))+(sw.w>0.?bm(q,k.w)*sw.w:mat4(0.));}
 mat4 pose(){mat4 m=sk(iA.x);if(iA.z>.01)m=m*(1.-iA.z)+sk(iA.y)*iA.z;if(iB.w>.01)m=m*(1.-iB.w)+sk(iB.x)*iB.w;if(iB.y!=0.){float n=floor(iB.y*.125+.5);vec2 u=vec2(n*.004,iB.y-n*8.);float a=length(u);if(a>1e-3){u/=a;float c=cos(a),s=sin(a),t=1.-c;m=mat4(c+t*u.x*u.x,s*u.y,t*u.x*u.y,0.,-s*u.y,c,s*u.x,0.,t*u.x*u.y,-s*u.x,c+t*u.y*u.y,0.,0.,0.,0.,1.)*m;}}return m;}
@@ -25,7 +25,7 @@ export class People {
   // Fetch one character: mesh, textures and baked motion. Characters never met are never loaded.
   need(n) { let q = this.q8.get(n); if (!q) this.q8.set(n, q = this.fetch(n).catch(e => { this.q8.delete(n); this.miss[n] = (this.miss[n] || 0) + 1; console.warn(e.message); })); return q; }
   ready(l) { let ok = true; for (const n of l) if (!this.av[n]) { ok = false; this.need(n); } return ok; }
-  get count() { let n = 0; for (const k in this.av) if (!CAST[k]) n++; return n; }
+  get count() { let n = 0; for (const k in this.av) if (!CAST[k] && !this.av[k].own) n++; return n; }
   /* a few at a time, so the streets are full before the player gets there */
   async stream(ok, wide = 3) { this.wide = wide; const next = () => this.names.find(n => !this.av[n] && !this.q8.has(n) && !(this.miss[n] > 2)); while (this.busy < wide && ok() && next()) { this.busy++; (async () => { let n; while (this.busy <= this.wide && ok() && (n = next())) { await this.need(n); await new Promise(r => setTimeout(r, GPU.live ? 60 : 0)); } this.busy--; })(); } }
   async fetch(n) {
