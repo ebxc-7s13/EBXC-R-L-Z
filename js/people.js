@@ -62,7 +62,7 @@ export class People {
   }
   add(name, x, y, z, yaw, o = {}) { const p = { A: this.av[name] ?? this.any(), x, y, z, yaw, clip: 'idle', t: Math.random() * 5, rate: 1, s: 1, old: null, fade: 0, dyn: 0, hide: false, ...o }; this.list.push(p); return p; }
   any() { const l = Object.keys(this.av).filter(n => !/Child|Police|Chef|Cast|Elder/.test(n)); return this.av[l[Math.random() * l.length | 0]]; }
-  remove(p) { const i = this.list.indexOf(p); if (i >= 0) this.list.splice(i, 1); this.unrag(p); }
+  remove(p) { const i = this.list.indexOf(p); if (i >= 0) this.list.splice(i, 1); this.unrag(p); if (p.res?.live) p.res.live = null; }
   play(p, c, rate = 1) { if (p.A.old) c = SLOW[c] || c; if (this.party && !p.own && !p.rag && p.clip !== 'moto' && c !== 'moto' && p.A.clips.dance) { c = 'dance'; rate = 1; } p.rate = rate; if (p.clip === c || !p.A.clips[c]) return; const a = p.A.clips[p.clip], b = p.A.clips[c]; p.old = p.clip; p.oldT = p.t; p.clip = c; /* in step: a run takes over from a walk with the same foot in front, and a standing person sets off with the feet together */ p.t = b.speed ? (a?.speed ? p.t / a.T - a.o + b.o : b.o + (Math.random() < .5 ? .25 : .75)) * b.T : Math.random() * b.T; p.fade = 1; }
   /* Everyone is a weight standing on two feet. Setting off, braking and turning make a body lean by the angle that keeps it from tipping over: a / g.
      Muscles pull it back upright like a spring that is a little too soft, so people sway when they stop short, and stumble when they are bumped into */

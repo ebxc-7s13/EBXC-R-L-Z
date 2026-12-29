@@ -45,7 +45,7 @@ export class Sound {
   // City bed: traffic hum, voices, rain, footsteps, sirens and the car radio
   city(on, siren, rain, dt, walk) {
     if (!this.on) return; this.town = on > .5; const t = this.ctx.currentTime; this.set(this.hum.g.gain, on * .16, .5); this.set(this.crowd.g.gain, on * (.006 + .005 * Math.sin(t * 1.7) * Math.sin(t * .63)), .3); this.set(this.rn.g.gain, rain * .055 + (this.jet || 0) * .12, .3); this.jet = 0; const k = t % 5.2 < 3.2 ? .5 - .5 * Math.cos(t * 1.9) : (t * 5.5 % 1); this.set(this.so.frequency, 620 + k * 780, .02); this.set(this.sg.gain, siren * .075, .1);
-    if (walk > .6) { this.fs = (this.fs || 0) - dt * walk; if (this.fs < 0) { this.fs = walk > 4 ? 1.7 : .85; this.burst('lowpass', R(700, 1100), 160, .8, walk > 4 ? .13 : .06, .07); } } this.set(this.rg.gain, this.st && walk < .1 ? .5 : .0, .15); if (this.st) this.radio(t);
+    if (walk > .6) { this.fs = (this.fs || 0) - dt * walk; if (this.fs < 0) { this.fs = walk > 4 ? 1.7 : .85; this.burst('lowpass', R(700, 1100), 160, .8, walk > 4 ? .13 : .06, .07); } } this.set(this.rg.gain, this.st && (walk < .1 || this.phones) && !this.venue ? .5 : .0, .15); if (this.st) this.radio(t);
   }
   honk(k, pitch, bell) { if (!this.on || k <= 0) return; if (bell) { for (const d of [0, 130]) setTimeout(() => this.tone1('sine', [[0, 2100], [1, 2090]], .35, .05 * k, .002), d); return; } const d = R(.18, .5); for (const f of [392, 494]) this.tone1('sawtooth', [[0, f * pitch], [1, f * pitch]], d, .085 * k, .01, ['lowpass', 1700, .7]); }
   flutter(k) { if (!this.on) return; for (let i = 0; i < 9; i++)setTimeout(() => this.burst('bandpass', R(900, 1700), 500, 1.2, .10 * k, .05), i * R(38, 60)); }
