@@ -82,73 +82,18 @@ async function run(){
     if(lvl===6)check(cops.response.air[1]?.m.root.visible&&cops.units.some(u=>u.role==='army'),'Army convoy and second helicopter');
   }
   cops.clear();g.fast(2);check(!cops.units.length&&cops.response.air.every(a=>!a.m.root.visible),'Stand down');
-  const coast=g.passage;
   g.sky.set(11);
   const code=k=>w.document.querySelectorAll('#codel button').forEach(b=>{if(b.firstElementChild.textContent===k)b.click()});
   h.place(1620,0,0);code('BOARD');g.fast(2);check(h.rolling===11,'Skateboard');
   code('SCOOT');g.fast(2);check(h.rolling===14&&!g.codes.on.BOARD,'Kick scooter');
-  code('SCOOT');code('JESUS');
-  h.place(2590,0,1.57,26.8);g.fast(4);
+  code('SCOOT');g.fast(2);check(!h.rolling,'On foot again');
+  code('JESUS');h.place(2590,0,1.57,26.8);g.fast(4);
   check(!h.swim&&h.floor&&Math.abs(h.pos.y-26.8)<.1,'Walk on sea');
-  check(!coast.box.hidden&&coast.bar.value>0,'Passage progress');
-  code('JETPACK');h.place(2890,0,1.57,51);g.fast(3);
-  check(h.jet&&h.pos.y>48&&coast.bar.value>.45,'Air crossing');
-  const land=await coast.load();
-  check(land&&land.stands.length===12&&land.vendors.length>80,'Loaded four markets and stands');
-  const count=g.phys.colliders.len();await coast.load();
-  check(g.phys.colliders.len()===count,'No duplicate colliders');
-  code('JETPACK');
-  const cross=(dir,limit)=>{
-    for(let i=0;i<1800&&dir*(limit-h.pos.x)>0;i++){
-      h.update(1/25,{side:0,fwd:1,run:true,jump:false},dir*Math.PI/2,0);
-      if(h.swim||!Number.isFinite(h.pos.y))throw Error('Lost footing '+h.pos.x);
-    }
-    check(dir*(h.pos.x-limit)>=0,'Continuous sea run to '+limit+' at '+Math.round(h.pos.x));
-  };
-  h.place(2220,0,Math.PI/2);cross(1,3510);
-  h.place(3510,0,-Math.PI/2);cross(-1,2220);
+  for(let i=0;i<300;i++)h.update(1/25,{side:0,fwd:1,run:true,jump:false},Math.PI/2,0);
+  check(h.pos.x>2690&&h.pos.x<=2700&&!h.swim,'The sea ends at the edge of the map');
   check(!g.cine.indoorWalls.some(c=>c.isEnabled()),'No cinema walls in open sea');
-  const original=g.arms.gun.id;
-  g.arms.toggle();
-  h.place(3609,0,1.57);g.S.cy=1.57;g.fast(5);g.frame(0,.033);
-  check(coast.arrived&&!h.rolling&&land.root.visible&&h.pos.y>28,'Landfall');
-  check(w.document.getElementById('map').style.visibility==='hidden','Uncharted coast');
-  for(const [x,z,k] of land.stands.slice(0,3)){
-    h.place(x,z,1.57);g.fast(2);coast.offer().do();g.fast(3);g.frame(0,.033);
-    check(coast.kind===k,'Local ride '+k);
-    coast.offer().do();g.fast(2);
-  }
-  const kit=land.kit;
-  check(g.arms.kit===kit&&h.p.coastalOutfit&&g.arms.out&&!g.arms.m.visible,'Local outfit and inventory takeover');
-  check(land.traffic.every(t=>['CYCLE','RICKSHAW','CART'].includes(t.k)),'Traditional traffic only');
-  for(let i=0;i<8;i++){
-    g.arms.pick(i);g.fast(6);g.arms.fire=1;g.fast(2);g.arms.fire=0;
-    check(g.arms.gun===kit.items[i]&&kit.current.model.visible&&kit.phase>0&&!g.arms.m.visible,'Equip and use '+kit.current.name);
-  }
-  h.place(4140,79,0);g.S.cy=0;g.fast(15);g.arms.fire=1;g.fast(14);g.arms.fire=0;
-  const diag=()=>JSON.stringify([h.pos,h.yaw,kit.current.id,g.arms.cool,kit.phase,kit.grain[3].m.position,kit.ride,g.S.mode]);
-  if(!kit.bundles)log(diag());
-  check(kit.bundles>=2,'Reaper cuts grain in a swath');
-  h.place(3610,-29.4,Math.PI);g.S.cy=Math.PI;g.arms.pick(5);g.fast(15);
-  g.arms.fire=1;g.fast(2);g.arms.fire=0;
-  if(!kit.hits)log(diag());
-  check(kit.hits&&kit.targets.some(t=>t.reset>0),'Gada knocks down straw target');
-  h.place(3610,-40,Math.PI);g.S.cy=Math.PI;g.fast(5);coast.offer().do();
-  g.arms.pick(4);g.fast(30);g.arms.fire=1;g.fast(3);g.arms.fire=0;
-  check(kit.duel?.you===1,'First point in village sparring');
-  h.place(3610,-12,0);g.fast(2);check(!kit.duel,'Exit practice ring');
-  for(const x of [3860,4140,4330]){
-    h.place(x,0,1.57);g.fast(4);g.frame(0,.033);check(h.floor&&Math.abs(h.pos.y-28.4)<.1,'Ground '+x);
-  }
-  h.place(2950,0,-1.57,26.8);g.fast(3);check(!coast.box.hidden,'Westbound crossing');
-  h.place(2180,0,-1.57);g.fast(4);check(!land.root.visible&&!land.scenery.visible&&coast.box.hidden,'Return home');
-  check(!g.arms.kit&&g.arms.gun.id===original&&!h.p.coastalOutfit,'Original equipment restored');
   code('JESUS');check(!h.waterWalk,'Restore swimming');
-  h.place(3580,0,1.57);g.S.cy=1.57;g.S.cp=-.14;g.fast(3);g.arms.pick(1);g.fast(6);g.frame(0,.033);
-  check(land.scenery.visible&&land.scenery.userData.still&&land.scenery.children.some(m=>m.castShadow&&m.receiveShadow),'Cached building shadows');
-  check(kit.figure.children.filter(m=>m.castShadow).length>=5,'Articulated character casts shadows');
-  check(land.scenery.children.some(m=>m.isInstancedMesh&&m.count>0),'Instanced canopy');
-  check(!g.R.getContext().isContextLost(),'Rendered market');
+  h.place(1620,0,0);g.S.cy=0;g.fast(3);g.frame(0,.033);
   const view=new URLSearchParams(location.search).get('view');
   if(view==='dusk')g.sky.set(17.55);
   if(view==='night')g.sky.set(21);

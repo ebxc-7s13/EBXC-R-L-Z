@@ -22,35 +22,18 @@ export class Arsenal {
   }
   shape(g) { let r = this.geo.get(g.id); if (!r) { this.geo.set(g.id, r = build(g)); r.boundingSphere ??= new THREE.Sphere(V(), 2); } return r; }
   pic(g, w, h) { const k = g.id + w; let c = this.icons.get(k); if (!c) { const a = this.shape(g), full = g.barrels ? merge([...g.parts(), ...g.barrels()]) : a; this.icons.set(k, c = icon(full, w, h, '#e8f1ee')); } return c; }
-  region(kit) {
-    if(this.kit===kit)return;
-    const drawn=this.out;
-    this.put();
-    this.kit?.leave(this);
-    this.kit=kit;
-    this.was=this.pend=this.face=this.spin=this.ready=0;
-    this.scoped=false;
-    if(kit){
-      this.clear();
-      kit.enter(this);
-    }
-    this.out=drawn;
-    this.cool=.3;
-    this.dirty=true;
-  }
-  get gun() { if(this.kit)return this.kit.current; if (this.S.foot || GUNS[this.i].car) return GUNS[this.i]; return GUNS[this.ci2 ??= 3]; }
-  get list() { if(this.kit)return this.kit.items; return this.S.foot ? GUNS : GUNS.filter(g => g.car); }
+  get gun() { if (this.S.foot || GUNS[this.i].car) return GUNS[this.i]; return GUNS[this.ci2 ??= 3]; }
+  get list() { return this.S.foot ? GUNS : GUNS.filter(g => g.car); }
 
   // ---------- drawing, changing, putting away
-  toggle() { if (this.out) return this.put(); this.out = true; this.shown = 2.6; this.cool = .3; this.snd.click(); this.dirty = true; if(this.kit)return this.kit.help(this); if ((this.told = (this.told || 0) + 1) < 4) this.hint(this.ui.on ? 'Hold Fire and slide it to aim. Next changes the gun.' : 'Scroll: change gun. Left click: fire. Right click: aim. Left Shift + G: put away.', 6); }
+  toggle() { if (this.out) return this.put(); this.out = true; this.shown = 2.6; this.cool = .3; this.snd.click(); this.dirty = true; if ((this.told = (this.told || 0) + 1) < 4) this.hint(this.ui.on ? 'Hold Fire and slide it to aim. Next changes the gun.' : 'Scroll: change gun. Left click: fire. Right click: aim. Left Shift + G: put away.', 6); }
   put() { this.out = false; this.fire = this.aim = this.burst = 0; this.S.aim = 0; this.m.visible = false; this.drop(); this.dirty = true; }
   drop() { this.body.drop(); }
-  next(d) { if (!this.out) return; if(this.kit)return this.kit.select(d,this); const L = this.list, g = this.gun, i = (L.indexOf(g) + d + L.length) % L.length, k = GUNS.indexOf(L[i]); if (this.S.foot) this.i = k; else { this.ci2 = k; if (GUNS[this.i].car) this.i = k; } this.burst = 0; this.spin = 0; /* the old scope is taken from the eye before the new gun comes up */ this.scoped = false; this.S.aim = Math.min(this.S.aim || 0, .4); this.cool = Math.max(this.cool, .16); this.ready *= .5; this.shown = 1.8; this.save.gun = GUNS[this.i].id; this.snd.tick(); this.dirty = true; }
+  next(d) { if (!this.out) return; const L = this.list, g = this.gun, i = (L.indexOf(g) + d + L.length) % L.length, k = GUNS.indexOf(L[i]); if (this.S.foot) this.i = k; else { this.ci2 = k; if (GUNS[this.i].car) this.i = k; } this.burst = 0; this.spin = 0; /* the old scope is taken from the eye before the new gun comes up */ this.scoped = false; this.S.aim = Math.min(this.S.aim || 0, .4); this.cool = Math.max(this.cool, .16); this.ready *= .5; this.shown = 1.8; this.save.gun = GUNS[this.i].id; this.snd.tick(); this.dirty = true; }
   pick(n) { const L = this.list; if (!this.out || n >= L.length) return; this.next(((n - L.indexOf(this.gun)) % L.length + L.length) % L.length); }
 
   // ---------- once a frame, after the camera has settled
   update(dt, live) {
-    if(this.kit)return this.kit.update(this,dt,live&&!this.blocked);
     const { S, hero, combat, cam } = this, g = this.gun, foot = S.foot, on = this.out && live && !this.blocked; this.kick = damp(this.kick, 0, g.rate > 8 ? 16 : 8, dt); this.bloom = damp(this.bloom, 0, 5, dt); this.cool -= dt; this.mark = Math.max(0, this.mark - dt * 5); this.move(dt); this.casings(dt); this.hud(dt, on); if (!on) { this.m.visible = false; if (this.body.on && !this.keepBody) this.drop(); S.aim = damp(S.aim || 0, 0, 10, dt); this.was = 0; return; }
     const press = this.fire && !this.was; this.was = this.fire; /* a tap counts even if the gun still has to come up */ this.pend = press ? .45 : Math.max(0, (this.pend || 0) - dt); const firing = this.fire || this.burst > 0 || this.pend > 0; if (firing || this.aim) this.face = 1.1; else this.face -= dt; S.aim = damp(S.aim || 0, this.aim ? 1 : 0, 11, dt); const up = this.face > 0; this.ready = damp(this.ready, up ? 1 : 0, up ? 16 : 6, dt); this.scoped = foot && !!g.scope && S.aim > .86;
     cam.getWorldDirection(this.dir); const pitch = Math.asin(clamp(this.dir.y, -.98, .98));
