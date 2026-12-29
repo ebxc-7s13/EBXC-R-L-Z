@@ -66,6 +66,7 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - 21 code words: flying vehicles, a jetpack, slow motion and more. Or type a number and that many people fall from the sky.
 - Rides, parcels, street races, contracts, hunting, jumps, drifts, speed cameras, hidden lanterns and a two-minute rampage, all for money.
 - **A map of everything.** Full screen, drag and pinch to zoom, switches for each kind of place, a route line on the radar, and a taxi to any spot for $20.
+- **Design your own character** in the dressing room under Settings: age 18 to 90, body, face, hair and over 200 pieces of clothing in any color and pattern. Try them in the game, then press Keep or Put back.
 - **A manual inside the game**, under Settings, with everything you can do.
 
 ### Light, water and motion
@@ -119,6 +120,7 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | Hide the display | V | Quick wheel. Tap to bring it back |
 | Pause, sound | P, M | Pause |
 | Full screen | Y, or the button in the menu | The first button at the top. Starts by itself on Android. On an iPhone: Share, then Add to Home Screen |
+| Trying a character: keep, put back | Enter, Backspace | Keep, Put back |
 | Drop people | Type a number, 0 sends them away | Quick wheel |
 | In the cinema | Space: pause. Arrows: skip and volume. F: fill the view | Tap the screen for the film controls |
 
@@ -223,6 +225,7 @@ Then open http://localhost:8080.
 - Small car parts are joined into one piece, so a car takes about 10 drawing steps instead of 33 (`js/carmodel.js`).
 - Shaders are prepared in the background and anything not ready yet is left out for a moment, so new things do not freeze the picture (`js/warm.js`).
 - The picture size follows the measured load of the graphics chip (`js/pace.js`).
+- The dressing room (`js/room.js`) is only downloaded when somebody opens it, and the city stops being drawn while it is open. A designed character (`js/avatar.js`, `js/wr_*.js`) is sewn into one mesh with one texture, so it takes the same number of drawing steps as the original player, and cloth hidden under a jacket is cut away. The pictures of all clothes are one 450 KB file, made by `build/closet.mjs`.
 
 ## Folders
 

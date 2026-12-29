@@ -8,7 +8,7 @@ import { CARS } from './carmodel.js';
 import { G } from './vehicle.js';
 import { cash } from './jobs.js';
 
-export const PRICE = { hangar: 3000, cinema: 5000 }, VALUE = { bike: 30, hatch: 120, van: 140, taxi: 130, sedan: 140, pickup: 150, bus: 220, truck: 230, moto: 160, suv: 170, police: 260, pod: 180, rig: 320, nyx: 300, ronin: 320, saber: 260, levin: 340, manta: 300, marlow: 380, vandal: 420, aether: 450, kestrel: 480 };
+export const PRICE = { hangar: 3000, cinema: 5000 }, VALUE = { bike: 30, hatch: 120, van: 140, taxi: 130, sedan: 140, pickup: 150, bus: 220, truck: 230, moto: 160, suv: 170, police: 260, pod: 180, rig: 320, nyx: 300, ronin: 320, saber: 260, levin: 340, manta: 300, marlow: 380, vandal: 420, aether: 450, muscle: 280, cabrio: 240, ambulance: 260, fire: 380, kestrel: 480 };
 const H = { x: 1081, z: -98, y: CY + .10, w: 22, d: 15, h: 9 }, W = (x, z) => [H.x + z, H.z - x], YAW = Math.PI / 2; // the front looks east, onto the avenue
 // bays: a row at the back, two pairs along the sides, and the turntable in the middle
 const BAY = [[-16.5, -9.6, 0], [-8.2, -9.6, 0], [0, -9.6, 0], [8.2, -9.6, 0], [16.5, -9.6, 0], [-17.6, .4, 1.571], [-17.6, 6.6, 1.571], [17.6, .4, -1.571], [17.6, 6.6, -1.571]], TURN = 9, ROOM = 10;
