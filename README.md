@@ -87,6 +87,9 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 
 | | |
 |---|---|
+| ![Sunset over the boulevard](docs/sunset.jpg) | ![A street in the Financial District](docs/city-day.jpg) |
+| ![The house film at the Meridian](docs/cinema.jpg) | ![A match at Halcyon Stadium](docs/stadium.jpg) |
+| ![Yards and roofs on Neon Row](docs/yards.jpg) | ![Repairs, parked cars and a guitar shop](docs/street.jpg) |
 | ![Snowbell Monastery in the snow](docs/monastery.jpg) | ![The way up through the snow](docs/snow-stairs.jpg) |
 | ![Galloping across the meadow](docs/horse.jpg) | ![Sundown Stables](docs/stables.jpg) |
 | ![The great hall](docs/hall.jpg) | ![Inside the Halcyon Express](docs/train-inside.jpg) |
@@ -99,10 +102,9 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | ![Painted Springs](docs/springs.jpg) | ![Monkey Temple](docs/temple.jpg) |
 | ![Zebras and gazelles in the savanna](docs/wildlife.jpg) | ![The bullet train above the park](docs/train-outside.jpg) |
 | ![Treetop Village at night](docs/treetop.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
-| ![Halcyon Bay by day](docs/city-day.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
 | ![The map of the park, the mountains and the city](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
 | ![The manual](docs/manual.jpg) | ![A bullpup rifle on a crossing](docs/guns.jpg) |
-| ![The Hangar with ten vehicles](docs/hangar.jpg) | |
+| ![The Hangar with ten vehicles](docs/hangar.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
 
 ![On a phone, sideways and upright](docs/phone.jpg)
 
