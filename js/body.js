@@ -6,7 +6,7 @@ import { clamp, lerp, smooth } from './lib.js';
 import { ID, NB } from './people.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), X = V().set(1, 0, 0), Y = V().set(0, 1, 0), Z = V().set(0, 0, 1);
-const a = V(), b = V(), c = V(), d = V(), piv = V(), q = Q(), q2 = Q(), q3 = Q(), b4 = Q(), b5 = Q(), m = new THREE.Matrix4(), KIDS = [];
+const a = V(), b = V(), c = V(), d = V(), piv = V(), q = Q(), q2 = Q(), q3 = Q(), q4 = Q(), b4 = Q(), b5 = Q(), m = new THREE.Matrix4(), KIDS = [];
 
 // Where a foot is during one stride: [ahead of the hip, below the hip, toes], in leg lengths, read off slow-motion film of sprinters
 const PATH = [[0, .42, -.88, 0], [.1, .04, -.975, 0], [.21, -.58, -.78, .25], [.33, -.84, -.42, .35], [.47, -.42, -.2, .3], [.63, .24, -.26, .1], [.79, .68, -.46, -.05], [.91, .66, -.71, -.1]];
@@ -76,10 +76,24 @@ export class Body {
 
   /* In the saddle: the hips are the origin, the knees go around the horse */ sit() { const { P, R } = this, k = this.p.A.hip / .93, h = (this._st ??= V()).copy(P[1]); for (const q of P) q.sub(h); for (const s of [1, -1]) { const f = ID[(s > 0 ? 'L' : 'R') + '_Foot'], qf = q3.copy(R[f]); this.leg(s, this.t.set(s * .255 * k, -.62 * k, .03 * k), (this._ks ??= V()).set(s * .55, .55, 1)); this.keepFoot(f, qf); } }
 
+  /* Standing on something with wheels. o: {yaw: where the hips face, hip: [x, , z], drop: how deep the knees bend, deck: how high he stands, bend: chest forward,
+     twist: shoulders back towards the road, feet: left and right as [x, y, z, turn, heel up]}, all in the vehicle's own directions, +z ahead */
+  stand(o) {
+    const { P, R } = this, t = this.t; this.base('idle', this.p.t); const FL = [ID.L_Foot, ID.R_Foot], q0 = this._st0 ??= [Q(), Q()], ay = this._sty ??= [0, 0]; for (let i = 0; i < 2; i++) { q0[i].copy(R[FL[i]]); ay[i] = P[FL[i]].y; } const H = P[1].y; this.whole(q2.setFromAxisAngle(Y, o.yaw), a.set(0, 0, 0)); t.set(o.hip[0], o.deck + H - o.drop, o.hip[2]).sub(P[1]); for (let i = 0; i < NB; i++) P[i].add(t);
+    const X1 = (this._stx ??= V()).set(Math.cos(o.yaw), 0, -Math.sin(o.yaw)); this.turn(2, X1, o.bend * .45); this.turn(3, X1, o.bend * .35); this.turn(4, X1, o.bend * .20);
+    for (let i = 0; i < 2; i++) { const f = o.feet[i], s = i ? -1 : 1, qf = q3.copy(q0[i]), w = this._stq ??= Q(); /* the heel lifts around the ball of the foot */ const up = Math.sin(Math.max(0, f[4])) * .13; t.set(f[0] - Math.sin(f[3]) * up * .3, f[1] + ay[i] + up, f[2] + Math.cos(f[3]) * up * .3); const ky = o.yaw * .55 + f[3] * .45; this.leg(s, t, (this._ks ??= V()).set(Math.sin(ky) + s * .16 * Math.cos(ky), .25, Math.cos(ky) - s * .16 * Math.sin(ky))); w.setFromAxisAngle(Y, f[3]).multiply(q4.setFromAxisAngle(X, f[4])); this.keepFoot(FL[i], qf, w); } return o.yaw;
+  }
+  /* The whole rider: shoulders and eyes turn back to the road, arms balance or hold the bar, and all of it leans */
+  cruise(o) {
+    const { P } = this, t = this.t; this.stand(o); this.turn(3, Y, o.twist * .4); this.turn(4, Y, o.twist * .6); const e = -(o.yaw + o.twist) + (o.steer || 0) * .5, n = clamp(e, -1.25, 1.25); this.turn(5, Y, n * .38); this.turn(6, Y, n * .62); this.turn(6, X, o.nod);
+    for (const s of [1, -1]) { const L = s > 0 ? 'L_' : 'R_'; if (o.grip) { const g = o.grip[s > 0 ? 0 : 1], d = (this._hs ??= V()).set(0, -.42, .90); if (o.steer) d.applyAxisAngle(Y, o.steer); t.copy(g).addScaledVector(d, -.088); t.y += .030; this.arm(s, t, (this._as ??= V()).set(s * .80, -.62, -.45)); this.hand(s, d, (this._as2 ??= V()).set(0, -1, -.45)); } else { t.copy(o.arms[s > 0 ? 0 : 1]).add(P[ID[L + 'UpperArm']]); this.arm(s, t, (this._as ??= V()).set(s * .35 - .5, -.55, s * -.35)); c.copy(P[ID[L + 'Hand']]).sub(P[ID[L + 'Forearm']]).normalize(); this.hand(s, c, (this._hs ??= V()).set(0, -1, 0)); } }
+    this.whole(q2.setFromAxisAngle(Z, o.lean).multiply(q3.setFromAxisAngle(X, -o.pitch)), a.set(0, 0, 0));
+  }
+
   /* Holding a gun. g: the weapon, pitch: up is positive, legs: which way the feet go relative to the chest, ready: 1 aimed, 0 carried low, kick: recoil */
   hold(g, pitch, legs, ready, kick, run, dash) {
     const { P, R } = this, long = g.hold === 'rifle' || g.hold === 'tube', hip = g.hold === 'hip', twist = (long ? -.62 : hip ? -.5 : -.18) * (hip ? 1 : ready);
-    /* dash: the superhuman sprint under a gun. The legs race, the chest stays with the sights */ if (dash) this.sprint(dash.ph, dash.k, lerp(.14 + dash.k * .24, .05 + dash.k * .06, ready), dash.tilt); else this.base(); if (this.seat) this.sit(); if (legs) this.whole(q2.setFromAxisAngle(Y, legs), a.set(0, 0, 0)); if (this.under) this.plant(...this.under); const back = twist - legs; this.turn(3, Y, back * .5); this.turn(4, Y, back * .5);
+    /* dash: the superhuman sprint under a gun. The legs race, the chest stays with the sights */ if (dash) this.sprint(dash.ph, dash.k, lerp(.14 + dash.k * .24, .05 + dash.k * .06, ready), dash.tilt); else if (this.deck) this.stand(this.deck); else this.base(); if (this.seat) this.sit(); if (legs) this.whole(q2.setFromAxisAngle(Y, legs), a.set(0, 0, 0)); if (this.under) this.plant(...this.under); const back = twist - legs - (this.deck ? this.deck.yaw : 0); this.turn(3, Y, back * .5); this.turn(4, Y, back * .5);
     const p = pitch * ready; b.set(1, 0, 0); this.turn(3, X, -p * .3 + .06); this.turn(4, X, -p * .3 + (long ? .08 : .02) - kick * .05); this.turn(5, Y, -twist * .4); this.turn(6, Y, -twist * .6); this.turn(6, X, -p * .4);
     /* where the barrel points */ const low = 1 - ready, pt = p - low * (hip ? .12 : .72) + kick * g.kick * .5, yw = low * (hip ? .05 : long ? .62 : .1), f = this.f.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)), gx = this.gx.crossVectors(Y, f).normalize(), gy = this.gy.crossVectors(f, gx), t = this.t;
     if (g.hold === 'tube') t.copy(P[ID.R_UpperArm]).addScaledVector(gx, .02).addScaledVector(gy, .02).addScaledVector(f, .27); else if (long) t.copy(P[ID.R_UpperArm]).addScaledVector(gx, .075).addScaledVector(gy, -.015 - low * .1).addScaledVector(f, g.reach ?? .3); else if (hip) t.copy(P[1]).addScaledVector(gx, -.2).addScaledVector(gy, .16).addScaledVector(f, .16); else t.copy(P[5]).addScaledVector(gx, -.05).addScaledVector(gy, lerp(-.32, -.015, ready)).addScaledVector(f, lerp(.27, .52, ready));

@@ -39,12 +39,12 @@ async function run(){
   }
   g.save.pass=true; h.place(r.bank.x,r.bank.z,0);g.wild.lastS=null;
   g.fast(90);g.frame(0,.033);
-  check(r.nests.length===10&&r.batch.count>0,'Snake population and geometry');
+  check(r.nests.length===10&&r.nests.some(a=>a.mesh?.visible),'Snake population and geometry');
   check(g.wings.live.length>0,'Sanctuary birds');
   check(g.wild.live.length>0&&!g.wild.live.some(a=>a.state==='charge'&&!a.K.hunter),'Park wildlife and predator-only aggression');
-  const snake=r.nests.find(a=>a.chain.length);
+  const snake=r.nests.find(a=>a.live);
   check(!!snake,'Snake active at sanctuary');
-  const dir=h.pos.clone().set(0,-1,0),origin=snake.pos.clone();origin.y+=3;
+  const dir=h.pos.clone().set(0,-1,0),origin=snake.chain[6].clone();origin.y+=3;
   const ray={t:5,n:dir.clone()};r.trace(g.combat,ray,origin,dir,0);
   check(ray.o===snake,'Snake hit detection');
   r.hit(snake,500,snake.pos,dir);g.fast(3);
@@ -57,8 +57,8 @@ async function run(){
     check(herd.site.on.some(a=>a!==herd&&a.state==='flee'),'Herd flight');
   }else log('SKIP · no herd in range');
   g.fast(6);g.frame(0,.033);
-  check(g.sky.speed===1/150,'Day speed');
-  g.sky.set(22);g.fast(2);check(g.sky.speed===1/30,'Night speed');
+  check(g.sky.speed===1/450,'Day speed');
+  g.sky.set(22);g.fast(2);check(g.sky.speed===1/25,'Night speed');
   check(!g.R.getContext().isContextLost(),'WebGL context active');
   const {civic,cops,jobs}=g;
   check(civic.bank.group && civic.hall.group,'Bank and City Hall frontage');

@@ -35,7 +35,14 @@ export function facade(T) {
         else if(md<3.){vec2 tq=vec2(fract((1.-q.x)*.5+uClock*.05)*.25,(floor(hh(vec2(k,1.))*16.)+1.-clamp((q.y-.32)/.36,0.,1.))/16.);float on=step(.32,q.y)*step(q.y,.68);a=B*.10+texture2D(tS,vec2(tq.x,1.-tq.y)).rgb*on*1.6+A*(step(q.y,.05)+step(.95,q.y));}
         else {float r=length(g*vec2(vS.z/vS.w,1.)+vec2(sin(uClock*.4)*.2,cos(uClock*.31)*.1));a=.5+.5*cos(6.28*(r*2.2-uClock*.16+vec3(0.,.28,.62)));a*=a;a*=.4+.6*A;}
         a*=smoothstep(0.,.04,e)*smoothstep(1.,.96,e);vec2 px=fract(u*9.)-.5;a*=mix(1.,1.5*smoothstep(.55,.2,length(px)),1.-smoothstep(8.,30.,ds));fEm=a*mix(1.,1.9,nt);c=vec3(.02);fR=.3;}
-      else if(st==7){c=mix(vec3(.10),vec3(.17,.165,.16),tx.r)*(.6+.7*n3(vec3(vWp.xz*.12,1.)));fR=.95;}
+      else if(st==7){ /* flat roofs: rolls of felt with sealed seams, or gravel, or pale membrane; old repairs, rust and puddle marks, a gutter along nothing in particular */
+        vec2 w=vWp.xz;float kd=fract(sd*7.13),big=n3(vec3(w*.11,sd)),mid=n3(vec3(w*.55,sd+3.)),nr=1.-smoothstep(60.,170.,ds);vec3 felt=mix(vec3(.052,.053,.056),vec3(.085,.082,.078),big);
+        if(kd<.42){float r=w.x/1.05,s=abs(fract(r)-.5),e=abs(fract(w.y/7.5+hh(vec2(floor(r),sd)))-.5);float j=max(smoothstep(.468,.490,s),smoothstep(.4955,.4985,e));c=felt*(.82+.36*hh(vec2(floor(r),floor(w.y/7.5+hh(vec2(floor(r),sd))))))*(1.-.5*j*nr);}
+        else if(kd<.74){float g=hh(floor(w*26.))*(1.-smoothstep(9.,26.,ds))+.5*smoothstep(9.,26.,ds);c=mix(vec3(.17,.16,.145),vec3(.30,.285,.26),g)*(.70+.5*big);vec2 pv=abs(fract(w/vec2(9.,11.))-.5)*vec2(9.,11.);float pd=step(pv.x,.31);vec2 pf=abs(fract(w/.62)-.5);c=mix(c,vec3(.24,.235,.22)*(1.-.45*smoothstep(.46,.49,max(pf.x,pf.y))*nr),pd);}
+        else{vec2 q=abs(fract(w/vec2(2.1,14.))-.5);float j=max(smoothstep(.482,.494,q.x),smoothstep(.4965,.4985,q.y));c=vec3(.33,.33,.315)*(.80+.28*big)*(1.-.30*j*nr);}
+        float patch_=step(.93,hh(floor(w/vec2(3.7,2.9))+sd))*step(max(abs(fract(w.x/3.7)-.5),abs(fract(w.y/2.9)-.5)),.34);c=mix(c,felt*1.2,patch_*.5);
+        float pud=smoothstep(.60,.74,mid*.55+big*.55);c*=1.-.36*pud;float ring=smoothstep(.02,.0,abs(mid*.55+big*.55-.60));c*=1.-.20*ring*nr;c=mix(c,vec3(.12,.065,.035),smoothstep(.70,.86,n3(vec3(w*vec2(.9,.33),sd+9.)))*.35);
+        fR=mix(.93,.34,pud*uWet);c*=1.18;}
       else if(st==6){if(vS.w>.85){c=vC;fR=.12;fM=.0;gl=.6;}else{c*=.55+.75*tx.r;c*=mix(1.,.62,grime*.8);}}
       else{ // windows
         float fw=3.2,fh=3.4,wx=1.,wy=1.,oy=0.;if(st==0){fw=1.6;wx=.955;wy=.93;}else if(st==1){fw=3.2;wx=.985;wy=.52;oy=.06;}else if(st==2){wx=.56;wy=.56;}else if(st==3){fw=3.2;wx=.42;wy=.56;}else if(st==4){fw=6.4;wx=.86;wy=.40;oy=.1;}else if(st==10){wx=.80;wy=.76;oy=-.04;}else if(st==5){fw=5.2;fh=4.6;wx=.93;wy=.62;oy=-.10;}

@@ -80,6 +80,7 @@ export class Sound {
   jetpack() { if (this.on && (this.jn = (this.jn || 0) + 1) % 4 === 0) this.burst('lowpass', 1300, 500, .5, .22, .16); }
   // Rolling, rail joints and air, softer from the inside
   train(v, k) { if (!this.on) return; this.set(this.wind.g.gain, clamp(v / 80) ** 1.2 * .30 * k, .15); this.set(this.wind.b.frequency, 180 + v * 9); this.set(this.dirt.g.gain, clamp(v / 60) * .20 * k, .15); const n = this.ctx.currentTime; if (v > 4 && n > (this.tj || 0)) { this.tj = n + clamp(17 / v, .22, 2.4); for (const d of [0, 90]) setTimeout(() => this.burst('lowpass', 210, 90, .8, .16 * k, .07), d); } }
+  /* small hard wheels on asphalt. hard: 1 a skateboard, less for rubber */ roll(v, hard = 1) { if (!this.on || !v && !this.rv) return; this.rv = v; this.set(this.skid2.g.gain, clamp(v / 12) * .020 * hard, .06); this.set(this.skid2.b.frequency, 1250 + v * 55, .1); this.set(this.dirt.g.gain, clamp(v / 12) ** .8 * .16 * (.5 + hard * .5), .06); }
   rush(v) { if (!this.on) return; this.set(this.wind.g.gain, clamp(v / 46) ** 1.5 * .42, .12); this.set(this.wind.b.frequency, 260 + v * 24); }
   ping(k) { if (this.on && Math.random() < .7) { const f = R(1500, 3400); this.tone1('triangle', [[0, f], [1, f * .8]], .12, .06 * k, .001); this.burst('highpass', 4200, 2600, 1, .14 * k, .05); } }
   chip(k) { if (this.on && Math.random() < .6) this.burst('bandpass', R(900, 2200), 500, 1.2, .16 * k, .08); }
