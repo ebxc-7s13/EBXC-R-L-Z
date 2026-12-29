@@ -1,0 +1,21 @@
+// Names on buildings. Every board asked for while the city is laid out is painted onto one sheet, and all boards are one drawing.
+import * as THREE from 'three';
+import { env, ENV } from './env.js';
+const SER = 'Georgia,"Times New Roman",serif', SAN = '"National Park","Trebuchet MS",sans-serif', NAR = '"League Gothic","Arial Narrow",sans-serif', NEO = '"Audiowide","Verdana",sans-serif';
+/* style: letters of metal on the wall, a painted board, a lit box, or bent neon */
+export class Names {
+  constructor(low) { this.l = []; this.k = new Map(); this.low = low; }
+  /* x, y, z: the middle of the board; yaw: where it looks; h: height in meters */
+  add(text, x, y, z, yaw, h, style = 'metal', col = '#e8dcc0', bg = '#14202a', glow = 1) { this.l.push({ text, x, y, z, yaw, h, style, col, bg, glow }); return this; }
+  build() {
+    const W = 2048, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; const S = 64; let x = 4, y = 4; const font = s => s === 'metal' ? `700 ${S * .82}px ${SER}` : s === 'neon' ? `400 ${S * .74}px ${NEO}` : s === 'box' ? `400 ${S * .98}px ${NAR}` : `600 ${S * .72}px ${SAN}`;
+    for (const o of this.l) { const key = [o.text, o.style, o.col, o.bg].join('|'); let r = this.k.get(key); if (!r) { g.font = font(o.style); const w = Math.min(W - 8, Math.ceil(g.measureText(o.text).width) + (o.style === 'metal' ? 20 : 48)); if (x + w > W - 4) { x = 4; y += S + 8; } this.k.set(key, r = { x, y, w, o }); x += w + 6; } o.r = r; }
+    const H = c.height = Math.min(4096, Math.max(256, 2 ** Math.ceil(Math.log2(y + S + 12)))); g.clearRect(0, 0, W, H);
+    for (const { x, y, w, o } of this.k.values()) { g.save(); g.beginPath(); g.rect(x, y, w, S); g.clip(); g.font = font(o.style); g.textAlign = 'center'; g.textBaseline = 'middle'; if (o.style === 'board' || o.style === 'box') { g.fillStyle = o.bg; g.fillRect(x, y, w, S); g.strokeStyle = o.col; g.globalAlpha = .55; g.lineWidth = 3; g.strokeRect(x + 5, y + 5, w - 10, S - 10); g.globalAlpha = 1; } if (o.style === 'neon') { g.shadowColor = o.col; g.shadowBlur = 16; g.strokeStyle = o.col; g.lineWidth = 4; g.strokeText(o.text, x + w / 2, y + S / 2 + 2, w - 26); g.shadowBlur = 0; g.fillStyle = '#fff'; g.globalAlpha = .85; g.fillText(o.text, x + w / 2, y + S / 2 + 2, w - 26); } else { g.fillStyle = o.col; g.fillText(o.text, x + w / 2, y + S / 2 + (o.style === 'box' ? 4 : 3), w - (o.style === 'metal' ? 6 : 26)); } g.restore(); }
+    const t = this.t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+    const P = [], N = [], U = [], E = [], I = []; for (const o of this.l) { const w = o.h * o.r.w / S, s = Math.sin(o.yaw), q = Math.cos(o.yaw), b = P.length / 3; for (const [u, v] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { P.push(o.x + q * u * w, o.y + v * o.h, o.z - s * u * w); N.push(s, 0, q); U.push((o.r.x + (u + .5) * o.r.w) / W, 1 - (o.r.y + (.5 - v) * S) / H); E.push(o.style === 'neon' ? 1 : o.style === 'box' ? .8 : o.style === 'metal' ? .22 : .05, o.glow); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.setAttribute('gl', new THREE.Float32BufferAttribute(E, 2)); G.setIndex(I);
+    const m = new THREE.MeshStandardMaterial({ map: t, roughness: .5, transparent: true, alphaTest: .04, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); m.onBeforeCompile = s => { env(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 gl;varying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=gl;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*mix(vG.x*.55,vG.x*3.4+.25,uNight)*vG.y;'); }; m.customProgramCacheKey = () => 'names';
+    const M = this.m = new THREE.Mesh(G, m); M.layers.enable(1); M.renderOrder = 4; M.receiveShadow = true; return M;
+  }
+}
