@@ -45,15 +45,20 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - **Ibis Reach Bird Sanctuary.** Open Animals on your map to find the wetland and ten snakes, each with the pattern of its kind. They follow the curves of their own path, and the king cobra stands up and spreads its hood when you come close. Watch waterbirds along the bank and look for a barn owl after dusk.
 - **Approach slowly.** You can scatter a herd by sprinting or shooting. Only nearby predators can chase you. Watch for flanking packs and short cheetah sprints.
 - **Scavenging and decay.** Back away to watch vultures and hyenas feed. You can revisit the bones of animals and people during the same run. A new run clears the remains.
-- **Long daylight.** At normal speed you get 90 minutes of day and 5 minutes of night.
+- **Long daylight.** A day lasts about an hour and a half, the sunset over the sea a quarter of an hour, and the night four minutes.
 - **Mountains you can climb.** Real eroded ranges surround the park, up to 791 meters. Walk up, and climb with hands and feet where the rock is too steep. Five more named summits have a cairn, a flag, a prize and a view over the lake to the city.
 - The barrier opens for people with the $1,000 park pass, which you buy once.
 
 ### Halcyon Bay
 
-- A coastal city with traffic, crowds and police, a film studio, a stunt yard, a market, a pier and container docks. Shop windows, awnings, cafe tables, fire escapes, street trees, banners, name signs, scooters, oil stains and cracked asphalt.
+- **A city that works.** Villas under palms, family streets, brownstones, an old town, offices, a harbour and a poor quarter of tin roofs, with a City Hall, a hospital, police, a court, a fire station, a library, a school and a post office between them.
+- **Every door opens.** About 2,480 buildings, each with rooms, furniture and people inside. Take the lift or the stairs to the other floors and the roof. Eat, sleep, dress, borrow money, ask for work.
+- **Fourteen thousand people** with a name, a home, a family, a job and a plan for the day. They walk, drive and take the metro to work and come home at night. Talk to any of them. They remember how you treated them.
+- **Halcyon Stadium.** Penalties, five against five, a lap race, or a seat in the stand, for up to $500. The ball has weight, spin and bounce.
+- **Halcyon Galleria**, a shopping mall on three floors, and **Neon Row**, six clubs with music of their own.
+- **Yards, squares and roofs** full of food trucks, beer gardens, stages, courts, building sites, gardens, solar panels and terraces.
 - **Trains you can walk around in.** The Halcyon Express circles the whole map in 10.9 km. The Skyline metro runs straight through the towers. Step in at a platform, walk from car to car while it runs, take a seat, get off where you like. Guns work in there too, and the passengers run. Both are free.
-- **The Hangar**, a building to own for $3,000, with room for ten vehicles and a helipad. **The Meridian**, a cinema you can walk into and show a video from your own device ($100, the file is never uploaded), or buy for $5,000.
+- **The Hangar**, a building to own for $3,000, with room for ten vehicles and a helipad. **The Meridian**, a cinema with open doors, popcorn and five short films of its own. Show a video from your own device ($100, the file is never uploaded), or buy the house for $5,000.
 - **Skateboard and kick scooter.** Type `BOARD` or `SCOOT` in town. He pushes with one foot, rolls, leans into curves and jumps kerbs.
 - **Northstar Bank and City Hall**, with columns, flags, a clock that runs and work inside the Jobs list. People gather in front of City Hall every third day.
 - **Six stars.** Armoured FBI trucks, army lorries, soldiers in full gear and helicopters with search lights.

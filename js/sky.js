@@ -44,7 +44,7 @@ c=mix(c,uHz*1.12,.105*cirrus*smoothstep(.08,.39,y)*day*(1.-uOver));
 cl*=mix(.88,1.06,smoothstep(.05,.8,lit));
 float veil=exp(-y*7.)*day*(1.-uOver)*smoothstep(0.,.04,y);
 c=mix(c,cl,cov*(1.-w));
-c=mix(c,uHz+uSunT*.038*pow(mp,6.),veil*.16);if(w>0.){vec3 v=photo(tLow,dome(mod(az-sa+PI,2.*PI)-PI,up),lod);v*=mix(vec3(1.),vec3(.62,.44,.60),smoothstep(.02,-.10,e))*mix(.055,.30,smoothstep(-.12,.10,e));c=mix(c,v+c*.10,w);}
+c=mix(c,uHz+uSunT*.038*pow(mp,6.),veil*.16);if(w>0.){vec3 v=photo(tLow,dome(mod(az-sa+PI,2.*PI)-PI,up),lod);v*=mix(vec3(1.),vec3(.62,.44,.60),smoothstep(.02,-.10,e))*mix(.055,.30,smoothstep(-.12,.10,e));{ /* the colours of the last light: fire at the edge of the sea, then rose, then violet overhead */ float g0=smoothstep(.21,.05,e)*smoothstep(-.17,-.04,e),lum=dot(v,vec3(.3,.55,.15));vec3 G=mix(vec3(1.62,.80,.38),vec3(1.24,.74,.74),smoothstep(.0,.24,y));G=mix(G,vec3(.80,.74,1.12),smoothstep(.20,.80,y));G=mix(G,vec3(1.75,.88,.36),pow(mp,5.)*.65);v=mix(v,lum*G*1.05,g0*.62)*mix(vec3(1.),G,g0*.42);v*=1.-.74*smoothstep(.045,-.02,e)*exp(-y*5.);v*=mix(vec3(1.),vec3(1.12,.86,.62),smoothstep(.05,-.02,e)*exp(-y*8.));}c=mix(c,v+c*.10,w);}
 /* and a grey one when it rains */ float gr=smoothstep(.30,.85,uOver);if(gr>0.){vec3 v=photo(tGrey,dome(az+uDrift*2.,up),lod);v=mix(vec3(dot(v,vec3(.33))),v,.5)*mix(vec3(.011,.014,.022)+vec3(.05,.03,.06)*cg,vec3(.40,.43,.47)*mix(.55,1.,smoothstep(0.,.4,e)),smoothstep(-.12,.10,e));c=mix(c,v,gr);cov=max(cov,gr);}
 c+=vec3(.10,.055,.13)*cg*(1.-day)*(1.-gr*.5);
 if(day<.9&&d.y>0.){vec3 g=d*190.;vec3 i=floor(g);float h=h31(i);if(h>.9915){vec3 o=fract(g)-.5;float s=smoothstep(.34,.0,length(o));c+=vec3(.8+.4*fract(h*77.),.9,1.1)*s*(h-.9915)*170.*(1.-day)*(1.-cov)*(1.-w)*smoothstep(0.,.2,d.y);}

@@ -2,7 +2,7 @@
 # python3 build/fleet.py            all of them, written to assets/
 # python3 build/fleet.py sedan suv  only these, for a quick look
 import json,base64,sys,numpy as np
-src=open('build/cars.py').read();head=src[:src.index("for n,fn,st in (('vandal'")].replace("zs=np.linspace(z0,z1,ns)","zs=STA(z0,z1,ns)")
+src=open('build/cars.py').read();head=src[:src.index("for n,fn,st in (('vandal'")].replace("zs=np.linspace(z0,z1,ns)","zs=STA(z0,z1,ns)").replace("(16,[1,1,1,1,1,1,1])","(23,[1,1,1,1,1,1,1])")
 def STA(z0,z1,n): # stations: close together at both ends, where a car is round
     u=np.linspace(0,1,n);e=.30 if n>20 else .12;u=u+e*(-np.sin(2*np.pi*u)/(2*np.pi));return z0+(z1-z0)*u
 exec(compile(head,'cars.py','exec'),globals())

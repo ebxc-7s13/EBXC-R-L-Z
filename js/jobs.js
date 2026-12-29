@@ -58,7 +58,7 @@ export class Jobs {
   offer(S, car, hero) {
     const me = this.me, foot = S.foot, near = (x, z, r) => Math.hypot(x - me.x, z - me.z) < r, slow = foot || car.vel.length() < 3; if (!slow) return null;
     if (!this.save.pass && this.gate.dist < 19 && this.gate.side < 2) return this.save.cash >= PASS ? { text: `Buy the park pass, ${cash(PASS)}`, tag: 'Buy pass', do: () => this.buyPass() } : { text: this.short(PASS), tag: 'No pass', dead: 1 };
-    const c = this.city.D.dist.cinema; if (foot && near(c.door[0], c.door[1], 3.2)) return { text: 'Enter the Meridian', tag: 'Enter', do: () => this.enter() }; if (!foot && near(c.door[0] + 14, c.door[1], 15)) this.nudge('Park, get out and walk in through the doors', 'cin');
+    const c = this.city.D.dist.cinema; if (!foot && near(c.door[0] + 14, c.door[1], 15)) this.nudge('Park, get out and walk in through the doors', 'cin');
     if (near(this.garage.x, this.garage.z, 5.5)) { if (foot) this.nudge('Bring a vehicle to have it repaired', 'gar'); else return this.save.cash >= REPAIR ? { text: `Repair and repaint, ${cash(REPAIR)}`, tag: 'Repair', do: () => this.repair() } : { text: this.short(REPAIR), tag: 'Garage', dead: 1 }; }
     if (this.rampAt && near(this.rampAt[0], this.rampAt[1], 9) && !S.rush && !foot && this.save.pass) return { text: 'Start a two-minute rampage', tag: 'Rampage', do: () => this.rampage() };
     const civic=this.civic?.offer(me); if(civic)return civic; if (this.job) return null; let b = null, bd = foot ? 3 : 11; for (const s of this.stations) if (s.w && !s.w.p.rag && s.w.mode === 'stand') { const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < bd) { bd = d; b = s; } } if (!b) return null;

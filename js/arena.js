@@ -25,7 +25,7 @@ export function arena(a) {
   /* on the grass: goals with nets, corner flags, benches for the two teams */
   for (const s of [-1, 1]) { const x = s * FIELD.x, g = FIELD.goal, t = FIELD.tall; for (const e of [-1, 1]) { P.push([cyl(.06, .06, t, 10), '#f6f6f2', x, t / 2, e * g], [cyl(.035, .035, 1.75, 6), '#d8d8d4', x + s * .8, t * .5, e * g, 0, 0, s * .9 - s * .32]); C.push([.07, t / 2, .07, x, t / 2, e * g, 0]); } P.push([cyl(.06, .06, g * 2 + .1, 10), '#f6f6f2', x, t, 0, PI / 2]); C.push([.07, .07, g, x, t, 0, 0]); for (let k = 0; k <= 16; k++) P.push([box(.012, t * 1.12, .012), '#e8ecec', x + s * .72, t * .47, -g + k * g / 8, 0, 0, s * .50]); for (let k = 0; k <= 7; k++) P.push([box(.012, .012, g * 2), '#e8ecec', x + s * (.12 + k * .19), t - .1 - k * t / 7.4, 0]); }
   for (const x of [-1, 1]) for (const z of [-1, 1]) P.push([cyl(.02, .02, 1.5, 6), '#f2efe6', x * FIELD.x, .75, z * FIELD.z], [box(.32, .22, .02), '#ffc247', x * FIELD.x + .16, 1.36, z * FIELD.z]);
-  for (const s of [-1, 1]) { P.push([box(7, .1, 1.5), '#3a4a54', s * 8, 2.0, 20.4], [box(7, 2.0, .08), '#8fb4c0', s * 8, 1.0, 21.1, 0, 0, 0, 0, .1], [box(6.4, .08, .45), '#c8433a', s * 8, .48, 20.6], [box(6.4, .5, .08), '#c8433a', s * 8, .78, 20.8]); C.push([3.5, 1, .1, s * 8, 1, 21.1, 0]); }
+  for (const s of [-1, 1]) { P.push([box(7, .1, 1.5), '#3a4a54', s * 8, 2.0, 18.9], [box(7, 2.0, .08), '#8fb4c0', s * 8, 1.0, 19.6, 0, 0, 0, 0, .1], [box(6.4, .08, .45), '#c8433a', s * 8, .48, 19.1], [box(6.4, .5, .08), '#c8433a', s * 8, .78, 19.3]); C.push([3.5, 1, .1, s * 8, 1, 19.6, 0]); }
   return { P, C, S, G, cx, cz };
 }
 export class Arena {
