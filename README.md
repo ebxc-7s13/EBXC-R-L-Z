@@ -42,10 +42,10 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 
 - **Ten places to find:** Painted Springs with geysers that throw you into the sky, Treetop Village on rope bridges, Windmill Fields, Bone Valley, Monkey Temple with a golden prize, Panda Grove, Acacia Camp, Red Arches, Frost Hollow under northern lights, and the Green Maze with a new prize every day. Silver Veil Falls and the family area Sunny Meadow are there as well.
 - **Expanded park wildlife**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. They have real fur, drawn hair by hair when you come close. The groups graze, rest, sleep at night with one or two on watch, and hunt each other: they stalk, chase and feed.
-- **Ibis Reach Bird Sanctuary.** Open Animals on your map to find the wetland and ten snake habitats. Watch waterbirds along the bank and look for a barn owl after dusk.
+- **Ibis Reach Bird Sanctuary.** Open Animals on your map to find the wetland and ten snakes, each with the pattern of its kind. They follow the curves of their own path, and the king cobra stands up and spreads its hood when you come close. Watch waterbirds along the bank and look for a barn owl after dusk.
 - **Approach slowly.** You can scatter a herd by sprinting or shooting. Only nearby predators can chase you. Watch for flanking packs and short cheetah sprints.
 - **Scavenging and decay.** Back away to watch vultures and hyenas feed. You can revisit the bones of animals and people during the same run. A new run clears the remains.
-- **Long daylight.** At normal speed you get 30 minutes of day and 6 minutes of night.
+- **Long daylight.** At normal speed you get 90 minutes of day and 5 minutes of night.
 - **Mountains you can climb.** Real eroded ranges surround the park, up to 791 meters. Walk up, and climb with hands and feet where the rock is too steep. Five more named summits have a cairn, a flag, a prize and a view over the lake to the city.
 - The barrier opens for people with the $1,000 park pass, which you buy once.
 
@@ -54,6 +54,9 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - A coastal city with traffic, crowds and police, a film studio, a stunt yard, a market, a pier and container docks. Shop windows, awnings, cafe tables, fire escapes, street trees, banners, name signs, scooters, oil stains and cracked asphalt.
 - **Trains you can walk around in.** The Halcyon Express circles the whole map in 10.9 km. The Skyline metro runs straight through the towers. Step in at a platform, walk from car to car while it runs, take a seat, get off where you like. Guns work in there too, and the passengers run. Both are free.
 - **The Hangar**, a building to own for $3,000, with room for ten vehicles and a helipad. **The Meridian**, a cinema you can walk into and show a video from your own device ($100, the file is never uploaded), or buy for $5,000.
+- **Skateboard and kick scooter.** Type `BOARD` or `SCOOT` in town. He pushes with one foot, rolls, leans into curves and jumps kerbs.
+- **Northstar Bank and City Hall**, with columns, flags, a clock that runs and work inside the Jobs list. People gather in front of City Hall every third day.
+- **Six stars.** Armoured FBI trucks, army lorries, soldiers in full gear and helicopters with search lights.
 - **Street life.** Grandparents, children hand in hand with a grown-up, dogs in eight coats and pigeons.
 
 ### Things to do

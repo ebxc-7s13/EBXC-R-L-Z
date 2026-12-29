@@ -1,19 +1,9 @@
 import * as T from 'three';
 import { WATER } from './dims.js';
+import { Snake, SNAKES } from './snakes.js';
+import { Remains } from './remains.js';
 
-// Horizontal lengths in metres. One articulated chain per animal, shared geometry.
-const snakes = [
-  ['Reticulated python',6.6,.17,0xb5894e,0x37231d,1.1],
-  ['Green anaconda',7.4,.22,0x666934,0x20261b,.78],
-  ['Indian rock python',4.6,.14,0xb69a69,0x4a3021,.9],
-  ['Yellow anaconda',3.9,.13,0xc0a044,0x342b19,.96],
-  ['King cobra',3.8,.073,0x594d35,0xd6b770,1.6],
-  ['Burmese python',5.4,.165,0xc1ab72,0x53351e,.88],
-  ['Boa constrictor',3.3,.11,0x997457,0x532923,1.05],
-  ['Emerald tree boa',2.1,.068,0x388242,0xddd7ad,1.2],
-  ['Black mamba',2.8,.059,0x655e52,0x393930,2.35],
-  ['Russell’s viper',1.5,.065,0xc1a577,0x5b3926,.52]
-];
+// Ibis Reach: snakes, birds, scavengers, and what becomes of the dead.
 const sizes={shark:2.8,dolphin:2.6,manta:2.3,turtle:1.1,whale:12,octopus:1,seal:1.6,penguin:.75,flamingo:1.1};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const cell=(x,z)=>Math.floor(x/48)+','+Math.floor(z/48);
@@ -27,32 +17,32 @@ export class Reserve {
     this.ex.places.push({id:'ibis',name:'Ibis Reach Bird Sanctuary',x:this.bank.x,z:this.bank.z,R:55,sub:'Waders, waterfowl and forest birds'});
     this.nests=[];
     const jungle=this.wild.sites.filter(s=>s.hab==='jungle');
-    snakes.forEach(([sort,length,r,color,band,speed],i)=>{
+    SNAKES.forEach((_,i)=>{
       const sites=i===1||i===3 ? shore : jungle;
       const home=sites.find(h=>!this.nests.some(n=>dist(h,n.home)<62)) || sites[i%sites.length] || this.bank;
-      this.nests.push({sort,K:{label:sort},length,r,color,band,speed,home,wet:i===1||i===3,index:i});
+      this.nests.push(new Snake(i,home,i===1||i===3));
     });
-    const m=this.batch=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshStandardMaterial({roughness:.74}),this.low?1200:2600);
-    m.count=0; m.frustumCulled=false; m.visible=false; m.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    this.obj=new T.Object3D(); this.color=new T.Color(); this.scene.add(m);
+    this.body=new Remains(this.scene,this.low);
     this.reset();
   }
   reset(){
-    this.cells=new Map(); this.time=0; this.near=[]; this.next=0; this.batch.visible=false;
-    for(const a of this.nests) Object.assign(a,{pos:new T.Vector3(a.home.x,a.home.h||0,a.home.z),yaw:a.index*2.4,dead:false,hp:a.length*13,chain:[],cool:0,scan:0,target:null});
+    this.cells=new Map(); this.time=0; this.near=[]; this.next=0;
+    for(const a of this.nests) a.reset();
     for(const school of this.sea.shoals){
       const b=school.g[0].attributes.iB;
       if(school.original){b.array.set(school.original);b.needsUpdate=true;delete school.original;}
     }
     for(const H of Object.values(this.sea.big)) for(const a of H.list) {a.dead=false; delete a.health;}
   }
-  human(p){this.keep(p,'human',1.76,p.yaw,Math.min(p.rag?.t||0,18),'human');}
+  human(p){this.keep(p,'human',1.76,p.yaw,Math.min(p.rag?.t||0,68),'human');}
   keep(p,sort,length,yaw,age=0,type='land'){
     const {x,z}=p, key=cell(x,z);
     let list=this.cells.get(key); if(!list) this.cells.set(key,list=[]);
     const ground=this.world.height(x,z);
-    const y=type==='water'?ground:type==='bird'?this.wings.ground(x,z):Math.max(ground,p.y-Math.min(.6,length*.28));
-    list.push({x,y,z,sort,type,length,yaw:yaw||0,born:this.time-age,consumed:0});
+    const y=type==='water'?ground:type==='bird'?this.wings.ground(x,z):p.y>ground+1.4?p.y-.3:ground; /* on a roof or a bridge it stays up there */
+    const b=this.last={x,y,z,sort,type,length,yaw:yaw||0,born:this.time-age,consumed:0};
+    /* it lies along the slope */ if(type!=='water'){const h=(a,c)=>this.world.height(x+a,z+c),e=.6,s=Math.sin(b.yaw),k=Math.cos(b.yaw);b.rx=-Math.atan2(h(s*e,k*e)-h(-s*e,-k*e),2*e);b.rz=Math.atan2(h(k*e,-s*e)-h(-k*e,s*e),2*e);if(Math.abs(b.rx)+Math.abs(b.rz)>1.1||y>ground+.25)b.rx=b.rz=0;}
+    list.push(b);
     this.next=0;
   }
   age(b){return this.time-b.born+b.consumed;}
@@ -96,78 +86,15 @@ export class Reserve {
       break;
     }
   }
-  part(x,y,z,w,h,l,yaw,color,pitch=0){
-    const o=this.obj,m=this.batch;
-    if(m.count>=m.instanceMatrix.count)return;
-    o.position.set(x,y,z);o.rotation.set(pitch,yaw,0,'YXZ');o.scale.set(w,h,l);o.updateMatrix();
-    m.setMatrixAt(m.count,o.matrix);m.setColorAt(m.count++,this.color.setHex(color));
+  /* a body changes only while nobody is looking at it, unless it is long overdue */
+  remains(b,me,d){
+    const t=this.age(b),want=t<70?0:t<165?1:2;
+    b.stage??=want;
+    if(want>b.stage&&(d>30||t>[0,150,260][b.stage+1]||!this.seen(b,me)))b.stage++;
+    if(b.type==='snake'&&b.stage<2)return; /* its own skin lies there until only bones are left */
+    this.body.add(b,b.stage,Math.min(1,Math.max(0,t-400)/200));
   }
-  remains(b,far){
-    const L=b.length,a=b.yaw,s=Math.sin(a),c=Math.cos(a),t=this.age(b),bone=0xd2c6ab;
-    const piece=(x,z,w,h,l,k=bone,r=0)=>this.part(b.x+L*(x*c+z*s),b.y+L*h*.8+.025,b.z+L*(z*c-x*s),L*w,L*h,L*l,a+r,k);
-    if(b.type==='snake'){
-      for(let i=0;i<16;i++)piece(.04*Math.sin(i*.53),-i*.058,t<165?.028:.012,.014,.041,t<165?0x574331:bone);
-      return;
-    }
-    const human=b.type==='human',bird=b.type==='bird',bulk=human?.115:bird?.16:.21;
-    const flesh=t<165,k=t<55?0x755343:t<110?0x504633:0x383329;
-    if(flesh) piece(0,.03,bulk,bulk*Math.max(.18,1-t/185),human?.25:.34,k);
-    if(t>90||far) piece(0,0,.021,.031,.38);
-    piece(0,.39,.076,.069,.092,t<85?k:bone);
-    if(far)return;
-    if(t>100){
-      if(!human)piece(0,.466,bird?.018:.043,.031,bird?.092:.069);
-      for(const side of [-1,1])this.part(b.x+L*(side*.036*c+.419*s),b.y+L*.11+.025,b.z+L*(.419*c-side*.036*s),L*.019,L*.018,L*.024,a,0x473b2b);
-      if(!bird)piece(0,-.116,.105,.032,.043);
-    }
-    if(t>85) for(let i=0;i<6;i++)piece(0,.24-i*.06,bulk*(.75+.17*Math.sin(i*.8)),.022,.014);
-    for(const side of [-1,1]){
-      const shade=t<105?k:bone,r=t<105?.039:.017;
-      piece(side*.085,-.275,r,r,.21,shade,-side*.21);
-      piece(side*(bird?.31:human?.18:.25),.08,r,r,bird?.26:.19,shade,side*(bird?1.36:human?.42:1.1));
-      if(!human&&!bird)piece(side*.24,-.25,r,r,.17,shade,side*1.28);
-    }
-  }
-  snake(a,dt,me){
-    const p=a.pos,w=this.world,d=dist(p,me),near=d<45,threat=this.wild.me.foot && d<2.1 && Math.abs(me.y-p.y)<1.6;
-    if(a.scan<=this.time){
-      a.scan=this.time+.55;a.target=null;
-      let best=a.wet?9:6;
-      for(const u of this.wild.live){
-        if(!u.active||u.dead||u.K.hunter||u.ranch||u.K.dog||u.K.mass*u.size**3>a.length*6)continue;
-        const q=dist(u.pos,p); if(q<best){a.target=u;best=q;}
-      }
-    }
-    const u=a.target,prey=u?.active&&!u.dead&&dist(p,u.pos)<12;
-    const aim=threat?me:prey?u.pos:dist(p,a.home)>23?a.home:null;
-    const dir=aim?Math.atan2(aim.x-p.x,aim.z-p.z):a.yaw+Math.sin(this.time*.54+a.index)*.43;
-    a.yaw+=Math.atan2(Math.sin(dir-a.yaw),Math.cos(dir-a.yaw))*Math.min(1,dt*(aim?4:1.3));
-    const speed=a.speed*(threat||prey?1.85:.48),s=Math.sin(a.yaw),c=Math.cos(a.yaw);
-    const x=p.x+s*dt*speed,z=p.z+c*dt*speed,h=w.height(x,z);
-    if((a.wet||h>WATER)&&!w.fenced?.(x,z)&&w.grid(w.D,x,z)>8){p.x=x;p.z=z;}
-    else a.yaw+=dt*3;
-    p.y=Math.max(w.height(p.x,p.z),WATER-.14)+a.r;
-    if(this.time>a.cool){
-      if(threat&&d<1.12){this.wild.hooks.bite(a,a.index===4||a.index>=8?19:11);a.cool=this.time+3;}
-      else if(prey&&dist(p,u.pos)<.75&&Math.abs(p.y-u.pos.y)<1.3){this.wild.fell(u,{x:s,z:c});a.cool=this.time+65;a.target=null;}
-    }
-    const n=near?32:15,step=a.length/n;
-    a.chain.length=Math.min(n,a.chain.length);
-    let last=p;
-    for(let i=0;i<n;i++){
-      const v=a.chain[i]??=new T.Vector3(),t=i/n,r=a.r*(i===0?1.23:Math.min(1,(1-t)*2.4)*(.68+.32*Math.sin(Math.PI*t)));
-      const b=a.yaw+.57*Math.sin(t*9-this.time*speed*2+a.index);
-      if(i===0)v.copy(p);
-      else{
-        const dx=last.x-Math.sin(b)*step,dz=last.z-Math.cos(b)*step;
-        v.set(dx,Math.max(w.height(dx,dz),WATER-.14)+r*.85,dz);
-      }
-      this.part(v.x,v.y,v.z,r,r*.84,Math.max(r*1.4,step*.87),b,i%4===2?a.band:a.color);
-      if(near&&i%4===1)this.part(v.x,v.y+r*.65,v.z,r*.69,r*.22,step*.57,b,a.band);
-      last=v;
-    }
-    if(near)for(const side of [-1,1])this.part(p.x+a.r*(side*c+.55*s),p.y+a.r*.48,p.z+a.r*(.55*c-side*s),a.r*.17,a.r*.18,a.r*.2,a.yaw,0x201909);
-  }
+  seen(b,me){const f=this.look;return !f||(b.x-me.x)*f.x+(b.z-me.z)*f.z>-2;}
   trace(combat,hit,o,d,wide){
     const test=(a,p,r)=>{
       const t=combat.ball(o,d,p,r+wide);
@@ -198,7 +125,7 @@ export class Reserve {
         }
       }
     }
-    for(const a of this.nests) if(!a.dead&&dist(a.pos,o)<100) for(const p of a.chain)test(a,p,a.r+.07);
+    for(const a of this.nests) if(a.live&&!a.dead&&dist(a.pos,o)<100) for(let i=0;i<a.chain.length;i+=2)test(a,a.chain[i],a.r+.07);
     if(this.sea.on) for(const H of Object.values(this.sea.big)) for(const a of H.list){
       if(a.dead||dist(a.p,o)>hit.t+12)continue;
       const length=(sizes[a.n]||1)*a.s, r=length*.21;
@@ -217,8 +144,8 @@ export class Reserve {
     }
     if(a.chain){a.hp-=dmg;if(a.hp>0){a.yaw+=Math.PI;return;}}
     else {a.health=(a.health??(sizes[a.n]||1)*32)-dmg;if(a.health>0){a.t=0;return;}}
-    a.dead=true;
-    if(a.chain)this.keep(a.pos,a.sort,a.length,a.yaw,0,'snake');
+    if(!a.chain)a.dead=true;
+    if(a.chain){a.die(this.world);this.keep(a.pos,a.sort,a.length,a.yaw,0,'snake');a.corpse=this.last;}
     else this.keep(a.p,a.n,(sizes[a.n]||1)*a.s,a.yaw,0,'water');
   }
   update(dt,me){
@@ -227,21 +154,18 @@ export class Reserve {
       this.next=this.time+.45;this.near.length=0;
       for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
         const L=this.cells.get(cell(me.x+i*48,me.z+j*48));
-        if(L)for(const b of L)if(dist(me,b)<125)this.near.push(b);
+        if(L)for(let k=L.length-1;k>=0;k--){const b=L[k];if(this.age(b)>620)L.splice(k,1);else if(dist(me,b)<125)this.near.push(b);}
       }
       this.near.sort((a,b)=>dist(me,a)-dist(me,b));
     }
-    const m=this.batch;m.count=0;
-    for(const a of this.nests) if(!a.dead){
-      if(dist(a.pos,me)<(this.low?64:95))this.snake(a,dt,me);else a.chain.length=0;
+    for(const a of this.nests) if(a.dead){if(a.mesh)a.mesh.visible=a.corpse?.stage!==2&&dist(a.pos,me)<(this.low?48:80);}else {
+      if(dist(a.pos,me)<(this.low?48:80))a.update(dt,me,this);else if(a.live)a.hide();
     }
+    this.body.begin();
     for(const b of this.near){
-      const d=dist(me,b);if(d>(this.low?57:90)||m.count+24>=m.instanceMatrix.count)break;
-      this.remains(b,d>32);
+      const d=dist(me,b);if(d>(this.low?57:90))break;
+      this.remains(b,me,d);
     }
-    m.visible=m.count>0;
-    if(m.visible)for(const attr of [m.instanceMatrix,m.instanceColor]){
-      attr.clearUpdateRanges();attr.addUpdateRange(0,m.count*attr.itemSize);attr.needsUpdate=true;
-    }
+    this.body.end();
   }
 }

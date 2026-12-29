@@ -42,8 +42,8 @@ Object.assign(FAUNA, {
 for (const [k, f] of [['tiger', 1.7], ['polar', 1.1], ['panda', 1.0], ['blackbear', 1.05], ['snowfox', 1.8], ['fox', 1.8], ['whitewolf', 1.2], ['hyena', .9], ['chocolate', .35], ['blacklab', .35], ['dalmatian', .3], ['sheepdog', 1.9], ['golden', 1.5], ['shepherd', 1.2], ['panther', .8]]) if (FAUNA[k]) FAUNA[k].fur = f;
 // Anatomically related animals share rigs, with their own coat, gait and senses.
 Object.assign(FAUNA,{
-  dhole:{...wolf,label:'Dhole',mass:19,scale:.76,run:13.4,see:58,bite:9,dare:12,tint:[1.67,.74,.35]},
-  jackal:{...wolf,label:'Golden jackal',mass:11,scale:.62,run:12,see:48,bite:6,dare:6,tint:[1.46,1.08,.64]},
+  dhole:{...wolf,label:'Dhole',mass:19,scale:.76,run:13.4,see:58,bite:9,dare:12,tint:[1.30,.84,.56]},
+  jackal:{...wolf,label:'Golden jackal',mass:11,scale:.62,run:12,see:48,bite:6,dare:6,tint:[1.26,1.04,.74]},
   cougar:{...FAUNA.lioness,label:'Cougar',mass:72,scale:.86,run:17.8,see:65,bite:23,dare:21,tint:[.94,.82,.71]},
   snowcat:{...cheetah,label:'Snow leopard',mass:47,scale:.94,run:14.2,see:70,bite:19,dare:16,skin:12,tint:[1.5,1.64,1.9]},
   chamois:{...FAUNA.ibex,label:'Chamois',mass:38,scale:.79,run:13.7,see:56,tint:[.68,.65,.61]},

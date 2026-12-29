@@ -1,8 +1,7 @@
 import * as T from 'three';
 import {CY,ENV} from './env.js';
-import {AV,ST} from './citygen.js';
-import {merge,box,cyl,sph} from './kits.js';
-import {lettering} from './response.js';
+import {merge,box,cyl,kitMaterial} from './kits.js';
+import {northstar,cityHall,placard,stone} from './fronts.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const pt=(x,z,name)=>({x,z,name});
@@ -10,11 +9,10 @@ const dayMS=86400000;
 export class Civic {
   constructor(o){
     Object.assign(this,o);
-    this.offset=0;this.clock=0;this.next=0;this.sync=0;this.crowd=[];this.signs=[];
+    this.offset=0;this.clock=0;this.next=0;this.sync=0;this.crowd=[];
     this.low=this.q.name==='low';
-    this.bank=this.front(1470,-220,'NORTHSTAR BANK',false);
-    this.hall=this.front(1760,240,'CITY HALL',true);
-    this.fringe();
+    this.bank=this.front(this.city.D.civic.bank,'NORTHSTAR BANK',northstar);
+    this.hall=this.front(this.city.D.civic.hall,'CITY HALL',cityHall);
     const B=this.bank,H=this.hall,P=pt(2140,360,'Beach patrol'),D=pt(1235,480,'Freight office'),
       M=pt(1880,-480,'North clinic'),T0=pt(1360,120,'Transit control'),L=pt(2005,0,'Light rail depot'),
       A=pt(1110,-360,'West substation'),F=pt(1620,-600,'Flood gauge'),K=pt(1880,480,'South clinic'),
@@ -48,76 +46,12 @@ export class Civic {
     this.rally=stamp%3===0&&h>=16&&h<18;
     this.event=this.rally?'Transit rally at City Hall':stamp%3===0?'Transit rally 16:00–18:00':h>=9&&h<17?'Public hearings 09:00–17:00':'Offices closed · night desk open';
   }
-  front(tx,tz,name,hall){
-    // Fit the portico to an existing solid street frontage without replacing the lot.
-    let best=null,score=Infinity;
-    for(const [x,z,hx,hz,height,,special] of this.city.D.boxes){
-      if(hx<8||hz<5||height<8||hx>48)continue;
-      const edge=z-hz,road=ST.find(s=>edge-s.c>s.h+2.6&&edge-s.c<s.h+24);
-      if(!road||AV.some(a=>Math.abs(a.c-x)<a.h+9))continue;
-      const cost=Math.hypot(x-tx,z-tz)+(edge-road.c)*2;
-      if(cost>=score||this.city.D.boxes.some(([X,Z,W,D])=>W>.6&&D>.6&&Math.abs(X-x)<7+W&&Math.abs(Z-edge+2.6)<D+2.45))continue;
-      best={x,edge,road};score=cost;
-    }
-    if(!best){
-      const x=hall?1760:1485,z=hall?240:-240;
-      return pt(x,z,name);
-    }
-    const {x,edge,road}=best,g=new T.Group(),parts=[],stone=hall?'#d4c7ab':'#465159',trim=hall?'#afa18b':'#b29358';
-    g.position.set(x,CY+.15,edge);this.scene.add(g);
-    const block=(w,h,d,X,Y,Z,col)=>parts.push([box(w,h,d),col,X,Y,Z]);
-    block(15,6,.24,0,3,-.14,stone);block(14.8,.26,2.4,0,5.7,-1.2,trim);
-    block(14.4,.62,2.15,0,5.2,-1.1,stone);
-    for(let i=-3;i<=3;i++){
-      block(1.98,3.95,.1,i*2,2.05,-.33,'#172c39');
-      block(1.98,.065,.12,i*2,3.35,-.41,trim);
-      block(.06,4,.12,i*2,2,-.41,trim);
-    }
-    for(const side of [-1,1])for(let j=0;j<3;j++){
-      const X=side*(2.55+2*j);
-      parts.push([cyl(.22,.29,4.52,hall?16:8),stone,X,2.45,-1.58]);
-      for(const y of [.21,4.69])block(.8,.34,.8,X,y,-1.58,trim);
-      for(const y of [.45,4.45])parts.push([cyl(.34,.34,.1,16),trim,X,y,-1.58]);
-      this.phys.createCollider(this.RP.ColliderDesc.cuboid(.28,2.45,.28).setTranslation(x+X,CY+2.45,edge-1.58));
-    }
-    if(hall)for(let i=0;i<8;i++)block(14-i*1.65,.19,1.75,0,5.95+i*.19,-1,stone);
-    const mesh=new T.Mesh(merge(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.62}));
-    mesh.castShadow=!this.low;mesh.receiveShadow=true;g.add(mesh);
-    const label=new T.Mesh(new T.PlaneGeometry(7.8,1.12),lettering(name,hall?'#233935':'#121b26'));
-    label.position.set(0,5.18,-2.46);label.rotation.y=Math.PI;g.add(label);
-    const result=pt(x,edge-3.5,name);result.go=[x,road.c];result.group=g;return result;
-  }
-  fringe(){
-    // Low relief at the ends of the grid and distant ridges, beyond the playable streets.
-    const parts=[];
-    for(const side of [-1,1])for(let i=0;i<77;i++){
-      const x=1060+i*14.2,z=side*(674+17*Math.sin(i*.22)+9*Math.cos(i*.68));
-      const h=3+4*(1+Math.sin(i*.43));
-      parts.push([sph(1,8,5).scale(23,h,28),'#556648',x,CY-2,z]);
-      if(i%3===0)parts.push([sph(1,9,6).scale(90,36+h*4,110),'#465b54',x,CY-14,side*(872+50*Math.sin(i*.18))]);
-    }
-    const mesh=new T.Mesh(merge(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.96}));
-    this.scene.add(mesh);this.hills=mesh; this.roofs();
-  }
-  roofs(){
-    // Rooftop equipment in spatial batches, using the roof elevations from the occlusion boxes.
-    this.blocks=[];const bins=new Map();
-    for(const [x,z,X,Z,y] of this.city.D.occ||[]){
-      if(X-x<12||Z-z<12||y<CY+10||y>CY+165)continue;
-      const cx=(x+X)/2,cz=(z+Z)/2,key=Math.floor(cx/140)+':'+Math.floor(cz/140);
-      if(!bins.has(key))bins.set(key,[]);
-      const a=bins.get(key);if(a.length>60)continue;
-      const steel='#687279',dark='#2c3336';
-      a.push([box(3.6,1.3,2.2),steel,cx,y+.63,cz],[box(6,.4,.75),steel,cx+2,y+.22,cz+1.5]);
-      for(const dx of [-.82,.82])a.push([cyl(.68,.69,.13,10),dark,cx+dx,y+1.34,cz]);
-      for(let i=0;i<4;i++)a.push([box(3.3,.064,.07),dark,cx,y+.31+i*.21,cz-1.1]);
-      if(!this.low)a.push([cyl(.04,.09,4,6),steel,cx-3,y+2,cz],[box(.11,.15,.11),'#982d1a',cx-3,y+4,cz]);
-    }
-    const material=new T.MeshStandardMaterial({vertexColors:true,metalness:.28,roughness:.54});
-    for(const a of bins.values()){
-      const m=new T.Mesh(merge(a),material);m.geometry.computeBoundingSphere();m.visible=false;
-      this.blocks.push(m);this.scene.add(m);
-    }
+  front(lot,name,build){
+    if(!lot)return pt(name==='CITY HALL'?1760:1485,name==='CITY HALL'?240:-240,name);
+    const g=build(lot.half,this.low,this.stone??=stone());
+    g.position.set(lot.x,CY+.15,lot.edge);this.scene.add(g);g.updateMatrixWorld(true);g.traverse(o=>{o.matrixAutoUpdate=false;});
+    if(g.userData.hands)for(const h of g.userData.hands)h.matrixAutoUpdate=true;
+    const p=pt(lot.x,lot.edge-3.5,name);p.go=[lot.x,lot.road];p.group=g;p.edge=lot.edge;return p;
   }
   list(){
     return this.routes.map(r=>({id:r.id,layer:'job',icon:'flag',name:r.start.name+' · '+r.name,pay:'$'+this.pay(r),
@@ -162,28 +96,43 @@ export class Civic {
   }
   disperse(){
     for(const w of this.crowd){if(w.p.rag||!this.cits.walk.includes(w))continue;w.keep=0;w.mode='flee';w.busy=3;w.fa=Math.random()*6.28;}
-    this.crowd.length=0;for(const s of this.signs)if(s)s.visible=false;
+    this.crowd.length=0;if(this.stage)this.stage.visible=false;for(const s of this.cards||[])s.visible=false;
+  }
+  /* one speaker on the porch, two rows in the parking lane behind a barrier, a few signs held up */
+  gather(){
+    const H=this.hall,e=H.edge,names=this.people.names.filter(n=>this.people.av[n]&&!/Child|Police|Chef|Cast|Construction/.test(n));
+    if(!names.length||!e)return;
+    if(!this.stage){
+      const dark='#22272c',P=[[box(.62,.06,.5),'#6b4a2c',0,1.12,-.02,.28],[box(.5,1.05,.36),'#5a3d24',0,.55],[box(.7,.06,.5),'#4a321d',0,.03],[cyl(.008,.008,.42,6),dark,.1,1.32,-.12,.35],[cyl(.028,.022,.07,8),dark,.1,1.50,-.05,1.2]];
+      for(const x of [-2.6,2.6])P.push([box(.44,.72,.4),dark,x,1.72,-.3],[cyl(.17,.17,.02,14),'#3a4046',x,1.62,-.51,1.571],[cyl(.07,.07,.02,12),'#3a4046',x,1.92,-.51,1.571],[cyl(.025,.025,1.36,6),dark,x,.68,-.3],...[0,1,2].map(k=>[box(.5,.03,.03),dark,x+Math.cos(k*2.09)*.2,.06,-.3+Math.sin(k*2.09)*.2,0,-k*2.09]));
+      for(let i=-2;i<=2;i++){const x=i*2.35,z=-4.05;for(const y of [.36,1.02])P.push([box(2.15,.045,.045),'#9aa1a6',x,y,z,0,0,0,0,.4,.8]);for(let k=0;k<12;k++)P.push([box(.022,.66,.022),'#9aa1a6',x-1.02+k*.185,.69,z,0,0,0,0,.4,.8]);for(const o of [-1.05,1.05])P.push([box(.05,1.1,.05),'#9aa1a6',x+o,.55,z,0,0,0,0,.4,.8],[box(.05,.04,.6),'#9aa1a6',x+o,.02,z,0,0,0,0,.4,.8]);}
+      this.stage=new T.Mesh(merge(P),kitMaterial());this.stage.castShadow=!this.low;this.stage.receiveShadow=true;this.stage.position.set(H.x,CY+.15,e-3.35);this.scene.add(this.stage);
+      this.cards=[['FAIR\nFARES','#efe3c4','#23343a'],['MORE\nBUSES','#e8b93e','#1b1b1d'],['NIGHT\nTRAINS','#f3f1ea','#b1301f'],['KEEP IT\nMOVING','#cfe3e2','#17393c']].slice(0,this.low?2:4).map(a=>{const m=placard(...a);this.scene.add(m);return m;});
+    }
+    this.stage.visible=true;
+    const put=(x,z,yaw,clip)=>{
+      const p=this.people.add(names[(this.crowd.length*5+this.day)%names.length],x,this.world.height(x,z),z,yaw,{clip});
+      const w={p,mode:'stand',busy:0,keep:1,drop:1,nerve:.9,sp:3,rate:1,clip};this.cits.walk.push(w);this.crowd.push(w);return w;
+    };
+    put(H.x,e-2.95,Math.PI,'talk');
+    for(let i=0;i<(this.low?6:12);i++){const x=H.x+(i%6-2.5)*1.55+(i>5?.7:0),z=e-5.35-(i>5?1.15:0)-((i*7)%5)*.09;put(x,z,(((i*13)%7)-3)*.09,['idle','clap','look','cheer','idle','listen'][(i*5+2)%6]);}
+  }
+  wave(){
+    if(!this.cards)return;
+    this.cards.forEach((m,i)=>{
+      const w=this.crowd[1+i*3+(i>1?1:0)];m.visible=!!w&&w.mode==='stand'&&!w.p.rag&&this.cits.walk.includes(w);if(!m.visible)return;
+      const p=w.p,s=Math.sin(p.yaw),c=Math.cos(p.yaw),t=this.clock*1.7+i*2.1,x=-.27,z=.13;
+      m.position.set(p.x+x*c+z*s,p.y+.72+.035*Math.sin(t*1.9),p.z-x*s+z*c);m.rotation.set(.04*Math.sin(t*.8),p.yaw+Math.PI*(i%2),.07*Math.sin(t));
+    });
   }
   update(dt,me){
-    this.clock+=dt;if(this.clock<this.next)return;this.next=this.clock+.5;this.date();
-    this.hills.visible=me.x>800;
-    for(const m of this.blocks)m.visible=dist(m.geometry.boundingSphere.center,me)<(this.low?150:290);
-    for(const p of [this.bank,this.hall])if(p.group)p.group.visible=dist(p,me)<(this.low?135:245);
-    if(!this.rally||dist(me,this.hall)>82||this.cops.lvl||this.combat.loud){if(this.crowd.length)this.disperse();return;}
-    if(!this.crowd.length){
-      const names=this.people.names.filter(n=>this.people.av[n]&&!/Child|Police|Chef|Cast|Construction/.test(n));
-      if(!names.length)return;
-      for(let i=0;i<(this.low?6:12);i++){
-        const x=this.hall.x+(i%6-2.5)*1.65,z=this.hall.z-1.25-Math.floor(i/6)*1.25;
-        if(!this.cits.free(x,z))continue;
-        const p=this.people.add(names[i%names.length],x,this.world.height(x,z),z,Math.PI+(Math.random()-.5)*.7,{clip:i%2?'talk':'idle'});
-        const w={p,mode:'stand',busy:0,keep:1,nerve:.9,sp:3,rate:1,clip:'idle'};this.cits.walk.push(w);this.crowd.push(w);
-      }
+    this.clock+=dt;if(this.crowd.length)this.wave();if(this.clock<this.next)return;this.next=this.clock+.5;this.date();
+    for(const p of [this.bank,this.hall])if(p.group){
+      const on=p.group.visible=dist(p,me)<(this.low?150:260);if(!on)continue;
+      const g=p.group.userData,h=this.sky.hour;for(const m of g.glow)m.emissiveIntensity=ENV.uNight.value*1.5;
+      if(g.hands){g.hands[0].rotation.z=h/12*Math.PI*2;g.hands[1].rotation.z=h%1*Math.PI*2;}
     }
-    for(let i=0;i<this.crowd.length;i+=3){
-      const w=this.crowd[i];let m=this.signs[i];
-      if(!m){m=new T.Mesh(new T.PlaneGeometry(1.38,.48),lettering(i%2?'FAIR FARES':'MORE BUSES','#eadabd','#233635'));m.rotation.y=Math.PI;this.scene.add(m);this.signs[i]=m;}
-      m.visible=w.mode==='stand'&&!w.p.rag&&this.cits.walk.includes(w);m.position.set(w.p.x,w.p.y+1.22,w.p.z-.32);
-    }
+    if(!this.rally||dist(me,this.hall)>(this.crowd.length?110:95)||this.cops.lvl||this.combat.loud){if(this.crowd.length)this.disperse();return;}
+    if(!this.crowd.length)this.gather();
   }
 }
