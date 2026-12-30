@@ -32,7 +32,13 @@ return texture2D(tH,q).rgb;
 vec2 p=q*os,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,a=(c-1.)/os,b=(c+2.)/os,m=(c+w2/w)/os;vec4 s=vec4(texture2D(tH,vec2(m.x,a.y)).rgb,1.)*w.x*w0.y+vec4(texture2D(tH,vec2(a.x,m.y)).rgb,1.)*w0.x*w.y+vec4(texture2D(tH,m).rgb,1.)*w.x*w.y+vec4(texture2D(tH,vec2(b.x,m.y)).rgb,1.)*w3.x*w.y+vec4(texture2D(tH,vec2(m.x,b.y)).rgb,1.)*w.x*w3.y;return clamp(s.rgb/s.a,0.,1.);
 #endif
 }
-void main(){vec2 q=u*rs;ivec2 b=ivec2(floor(q+jit)),hi=ivec2(rs)-1;vec4 gi=texture2D(tG,(q+jit)/rs);vec3 m2=vec3(0.);vec4 s=vec4(0.),s2=vec4(0.);float z=1.;ivec2 zp=b;float sc=os.x/rs.x,G=1.9*sc*sc;
+void main(){vec2 q=u*rs;ivec2 b=ivec2(floor(q+jit)),hi=ivec2(rs)-1;
+#ifdef LITE
+vec4 gi=texture2D(tG,(q+jit)/rs);
+#else
+/* four looks at the half-size picture instead of one: the pattern of its noise averages out */vec2 gq=(q+jit)/rs,go=1.1/rs;vec4 gi=.25*(texture2D(tG,gq+go)+texture2D(tG,gq-go)+texture2D(tG,gq+vec2(go.x,-go.y))+texture2D(tG,gq+vec2(-go.x,go.y)));
+#endif
+vec3 m2=vec3(0.);vec4 s=vec4(0.),s2=vec4(0.);float z=1.;ivec2 zp=b;float sc=os.x/rs.x,G=1.9*sc*sc;
 for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
 #if defined(LITE)||defined(CROSS)
 if(x!=0&&y!=0)continue;
