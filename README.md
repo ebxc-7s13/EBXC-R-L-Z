@@ -121,6 +121,7 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | ![The gate of Halcyon Stadium](docs/stadium-front.jpg) | ![A bus shelter in the Old Town at night](docs/shelter.jpg) |
 | ![A reef in the lagoon, with lines of sunlight on the sand](docs/reef.jpg) | ![Rain in the Old Town](docs/rain.jpg) |
 | ![Cars at the kerb, late in the afternoon](docs/car.jpg) | ![The fountain in the city park](docs/park.jpg) |
+| ![A city bus on its way through a wet night](docs/bus.jpg) | ![A station of the Halcyon Express, with cells on its roofs](docs/station.jpg) |
 | ![Houses over the lagoon of Long Cay](docs/cay.jpg) | ![Kalani, the green volcano](docs/kalani.jpg) |
 | ![Halcyon Beach, with Kalani on the horizon](docs/beach.jpg) | ![Riding a tiger](docs/tiger.jpg) |
 | ![Frost Hollow under northern lights](docs/frost.jpg) | ![The Monkey Temple in the jungle](docs/temple.jpg) |
