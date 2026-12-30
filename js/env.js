@@ -42,7 +42,8 @@ uniform vec3 uSun,uSunC,uAmb,uHz,uHg;uniform float uNight,uWet,uClock,uRain,uPud
 #ifdef PIXEL
 /* how high the water stands here: the ocean, the lake, or none */ float wLevel(vec3 p){return p.x>2166.?26.8:p.x<1008.?23.36:-1e4;}
 /* sunlight under waves. The surface is a sum of eight waves; the spot where a ray came in is found by walking back along their slope, and how closely the rays are pressed together there is the brightness. d: meters under the surface */
-float caus(vec2 p,float d){float D=.25*clamp(d*.6+1.7,1.7,4.6);vec2 g=vec2(0.);vec3 H=vec3(0.);for(int j=0;j<2;j++){vec2 q=p+g*D;g=vec2(0.);H=vec3(0.);for(int i=0;i<8;i++){float f=float(i),a=f*2.4+.7*sin(f*1.7),w=1.9+f*1.25,A=.075/pow(w,1.35);vec2 k=w*vec2(cos(a),sin(a));float s=dot(k,q)+uClock*sqrt(9.8*w)*.42+f*1.3,c=A*cos(s);s=A*sin(s);g+=c*k;H-=s*vec3(k.x*k.x,k.x*k.y,k.y*k.y);}}return 1./(abs((1.-D*H.x)*(1.-D*H.z)-D*D*H.y*H.y)+.10);}
+float causF(vec2 p,float d,float fp){float D=.25*clamp(d*.6+1.7,1.7,4.6);vec2 g=vec2(0.);vec3 H=vec3(0.);for(int j=0;j<2;j++){vec2 q=p+g*D;g=vec2(0.);H=vec3(0.);for(int i=0;i<8;i++){float f=float(i),a=f*2.4+.7*sin(f*1.7),w=1.9+f*1.25,A=.075/pow(w,1.35)*exp(-w*w*fp*fp*.2);vec2 k=w*vec2(cos(a),sin(a));float s=dot(k,q)+uClock*sqrt(9.8*w)*.42+f*1.3,c=A*cos(s);s=A*sin(s);g+=c*k;H-=s*vec3(k.x*k.x,k.x*k.y,k.y*k.y);}}return 1./(abs((1.-D*H.x)*(1.-D*H.z)-D*D*H.y*H.y)+.10);}
+float caus(vec2 p,float d){return causF(p,d,0.);}
 #endif
 
 ${SEA}
@@ -74,7 +75,7 @@ float sunS=1.,skyS=1.,giK=0.;vec4 giV=vec4(0.);
 #ifdef USE_FOG
 {vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;/* what lies under water gets the light that reaches the surface above it */vec2 k=sunSky(vec3(wp.x,max(wp.y,wLevel(wp)),wp.z),wn);float far=smoothstep(uShC.z*.72,uShC.z*.95,distance(wp.xz,uShC.xy));skyS=mix(1.,k.y,uShC.w);sunS=mix(1.,k.x,far*uShC.w)*cloudShade(wp.xz);giV=giAt(wp,wn,fract(uGIc.z+52.98291*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),giK);giK*=uShC.w;/* no night is quite black: stars, moonlit haze, eyes wide open */giV.rgb+=uNight*vec3(.040,.054,.092)*(1.-inR);if(inR>.5){if(uIb.w<.5)sunS=0.;skyS=1.;}
 /* under water: the sun comes in steeper and in dancing lines; everything else comes from the bright water above, and a little from the pale bed below */
-{float dw=wLevel(wp)-wp.y;if(dw>.03&&inR<.5){float in_=smoothstep(.03,.35,dw),ds=distance(wp,cameraPosition),near=1.-smoothstep(45.,110.,ds);vec2 sl=uSun.xz/max(.35,sqrt(.77+uSun.y*uSun.y));if(near>0.&&uNight<.9&&sunS>.01)sunS*=mix(1.,mix(.62,caus(wp.xz+sl*dw,dw)*.92,exp(-dw*.055)),in_*near*(1.-uOver*.8));
+{float dw=wLevel(wp)-wp.y;if(dw>.03&&inR<.5){float in_=smoothstep(.03,.35,dw),ds=distance(wp,cameraPosition),near=1.-smoothstep(45.,110.,ds);vec2 sl=uSun.xz/max(.35,sqrt(.77+uSun.y*uSun.y));if(near>0.&&uNight<.9&&sunS>.01)sunS*=mix(1.,mix(.62,causF(wp.xz+sl*dw,dw,/* what is finer than a point of the picture melts together, instead of weaving a pattern */ds*ds*.0017/max(abs(cameraPosition.y-wp.y),ds*.08))*.92,exp(-dw*.055)),in_*near*(1.-uOver*.8));
 float dp=smoothstep(0.,9.,dw);vec3 S=uSunC*max(uSun.y,.05)*(1.-uOver*.3),A=uAmb*3.1,E=mix((S*.52+A*.5)*vec3(.46,.64,.62)*mix(1.,.6,dp),A*vec3(.85,1.,1.)+S*mix(.24,.55,dp)*vec3(.62,.95,1.),smoothstep(-1.,1.,wn.y))*mix(1.,.65,smoothstep(2.,24.,dw));giV.rgb=mix(mix(giV.rgb,E,1.-giK),E,in_);giK=max(giK,in_);skyS=mix(skyS,1.,in_);}}
 #ifdef INROOM
 if(uIa.w>0.)sunS=inSun(vL-vec3(uIb.z,0.,0.));

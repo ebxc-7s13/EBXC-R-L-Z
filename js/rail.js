@@ -15,7 +15,7 @@ const V = () => new THREE.Vector3(), t1 = V(), t2 = V(), t3 = V(), t4 = V(), M =
 const DEF = {
   bullet: { name: 'Halcyon Express', col: '#ffc247', glow: '#35d6ff', kind: 'bullet', vmax: 78, acc: 3.2, dwell: 20, L: 26, gap: .8, cars: 6, w: KIND.bullet.sec[KIND.bullet.d0][0], nose: 10.5, plat: 150, trains: 2,
     pts: [[1620, -690, 90, 47], [1620, 735, 130, 47], [2216, 735, 180, 43], [2216, -745, 180, 43], [1000, -745, 300, 62], [760, -650, 240, 72], [560, -660, 200, 66], [60, -690, 320, 60], [-430, -690, 300, 60], [-745, -420, 260, 64], [-765, 60, 320, 71], [-742, 480, 260, 65], [-480, 715, 260, 64], [60, 712, 320, 58], [620, 702, 300, 56], [1056, 650, 150, 47], [1056, -690, 90, 47]],
-    st: [['Halcyon Central', 1620, -60, 14.2], ['Sunset Beach', 2216, -60, -50], ['Stillwater', -150, -690, 26], ['Timberline', 160, 712, 26], ['Westgate', 1056, 70, 13]] },
+    st: [['Halcyon Central', 1620, -60, 14.2], ['Sunset Beach', 2216, -60, 44], ['Stillwater', -150, -690, 26], ['Timberline', 160, 712, 26], ['Westgate', 1056, 70, 13]] },
   metro: { name: 'Skyline metro', col: '#ff4f8b', glow: '#ff4f8b', kind: 'metro', vmax: 24, acc: 1.5, dwell: 14, L: 17.4, gap: .7, cars: 4, w: KIND.metro.sec[KIND.metro.d0][0], nose: 1.7, plat: 66, trains: 3,
     pts: [[1297, -300, 42, 54], [1690, -300, 42, 54], [1690, 300, 42, 54], [1297, 300, 42, 54]],
     st: [['Koi Plaza', 1690, 62, 17], ['Cinder Street', 1422, 300, 15], ['Lantern Market', 1297, -180, 16]] },

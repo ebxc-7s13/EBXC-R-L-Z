@@ -23,7 +23,9 @@ From the driver's seat you should read the road surface and see the structure be
 | Lines of light under water | The surface is a sum of eight waves. For every spot on the sand the point is found where its ray came in, and how closely the rays are pressed together there is the brightness. |
 | The sky from under water | Rays are bent as water bends them. Steeper than 49 degrees one sees the sky, beyond that the surface is a mirror. |
 | Lamps in the rain | Seven looks along the line of sight through the cone under each lamp. The falling drops are what lights up. |
-| The camera | A light meter follows brightness as an eye does, quickly into light and slowly into the dark. |
+| The camera | A light meter follows brightness as an eye does, quickly into light and slowly into the dark. White balance looks only at what is nearly grey, and moves only between candle light and blue shade, so a turquoise sea does not turn the sand pink. |
+| Clouds | Their shapes and their light are worked out in the background. From close by every curl gets a bright side towards the sun and a shaded one lit by blue sky, and no cloud is brighter than paper in the sun. |
+| The path of the sun on the sea | Waves that can be seen bend the light one by one. Waves too small to be seen make the path wider and softer the further away it is. |
 
 ## Daily calendar
 

@@ -123,26 +123,28 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | ![Cars at the kerb, late in the afternoon](docs/car.jpg) | ![The fountain in the city park](docs/park.jpg) |
 | ![A city bus on its way through a wet night](docs/bus.jpg) | ![A station of the Halcyon Express, with cells on its roofs](docs/station.jpg) |
 | ![Houses over the lagoon of Long Cay](docs/cay.jpg) | ![Kalani, the green volcano](docs/kalani.jpg) |
-| ![Halcyon Beach, with Kalani on the horizon](docs/beach.jpg) | ![Riding a tiger](docs/tiger.jpg) |
+| ![Halcyon Beach, with Kalani on the horizon](docs/beach.jpg) | ![The bay and the pier with its wheel](docs/pier.jpg) |
+| ![The last sun of the day on Orchard Avenue](docs/dusk.jpg) | ![Evening in the woods](docs/woods.jpg) |
+| ![Riding a tiger](docs/tiger.jpg) | ![The house film at the Meridian](docs/cinema.jpg) |
 | ![Frost Hollow under northern lights](docs/frost.jpg) | ![The Monkey Temple in the jungle](docs/temple.jpg) |
 | ![Sunset over the sea](docs/sunset.jpg) | ![Orchard Avenue in the afternoon](docs/city-day.jpg) |
-| ![The house film at the Meridian](docs/cinema.jpg) | ![A match at Halcyon Stadium](docs/stadium.jpg) |
-| ![Yards and roofs on Neon Row](docs/yards.jpg) | ![Orchard Avenue on a wet night](docs/city-night.jpg) |
-| ![Snowbell Monastery in the snow](docs/monastery.jpg) | ![The way up through the snow](docs/snow-stairs.jpg) |
-| ![Galloping across the meadow](docs/horse.jpg) | ![Sundown Stables](docs/stables.jpg) |
-| ![The great hall](docs/hall.jpg) | ![Inside the Halcyon Express](docs/train-inside.jpg) |
-| ![Wolf, lion, tiger, bear, horse, deer, elephant, gorilla and zebra](docs/animals.jpg) | ![In the forest beside the park road](docs/forest.jpg) |
-| ![On the summit of Cloudcomb, with the lake and the city far below](docs/summit.jpg) | ![Climbing a rock face](docs/climb.jpg) |
-| ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) | ![The dolphin fountain beside the lake](docs/promenade.jpg) |
-| ![Elephants with their young at a pond](docs/herd.jpg) | ![Elk, bison and horses in the park](docs/attack.jpg) |
-| ![Diving in Mirror Lake](docs/dive.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
-| ![A speedboat on the lake](docs/speedboat.jpg) | ![Zebras and gazelles in the savanna](docs/wildlife.jpg) |
-| ![Painted Springs](docs/springs.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
-| ![The bullet train above the park](docs/train-outside.jpg) | ![A coffee house in the Old Town](docs/street.jpg) |
-| ![Treetop Village at night](docs/treetop.jpg) | ![The gate of Mirror Lake World](docs/lake-gate.jpg) |
-| ![The map of the park, the mountains and the city](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
-| ![The manual](docs/manual.jpg) | ![A bullpup rifle on a crossing](docs/guns.jpg) |
-| ![The Hangar with ten vehicles](docs/hangar.jpg) | ![The public library, with the morning sun on the floor](docs/shop.jpg) |
+| ![A match at Halcyon Stadium](docs/stadium.jpg) | ![Yards and roofs on Neon Row](docs/yards.jpg) |
+| ![Orchard Avenue on a wet night](docs/city-night.jpg) | ![Snowbell Monastery on its summit](docs/monastery.jpg) |
+| ![The way up through the snow](docs/snow-stairs.jpg) | ![Galloping across the meadow](docs/horse.jpg) |
+| ![Sundown Stables](docs/stables.jpg) | ![The great hall](docs/hall.jpg) |
+| ![Inside the Halcyon Express](docs/train-inside.jpg) | ![Wolf, lion, tiger, bear, horse, deer, elephant, gorilla and zebra](docs/animals.jpg) |
+| ![In the forest beside the park road](docs/forest.jpg) | ![On the summit of Cloudcomb, with the lake and the city far below](docs/summit.jpg) |
+| ![Climbing a rock face](docs/climb.jpg) | ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) |
+| ![The dolphin fountain beside the lake](docs/promenade.jpg) | ![Elephants with their young at a pond](docs/herd.jpg) |
+| ![Elk, bison and horses in the park](docs/attack.jpg) | ![Diving in Mirror Lake](docs/dive.jpg) |
+| ![Inside the glass dome on the lake bed](docs/dome.jpg) | ![A speedboat on the lake](docs/speedboat.jpg) |
+| ![Zebras and gazelles in the savanna](docs/wildlife.jpg) | ![Painted Springs](docs/springs.jpg) |
+| ![Sunny Meadow](docs/meadow.jpg) | ![The bullet train above the park](docs/train-outside.jpg) |
+| ![A coffee house in the Old Town](docs/street.jpg) | ![Treetop Village at night](docs/treetop.jpg) |
+| ![The gate of Mirror Lake World](docs/lake-gate.jpg) | ![The map of the park, the mountains and the city](docs/map.jpg) |
+| ![The map of the city](docs/map-city.jpg) | ![The manual](docs/manual.jpg) |
+| ![A bullpup rifle on a crossing](docs/guns.jpg) | ![The Hangar with ten vehicles](docs/hangar.jpg) |
+| ![The public library, with the morning sun on the floor](docs/shop.jpg) |  |
 
 ![On a phone, sideways and upright](docs/phone.jpg)
 
