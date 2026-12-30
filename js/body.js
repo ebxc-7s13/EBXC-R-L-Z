@@ -162,7 +162,7 @@ export class Body {
   // Point the toes by k
   foot(s, k) { b.set(1, 0, 0); this.turn(ID[(s > 0 ? 'L' : 'R') + '_Foot'], b, k); }
   // Send the pose to the crowd renderer
-  write() { this.pp.write(this.pp.dyn, (this.row - 1) * NB * 12, this.p.A, this.P, this.R); this.pp.dirty = true; }
+  write() { this.pp.write(this.pp.dyn, (this.row - 1) * NB * 12, this.p.A, this.P, this.R); this.pp.fresh.add(this.row - 1); }
   // A point given relative to the body, in the world
   world(v, o) { const p = this.p; return o.copy(v).multiplyScalar(p.s).applyAxisAngle(Y, p.yaw).add(c.set(p.x, p.y, p.z)); }
   turnWorld(o, r) { return o.setFromAxisAngle(Y, this.p.yaw).multiply(r); }

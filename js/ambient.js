@@ -2,25 +2,26 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, rng, smooth } from './lib.js';
 import { ENV, CY } from './env.js';
+import { weather } from './calendar.js';
 import { merge, cyl, box, kitMaterial } from './kits.js';
 const R = (a, b) => a + Math.random() * (b - a), raw = o => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...o, uniforms: { ...ENV, ...(o.uniforms || {}) } }); m.onBeforeCompile = () => { }; return m; }, add = (scene, o, ord = 9) => { o.frustumCulled = false; o.renderOrder = ord; scene.add(o); return o; };
-// ---- weather: drifts between moods, or stays where the player put it
-const MOOD = { clear: { over: .04, mist: 0, rain: 0, w: 5, n: 'Clear skies' }, fair: { over: .34, mist: 0, rain: 0, w: 4, n: 'Scattered cloud' }, cloudy: { over: .75, mist: .1, rain: 0, w: 2, n: 'Overcast' }, mist: { over: .42, mist: 1, rain: 0, w: 2, n: 'Mist' }, rain: { over: .86, mist: .22, rain: .75, w: 2.4, n: 'Rain' }, storm: { over: 1, mist: .3, rain: 1, w: 1.8, n: 'Thunderstorm' } };
+// ---- weather: what the calendar has for this hour of this day (calendar.js), reached slowly, so nothing in the sky ever jumps
 export class Weather {
   constructor(scene, snd) {
-    this.snd = snd; this.over = .04; this.mist = 0; this.rain = 0; this.wet = 0; this.mood = 'clear'; this.t = R(50, 90); this.flash = 0; this.next = 4; this.bt = 0; const n = 46, p = new Float32Array(n * 2 * 3), ix = []; for (let i = 0; i < n - 1; i++) if (i !== 29) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); const g = this.g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(ix); this.n = n;
+    this.snd = snd; this.W = weather(0, 16.2); this.T = {}; this.over = this.W.over; this.mist = this.W.mist; this.rain = 0; this.wet = 0; this.flash = 0; this.next = 4; this.bt = 0; this.bow = 0; const n = 46, p = new Float32Array(n * 2 * 3), ix = []; for (let i = 0; i < n - 1; i++) if (i !== 29) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); const g = this.g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(ix); this.n = n;
     this.bolt = add(scene, new THREE.Mesh(g, raw({ side: 2, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;void main(){gl_FragColor=vec4(vec3(9.,10.,16.)*k,1.);}' }))); this.bolt.visible = false;
   }
-  go(m, now) { this.mood = m; this.t = R(75, 170); if (now) { const M = MOOD[m]; this.over = M.over; this.mist = M.mist; this.rain = M.rain; this.wet = M.rain; } }
+  /* at once, for a new hour or a new day */ snap(day, hour, mode) { const W = weather(day, hour, mode, this.W); this.over = W.over; this.mist = W.mist; this.rain = W.rain; this.wet = W.rain > .05 ? 1 : 0; ENV.uPud.value = this.wet; ENV.uOver.value = this.over; }
   strike(cam, fwd) { // a forked ribbon somewhere ahead
     const a = Math.atan2(fwd.x, fwd.z) + R(-.75, .75), d = this.d = R(300, 900), x0 = cam.x + Math.sin(a) * d, z0 = cam.z + Math.cos(a) * d, H = 360, p = this.g.attributes.position, sx = Math.cos(a), sz = -Math.sin(a); let o = 0, y = 0; const put = (i, y, o, w) => { const x = x0 + sx * o, z = z0 + sz * o; p.setXYZ(i * 2, x - sx * w, y, z - sz * w); p.setXYZ(i * 2 + 1, x + sx * w, y, z + sz * w); }; const X = []; for (let i = 0; i < 30; i++) { o += R(-15, 15); X.push(o); put(i, CY + H * (1 - i / 29) - 4, o, d * .0022 * (1 - i / 60)); } o = X[11]; const s = Math.random() < .5 ? -1 : 1; for (let i = 30; i < this.n; i++) { o += s * R(2, 17); put(i, CY + H * (1 - (11 + (i - 30) * .8) / 29), o, d * .0012 * (1 - (i - 30) / 18)); } p.needsUpdate = true; this.bt = .34; this.snd.thunder?.(d);
   }
-  update(dt, mode, cam, fwd, live) {
-    if (mode === 'auto') { if (live) this.t -= dt; if (this.t < 0) { const L = Object.entries(MOOD).filter(([k]) => k !== this.mood && !(k === 'storm' && this.over < .5) && !(k === 'clear' && this.rain > .5)); let r = Math.random() * L.reduce((s, l) => s + l[1].w, 0); for (const [k, m] of L) if ((r -= m.w) < 0) { this.go(k); break; } } } else { const m = mode === 'on' ? (this.mood === 'storm' ? 'storm' : 'rain') : 'clear'; if (this.mood !== m) this.go(m); if (mode === 'on' && live && (this.t -= dt) < 0) this.go(this.mood === 'storm' ? 'rain' : 'storm'); }
-    const M = MOOD[this.mood], k = .16; this.over = damp(this.over, M.over, k * 1.3, dt); this.mist = damp(this.mist, M.mist, k, dt); this.rain = damp(this.rain, this.over > .6 || !M.rain ? M.rain : 0, k * 1.6, dt); if (this.rain < .01 && !(this.over > .6 && M.rain)) this.rain = 0; this.wet = damp(this.wet, this.rain > .05 ? 1 : 0, this.rain > .05 ? .22 : .025, dt); ENV.uPud.value = this.wet; ENV.uOver.value = this.over;
-    if (this.mood === 'storm' && this.rain > .6 && live) { this.next -= dt; if (this.next < 0) { this.next = R(4, 15); this.strike(cam, fwd); } } if (this.bt > 0) { this.bt -= dt; const f = Math.max(0, this.bt / .34), b = f * (Math.sin(this.bt * 90) > -.3 ? 1 : .25); this.flash = b * clamp(1.3 - this.d / 1100) * lerp(.7, 2.2, ENV.uNight.value); this.bolt.visible = true; this.bolt.material.uniforms.k.value = b; } else { this.flash = 0; this.bolt.visible = false; }
+  update(dt, mode, cam, fwd, live, day, hour, speed) {
+    const T = weather(day, hour, mode, this.T), W = this.W, k = 1 - Math.exp(-dt * (speed > .5 ? 3 : .11)); for (const q in T) if (typeof T[q] === 'number' && q !== 'size') W[q] += (T[q] - W[q]) * k; W.size = T.size; W.kind = T.kind; W.name = T.name; W.dusk = W.dusk.map((v, i) => i < 3 ? v.map((x, c) => x + (T.dusk[i][c] - x) * k) : v + (T.dusk[3] - v) * k);
+    this.over = W.over; this.mist = W.mist; this.rain = this.over > .55 || T.rain < .02 ? W.rain : Math.min(this.rain, W.rain); if (this.rain < .012) this.rain = 0; this.wet = damp(this.wet, this.rain > .05 ? 1 : 0, this.rain > .05 ? .22 : .022, dt); ENV.uPud.value = this.wet; ENV.uOver.value = this.over;
+    /* sun and wet air together */ this.bow = damp(this.bow, T.bow * smooth(.16, .4, this.wet) * smooth(.62, .30, this.over) * (this.rain > .12 ? .4 : 1), .2, dt);
+    if (T.bolt > .45 && this.rain > .5 && live) { this.next -= dt; if (this.next < 0) { this.next = R(4, 15); this.strike(cam, fwd); } } if (this.bt > 0) { this.bt -= dt; const f = Math.max(0, this.bt / .34), b = f * (Math.sin(this.bt * 90) > -.3 ? 1 : .25); this.flash = b * clamp(1.3 - this.d / 1100) * lerp(.7, 2.2, ENV.uNight.value); this.bolt.visible = true; this.bolt.material.uniforms.k.value = b; } else { this.flash = 0; this.bolt.visible = false; }
   }
-  get name() { return MOOD[this.mood].n; }
+  get name() { return this.W.name; } get mood() { return this.W.kind; }
 }
 export class Ambient {
   constructor(scene, world, q, snd) {

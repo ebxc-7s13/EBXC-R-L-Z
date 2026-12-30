@@ -1,55 +1,62 @@
-// The sky. Clear air is worked out from physics (build/air.py), clouds come from photographs of real skies (Poly Haven, CC0; build/clouds.py).
+// The sky: one dome, drawn as one piece in every frame. Clear air is worked out from physics (build/air.py), low clouds come from clouds.js,
+// high clouds, moon, stars, halo and rainbow are added here. The weather of the day comes from calendar.js.
 import * as THREE from 'three';
-import { get, bin, A, lerp, clamp, smooth, GLSL_NOISE } from './lib.js';
+import { get, bin, lerp, clamp, smooth, GLSL_NOISE } from './lib.js';
+import { CLOUD } from './clouds.js';
 const DEG = 180 / Math.PI;
-const photo = async (u, mip = true) => { const r = await fetch(A + u), b = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(b); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mip; t.needsUpdate = true; t.onUpdate = () => { b.close?.(); t.onUpdate = null; }; return t; };
 export async function loadSky() {
-  const [j, b, day, low, grey] = await Promise.all([get('air.json', 'json'), bin('air.txt'), photo('sky_day.webp'), photo('sky_low.webp'), photo('sky_grey.webp')]), [ns, nu, na] = j.n, t = new THREE.Data3DTexture(new Uint16Array(b), na, nu, ns); t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true;
-  return { j, air: t, day, low, grey };
+  const [j, b] = await Promise.all([get('air.json', 'json'), bin('air.txt')]), [ns, nu, na] = j.n, t = new THREE.Data3DTexture(new Uint16Array(b), na, nu, ns); t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true;
+  return { j, air: t };
 }
 // Light for a height of the sun: e = sine of its height. sun: straight from the sun, amb: from the whole sky, hz and hs: the air low down, away from the sun and towards it
 export function light(j, e, o = {}) {
   const n = j.tab.length, h = Math.asin(clamp(e, -1, 1)) * DEG, k = clamp(Math.pow(clamp((h - j.a) / j.b), 1 / j.p), 0, 1) * (n - 1), i = Math.min(n - 2, Math.floor(k)), f = k - i, a = j.tab[i], b = j.tab[i + 1]; for (const q of ['sun', 'amb', 'hz', 'hs']) { const v = o[q] ??= [0, 0, 0]; for (let c = 0; c < 3; c++) v[c] = lerp(a[q][c], b[q][c], f); } o.k = (k + .5) / n; return o;
 }
 /* the sky is a little brighter than the sums say: real air holds more dust than the model. After sunset the eye opens up. */
-export const lift = e => 1.45 * lerp(5.5, 1, smooth(-.10, .10, e)) * smooth(-.24, -.06, e);
-export const SKY = `varying vec3 p;uniform float envp,uKs,uGain,uDrift;uniform vec3 uTrue,uMoon,uSunT,uSunN,uSkyA,uGr;uniform highp sampler3D tAir;uniform sampler2D tDay,tLow,tGrey;${GLSL_NOISE}
-#define PI 3.14159265
+export const lift = e => 1.45 * lerp(2.5, 1, smooth(-.10, .10, e)) * smooth(-.26, -.07, e);
+/* Sunlight as it reaches a cloud h kilometers up. From there one looks over the edge of the world, so the sun sets later, and its last light is the reddest */
+export function sunAt(j, e, h, o) { const a = Math.asin(clamp(e, -1, 1)) * DEG + 1.5 * Math.sqrt(h) + .25; const l = light(j, Math.sin(a / DEG), o); return l.sun; }
+export const SKY = `varying vec3 p;uniform float uKs,uGain,uMix,uPh,uBow,uFl,uDkK;uniform vec3 uTrue,uMoon,uSunN,uGr,uS0,uS1,uS2,uS3,uE0,uE1,uD0,uD1,uD2,uDz;uniform vec4 uWA,uWB,uWH,uHi,uLy;uniform highp sampler3D tAir;uniform sampler2D tA,tB,tHi;${GLSL_NOISE}${CLOUD}
 float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-vec2 dome(float az,float up){return vec2(az/(2.*PI)+.5,clamp((PI*.5-up)/PI*1024./516.,.001,.999));}
-vec3 photo(sampler2D t,vec2 q,float l){vec3 v=textureLod(t,q,l).rgb;v=min(v*v,vec3(.965));return v/(1.-v)/.7;}
-void main(){vec3 d=normalize(p),L=uTrue;float mu=dot(d,L),mp=max(mu,0.),y=max(d.y,0.),e=L.y,day=smoothstep(-.14,.16,e),up=asin(clamp(d.y,-1.,1.)),az=atan(d.z,d.x),sa=atan(L.z,L.x),da=abs(mod(az-sa+PI,2.*PI)-PI),lod=envp>.5?4.:0.;
-/* clear air */ vec4 a=texture(tAir,vec3((da/PI*19.+.5)/20.,(sqrt(max(up,0.)/(PI*.5))*39.+.5)/40.,uKs));float g=.78,hg=(1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*mu,1.5));vec3 c=(a.rgb+a.a*hg*uSunN)*uGain;{ /* light that was scattered many times is whiter than the sums for once */ float Y=dot(c,vec3(.2126,.7152,.0722));c=mix(c,vec3(Y)*vec3(.94,1.,1.08),.16*day)*(1.+.14*day);}
+/* a look into one of the two cloud pictures, after the wind has carried it on */ vec4 low(sampler2D t,vec2 P,float H){float r=length(P);return textureLod(t,toMap(normalize(vec3(P.x,H-r*r/(2.*CRE),P.y))),0.);}
+void main(){vec3 d=normalize(p),L=uTrue;float mu=dot(d,L),mp=max(mu,0.),y=max(d.y,0.),e=L.y,day=smoothstep(-.14,.16,e),up=asin(clamp(d.y,-1.,1.)),az=atan(d.z,d.x),sa=atan(L.z,L.x),da=abs(mod(az-sa+PI,2.*PI)-PI);
+/* clear air */ vec4 a=texture(tAir,vec3((da/PI*19.+.5)/20.,(sqrt(max(up,0.)/(PI*.5))*39.+.5)/40.,uKs));vec3 c=(a.rgb+a.a*hg(mu,.78)/(4.*PI)*uSunN)*uGain;{ /* light that was scattered many times is whiter than the sums for once */ float Y=dot(c,vec3(.2126,.7152,.0722));c=mix(c,vec3(Y)*vec3(.93,1.,1.10),.20*day)*(1.+.62*day);}
 c+=mix(vec3(.012,.018,.042),vec3(.004,.007,.020),pow(y,.52))*(1.-day);
-float cg=smoothstep(.2,1.,dot(normalize(vec3(d.x,0.,d.z)+1e-4),vec3(1.,0.,0.))*.5+.5)*exp(-y*5.);
-/* clouds of a summer day, lit by this sun and this sky */ vec2 dq=dome(az+uDrift,up);
-float shear=sin(az*4.+uDrift*48.+up*3.)*.0025;
-dq.y+=shear*smoothstep(.03,.38,y)*(1.-smoothstep(.85,1.,y));vec4 k=vec4(textureLod(tDay,dq,lod).rgb,0.);if(envp<.5){ /* clouds are mist: their rims dissolve */ vec2 w=textureLod(tDay,dq,2.4).rg;k.g=mix(k.g,w.y,.27);k.r=mix(k.r,w.x,.14);
-  vec3 advect=vec3(d.x*21.+uDrift*49.,d.y*26.,d.z*21.-uDrift*29.);
-  float curl=n3(advect)-.5;
-  float puff=n3(advect*2.8+curl*.8)-.5;
-  float edge=smoothstep(.05,.34,y)*(1.-smoothstep(.7,1.,y));
-  k.g=clamp(k.g+edge*(curl*.16+puff*.076),0.,1.);
-  vec2 sunward=vec2(sin(sa-az),-L.y+y)*.004;
-  float across=textureLod(tDay,dq+sunward,1.).g;
-  k.r=clamp(k.r+edge*((k.g-across)*.16+puff*.046),0.,1.);}float th=mix(.34,-.35,smoothstep(.02,.45,uOver)),cov=smoothstep(th,1.+min(th,0.)*.9,k.g)*smoothstep(-.005,.035,d.y),lit=k.r*1.6;
-vec3 cd=uSunT*(.46*lit*sqrt(lit)*(1.-.75*uOver)+.02)*smoothstep(-.03,.12,e)*(1.+1.2*pow(mp,8.)*(1.-uOver))+uSkyA*uGain*(.16+.20*lit),cn=vec3(.010,.013,.022)*(.4+lit*1.1)+vec3(.05,.03,.06)*cg*lit;vec3 cl=mix(cn,cd,smoothstep(-.10,.02,e));
-/* a photographed evening takes over while the sun is low; its glow always sits where the sun is */ float w=smoothstep(.27,.09,e)*smoothstep(-.17,-.05,e)*(1.-smoothstep(.2,.6,uOver));
-float rim=4.*cov*(1.-cov)*day*(1.-uOver);
-float halo=pow(mp,18.)*.75+pow(mp,95.)*1.25;
-cl+=rim*halo*uSunT*.39;
-cl*=mix(vec3(.84,.89,.97),vec3(1.04,1.02,1.),smoothstep(.18,1.14,lit));
-float cirrus=smoothstep(.53,.79,n3(vec3(d.x*5.+uDrift*21.,d.y*37.,d.z*8.)));
-c=mix(c,uHz*1.12,.105*cirrus*smoothstep(.08,.39,y)*day*(1.-uOver));
-cl*=mix(.88,1.06,smoothstep(.05,.8,lit));
-float veil=exp(-y*7.)*day*(1.-uOver)*smoothstep(0.,.04,y);
-c=mix(c,cl,cov*(1.-w));
-c=mix(c,uHz+uSunT*.038*pow(mp,6.),veil*.16);if(w>0.){vec3 v=photo(tLow,dome(mod(az-sa+PI,2.*PI)-PI,up),lod);v*=mix(vec3(1.),vec3(.62,.44,.60),smoothstep(.02,-.10,e))*mix(.055,.30,smoothstep(-.12,.10,e));{ /* the colours of the last light: fire at the edge of the sea, then rose, then violet overhead */ float g0=smoothstep(.21,.05,e)*smoothstep(-.17,-.04,e),lum=dot(v,vec3(.3,.55,.15));vec3 G=mix(vec3(1.62,.80,.38),vec3(1.24,.74,.74),smoothstep(.0,.24,y));G=mix(G,vec3(.80,.74,1.12),smoothstep(.20,.80,y));G=mix(G,vec3(1.75,.88,.36),pow(mp,5.)*.65);v=mix(v,lum*G*1.05,g0*.62)*mix(vec3(1.),G,g0*.42);v*=1.-.74*smoothstep(.045,-.02,e)*exp(-y*5.);v*=mix(vec3(1.),vec3(1.12,.86,.62),smoothstep(.05,-.02,e)*exp(-y*8.));}c=mix(c,v+c*.10,w);}
-/* and a grey one when it rains */ float gr=smoothstep(.30,.85,uOver);if(gr>0.){vec3 v=photo(tGrey,dome(az+uDrift*2.,up),lod);v=mix(vec3(dot(v,vec3(.33))),v,.5)*mix(vec3(.011,.014,.022)+vec3(.05,.03,.06)*cg,vec3(.40,.43,.47)*mix(.55,1.,smoothstep(0.,.4,e)),smoothstep(-.12,.10,e));c=mix(c,v,gr);cov=max(cov,gr);}
-c+=vec3(.10,.055,.13)*cg*(1.-day)*(1.-gr*.5);
-if(day<.9&&d.y>0.){vec3 g=d*190.;vec3 i=floor(g);float h=h31(i);if(h>.9915){vec3 o=fract(g)-.5;float s=smoothstep(.34,.0,length(o));c+=vec3(.8+.4*fract(h*77.),.9,1.1)*s*(h-.9915)*170.*(1.-day)*(1.-cov)*(1.-w)*smoothstep(0.,.2,d.y);}
-float mm=dot(d,uMoon);c+=(smoothstep(.99982,.99990,mm)*vec3(2.4,2.5,2.7)*(.7+.3*n3(d*300.))+pow(max(mm,0.),700.)*vec3(.10,.12,.17)+pow(max(mm,0.),24.)*vec3(.012,.015,.026))*(1.-day)*(1.-cov*.8);}
-if(envp<.5){float so=(1.-gr)*(1.-uOver*.6),cc=1.-cov;c+=uSunT*(vec3(22.)*smoothstep(.99994,.99998,mu)*(.06+.94*cc*cc)+(.62*pow(mp,2600.)+.085*pow(mp,300.)+.022*pow(mp,60.))*(.35+.65*cc))*smoothstep(-.02,.02,e)*so;}else c+=uSunT*4.6*pow(mp,900.)*smoothstep(-.02,.03,e)*(1.-uOver);
-{float s=max(dot(d,uSun),0.);vec3 hz=mix(uHz,uHg,(.18+.82*pow(s,5.))*(1.-uNight*.7));c=mix(c,hz,clamp(uMist*1.25,0.,1.)*exp(-max(d.y,0.)*3.6));}if(d.y<0.)c=mix(c,envp>.5?uGr:uHz,smoothstep(0.,-.06,d.y));
-if(envp>.5){float a=atan(d.z,d.x);float t=.05+.13*n3(vec3(a*9.,1.,2.))+.07*n3(vec3(a*40.,5.,2.));c=mix(uGr*vec3(.42,.52,.40)*(.6+1.2*pow(mp,2.)),c,smoothstep(t-.012,t+.012,d.y));}
-gl_FragColor=vec4(min(c,vec3(90.)),1.);}`;
+/* the evening: fire at the edge of the sea, then the colour of the day, then violet overhead; opposite the sun the shadow of the earth climbs, with a rosy belt above it */ float w=uDkK*smoothstep(.30,.07,e)*smoothstep(-.20,-.06,e);
+if(w>.004){float lum=dot(c,vec3(.30,.55,.15)),f=.5+.5*cos(da);vec3 G=mix(uD0,uD1,smoothstep(.0,.20,y));G=mix(G,uD2,smoothstep(.16,.75,y));float Gl=dot(G,vec3(.30,.55,.15));G/=max(Gl,.2);vec3 v=lum*G*mix(.92,1.12,f);float belt=smoothstep(.02,.13,y)*smoothstep(.42,.17,y)*smoothstep(.55,.05,f)*smoothstep(-.10,-.01,e);v=mix(v,lum*vec3(1.42,.86,1.0)*1.12,belt*.7);v*=mix(vec3(1.),vec3(.80,.90,1.18),smoothstep(.09,.0,y)*smoothstep(.45,.0,f)*smoothstep(.04,-.05,e)*.8);c=mix(c,v,w*mix(.42,1.,f*f)*mix(1.,.45,smoothstep(.22,.85,y)));c+=uD0*vec3(1.,.82,.72)*exp(-y*8.5)*pow(f,3.)*smoothstep(-.27,-.09,e)*smoothstep(.0,-.09,e)*.085;c+=uD2*vec3(.5,.62,1.)*exp(-y*2.2)*smoothstep(-.27,-.09,e)*smoothstep(.0,-.10,e)*.020;}
+{ /* when the sun has gone the glow must not blind: the brightest part gives way first */ float q=smoothstep(.13,-.03,e),l=dot(c,vec3(.30,.55,.15));c/=1.+l*q*2.6;}
+/* thin milk of ice before the sun, with its ring */ float over=uOver;{float v=uHi.z*(1.-.35*y);vec3 m=uS3*(.050+.030*hg(mu,.55))+uE1*.62;c=mix(c,m,v*.62);if(day>.2){float an=acos(clamp(mu,-1.,1.))*57.2958;float r=smoothstep(20.9,21.9,an)*smoothstep(26.,22.4,an);c+=uS3*vec3(1.05,1.,.94)*r*uHi.z*.050*(1.-smoothstep(.3,.8,over));}}
+float cv=0.; /* what stands before the stars */
+/* feathers of ice, nine kilometers up */ if(uHi.x>.004&&d.y>.004){float t=layer(d.y,9.);vec2 P=d.xz*t+uWH.xy;vec4 h=texture2D(tHi,P/41.);float f=texture2D(tHi,P.yx/13.7+.31).r;float q=h.r*(.72+.62*f)*mix(1.,h.b*1.7,.55),A=smoothstep(.10,1.05-.35*uHi.x,q)*uHi.x*smoothstep(.004,.06,d.y);A=1.-exp(-A*2.5);float S=.34+.26*hg(mu,.62)+.34*(1.-A);vec3 k=uS3*S*.34+uE1*(.40+.2*A);k=mix(k,c,1.-exp(-t/210.));c=mix(c,k,A*.78);cv=max(cv,A*.5);}
+/* rows of small banks, four kilometers up, brighter where they are thin and dark underneath */ if(uHi.y>.004&&d.y>.006){float t=layer(d.y,4.2);vec2 P=d.xz*t+uWH.zw;vec4 h=texture2D(tHi,P/15.);float g=texture2D(tHi,P/41.+.37).b,q=h.g*smoothstep(1.02-uHi.y*1.15,1.30-uHi.y*.75,g+.30);vec2 sd=normalize(L.xz+1e-4)*.0045;float t1=texture2D(tHi,P/15.+sd).g*q/max(h.g,.02);float A=1.-exp(-q*3.4);A*=smoothstep(.006,.07,d.y);float rel=clamp(.5+(q-t1)*1.7,0.,1.);float S=mix(.30,1.,exp(-q*1.5))*(.55+.75*rel)*(.62+.30*hg(mu,.50));vec3 k=uS2*S*.42+mix(uE0,uE1,.45)*(.62-.20*q);k=mix(k,c,1.-exp(-t/110.));c=mix(c,k,A);cv=max(cv,A);}
+/* the heaps and sheets near the ground */ float lt=0.;if(uLy.z>.004){float H=uLy.x+uLy.y*.30,t=layer(d.y,H);vec2 P=d.xz*t;vec4 A=low(tA,P+uWA.xy,H),B=low(tB,P+uWB.xy,H);float al=mix(A.a,B.a,uMix);if(al>.003){vec3 k=mix(A.rgb,B.rgb,uMix)/al;
+#ifndef ENVP
+/* seen from so close, their skin is made of curls */ vec2 Q=P+uWB.xy;vec3 g=vec3(Q.x,H,Q.y)*min(7.,42./max(t,.5));float n=n3(g*1.3)*.55+n3(g*3.1+7.)*.30+n3(g*7.3+3.)*.15-.5;al=clamp(al+n*al*(1.-al)*2.6,0.,1.);al=smoothstep(.02,.97,al);k.r=clamp(k.r+n*.10*(1.-al*.4),0.,1.);
+#endif
+float S=k.r*k.r*4.;vec3 C=uS1*S*.34+mix(uE0,uE1,smoothstep(.0,.55,k.b))*k.g*.92+uFl*vec3(.75,.85,1.25)*(.5+S);C=mix(C,c,(1.-exp(-t/uLy.w))*.92);al*=smoothstep(-.012,.004,d.y);c=mix(c,C,al);cv=max(cv,al);lt=al;}}
+{ /* lamps of the city on the clouds and in the air */ float cg=smoothstep(.2,1.,dot(normalize(vec3(d.x,0.,d.z)+1e-4),vec3(1.,0.,0.))*.5+.5)*exp(-y*5.);c+=vec3(.10,.060,.11)*cg*(1.-day)*(.55+.9*lt);}
+#ifndef ENVP
+if(e<-.03&&d.y>0.){float nt=smoothstep(-.05,-.15,e);vec3 g=d*210.;vec3 i=floor(g);float h=h31(i);if(h>.9885){vec3 o=fract(g)-.5;float q=(h-.9885)/.0115,s=smoothstep(.30+.12*q*q,.0,length(o)),tw=.82+.18*sin(uClock*(2.+h*900.-floor(h*900.)*1.)+h*4e4);vec3 tint=mix(vec3(1.,.82,.66),vec3(.78,.88,1.15),fract(h*977.));c+=tint*s*q*q*q*2.6*tw*nt*nt*(1.-cv)*smoothstep(0.,.22,d.y);}
+/* the milky way */ {vec3 ax=normalize(vec3(.42,.36,.83));float b=dot(d,ax),r=exp(-b*b*22.),n=n3(d*7.+2.)*.6+n3(d*17.)*.4,k=n3(d*11.+9.);c+=vec3(.022,.024,.036)*r*smoothstep(.22,.85,n)*(1.-.75*smoothstep(.45,.75,k)*exp(-b*b*160.))*nt*nt*nt*(1.-cv)*smoothstep(.02,.3,d.y);}
+/* the moon, lit from where the sun stands under the horizon */ vec3 mx=normalize(cross(vec3(0.,1.,0.),uMoon)),my=cross(uMoon,mx);vec2 q=vec2(dot(d,mx),dot(d,my))/.0155;float r2=dot(q,q),mm=dot(d,uMoon);if(mm>.9&&r2<1.){vec3 n=vec3(q,sqrt(1.-r2));float an=uPh*2.*PI,lit=dot(n,vec3(sin(an),.10,-cos(an))),sea=n3(vec3(q*2.3+5.,1.))*.6+n3(vec3(q*5.+1.,3.))*.4;c=mix(c,vec3(2.3,2.35,2.45)*(.55+.45*smoothstep(.36,.62,sea))*smoothstep(-.03,.16,lit)+vec3(.012,.016,.028),smoothstep(1.,.93,r2)*nt*(1.-cv*.96));}
+float mk=.12+.88*(.5-.5*cos(uPh*2.*PI));c+=(pow(max(mm,0.),700.)*vec3(.10,.12,.17)+pow(max(mm,0.),24.)*vec3(.012,.015,.026))*nt*(1.-cv*.55)*mk;}
+/* the disc of the sun and its glow: clouds dim it, thin ones light up around it */ {float cc=1.-cv,so=(1.-smoothstep(.55,.95,over)),q=smoothstep(-.03,.012,e)*so;c+=uS0*(vec3(26.)*smoothstep(.999925,.999965,mu)*cc*cc+(.60*pow(mp,2600.)+.080*pow(mp,300.)+.020*pow(mp,60.))*(.22+.78*cc))*q;}
+/* a rainbow stands opposite the sun when it shines into the rain */ if(uBow>.01&&e>0.){float an=acos(clamp(-mu,-1.,1.))*57.2958,t=(an-40.4)/1.9,u2=(52.8-an)/3.;vec3 b=t<0.||t>1.?vec3(0.):clamp(vec3(1.4-abs(t-.92)*3.4,1.25-abs(t-.52)*3.6,1.35-abs(t-.12)*3.4),0.,1.);vec3 b2=u2<0.||u2>1.?vec3(0.):clamp(vec3(1.4-abs(u2-.92)*3.4,1.25-abs(u2-.52)*3.6,1.35-abs(u2-.12)*3.4),0.,1.)*.28;c+=(b+b2+smoothstep(40.6,30.,an)*.10)*uS1*.030*uBow*smoothstep(-.03,.05,d.y);}
+#else
+c+=uS0*4.6*pow(mp,900.)*smoothstep(-.02,.03,e)*(1.-over);
+#endif
+{float s=max(dot(d,uSun),0.);vec3 hz=mix(uHz,uHg,(.18+.82*pow(s,5.))*(1.-uNight*.7));float f=clamp(uMist*1.25,0.,1.)*exp(-y*3.6);f=max(f,exp(-y*26.)*.34*smoothstep(-.02,.03,d.y+.02));c=mix(c,hz,f);if(d.y<0.)c=mix(c,
+#ifdef ENVP
+uGr
+#else
+hz
+#endif
+,smoothstep(0.,-.05,d.y));}
+#ifdef ENVP
+{float t=.05+.13*n3(vec3(az*9.,1.,2.))+.07*n3(vec3(az*40.,5.,2.));c=mix(uGr*vec3(.42,.52,.40)*(.6+1.2*pow(mp,2.)),c,smoothstep(t-.012,t+.012,d.y));}
+#endif
+
+#ifdef ENVP
+/* what lights the shade is not only blue sky but also walls, dust and everything else that throws light back */ c=mix(c,vec3(dot(c,vec3(.30,.55,.15)))*vec3(1.03,1.,.95),.44*day);
+#endif
+c=min(c,vec3(90.));if(any(isnan(c)))c=uHz;gl_FragColor=vec4(c,1.);}`;

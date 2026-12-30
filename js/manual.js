@@ -36,8 +36,14 @@ export const MANUAL = [
     ['Birds', 'Find Ibis Reach under Animals on the map. Look along the bank for cranes and ibises, over the water for teal, and above the trees for kites. Return at night for owls.'],
     ['Water animals', 'Look for crocodiles by the bank and fish, rays, sharks and turtles in Mirror Lake. You can aim while swimming.'],
     ['Snakes', 'Check the jungle floor for pythons and the shore for anacondas. The king cobra stands up and spreads its hood before it bites. Step back and it lets you go.'],
-    ['Scavengers', 'If you back away after a kill, you may see vultures or hyenas feed. Bones remain until you reset your run.'],
-    ['Daylight', 'A day lasts about an hour and a half, the sunset over the sea a quarter of an hour, and the night four minutes.']]],
+    ['Scavengers', 'If you back away after a kill, vultures, hyenas or foxes come to feed.'],
+    ['At the water', 'Early in the morning and before sunset the herds walk down to drink. Hunters know that too'],
+    ['Size', 'Every animal has its true size: an elephant bull is more than three meters tall, a moose looks down on you']]],
+  ['paw', 'Hunting and riding big cats', [
+    ['Take the meat', 'Step up to an animal you have shot. Your bag holds 60 pieces', 'E', 'touch'], ['Throw meat', 'To a wolf, tiger, lion, cheetah, panther or bear in front of you. The bag is also in the row of guns, so you can aim a throw', 'E near the animal', 'touch'], ['A friend', 'Whoever has eaten from your hand trusts you until the next evening, follows you and defends you'], ['Ride', 'A cheetah reaches 100 km/h. Shift runs faster, E attacks while you ride, F gets off', 'E', 'touch'], ['Call', 'Whistle, and your friends come', 'H', 'Quick wheel'], ['The dead', 'Whoever dies stays where he fell for three days. After that only the skeleton is left, and after sixteen days nothing'],
+    ['New life', 'Two days after a hunt new animals take the place of the dead ones, and the young grow up over the season']]],
+  ['wfair', 'Calendar, weather and sky', [
+    ['The date', 'The game starts on Saturday, 20 June. The date stands next to the clock'], ['Weather', 'Every day has its own sky, and it grows out of the day before: feathers of ice high up announce a front, the front brings rain, and the air behind it is clear'], ['Forecast', 'Six days ahead, on the big map', 'G', 'Tap the radar'], ['Clouds', 'Twelve kinds of sky, from a mackerel sky to a thunderstorm. Their shadows move over the land'], ['Sunsets', 'No two evenings are the same. Gold, pink, red or plain grey: it depends on the clouds of that day'], ['The moon', 'Goes through its phases in 29 days'], ['Daylight', 'A day lasts about an hour and a half, the sunset a quarter of an hour, and the night four minutes']]],
   ['train', 'Trains', [
     ['Metro', 'Runs through the towers of the city. Free', 'E at a lift', 'touch'], ['Bullet train', 'Around the whole map, with a guide. Free', 'E at a lift', 'touch'], ['Inside', 'Walk through all the cars while it runs, or take a seat', 'W A S D, E', 'Stick, touch'], ['Get out', 'At the next station, when the doors are open'], ['Guns', 'They work in here too. Passengers run to the next car', 'Shift + G', 'gun'], ['Outside view', 'See the train from the air', 'C', 'cam']]],
   ['garage', 'Buildings', [

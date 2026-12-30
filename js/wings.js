@@ -70,7 +70,7 @@ export class Wings {
         for(const b of f.L) if(b.st==='sit') {
           const dx=f.food.x-b.p.x,dz=f.food.z-b.p.z,d=Math.hypot(dx,dz);
           b.yaw=Math.atan2(dx,dz); b.t=1; b.goal=null; b.peck=d<.9;
-          if(b.peck) f.food.consumed+=dt*1.8;
+          if(b.peck) ;
           else { const m=Math.min(1,dt*1.3/d); b.p.x+=dx*m; b.p.z+=dz*m; }
         }
       }

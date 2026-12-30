@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { hideMaterial, furMaterial, HERD, COAT, FUR } from './hide.js';
 export class Herds {
-  constructor(scene, data, rows) {
-    this.nb = 22; /* the same for every pack of animals, so they can share one shader */ this.W = this.nb * 3 + 6; this.d = new Float32Array(this.W * 4 * rows); this.tex = new THREE.DataTexture(this.d, this.W, rows, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.k = {};
+  constructor(scene, data, rows, spare = 0) {
+    /* rows at the end keep the poses of the dead */ this.still = Array.from({ length: spare }, (_, i) => rows + i); rows += spare; this.nb = 22; /* the same for every pack of animals, so they can share one shader */ this.W = this.nb * 3 + 6; this.d = new Float32Array(this.W * 4 * rows); this.tex = new THREE.DataTexture(this.d, this.W, rows, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.k = {};
     for (const n in data) {
       const d = data[n], mat = hideMaterial(n === 'elephant' || n === 'rhino' || n === 'hippo' ? 'elephant' : 'fur', this.tex, this.nb, false, n), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
       dm.onBeforeCompile = s => { s.uniforms.aT = { value: this.tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HERD).replace('#include <begin_vertex>', 'mat4 pm=pose();vec3 transformed=(pm*vec4(position,1.)).xyz;'); }; dm.customProgramCacheKey = () => 'herdD';

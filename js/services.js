@@ -15,7 +15,7 @@ export class Services {
   staff() { const r = this.ins.now; return r?.people.find(p => ['sell', 'desk', 'work', 'cop', 'judge', 'teach', 'fire'].includes(p.role)); }
   at(a) { const [x, z] = this.ins.toW(a.x, a.z); return { x, z, r: a.r + 1.4 }; }
   /* dressed for the day */ async dress(i) { const n = LOOKS[i]?.[3]; if (!n) return; await this.people.need(n); if (i) await this.S.closet.wear(this.people.av[n]); else await this.S.closet.own(); this.save.look = i; this.keep(); }
-  skip(h, then) { this.fade(() => { let t = this.sky.hour + h; if (t >= 24) { t -= 24; this.res.day++; this.res.lh = t; } this.sky.hour = t; this.res.lh = t; this.sky.apply?.(); then?.(); this.ins.redo(); }); }
+  skip(h, then) { this.fade(() => { let t = this.sky.hour + h; if (t >= 24) { t -= 24; this.res.day++; this.res.lh = t; } this.sky.jump(h); this.res.lh = t; then?.(); this.ins.redo(); }); }
   job(id, name, steps, type, time, pay) { if (this.jobs.job || this.S.rush) return this.hint('Finish the job first', 2.5); this.jobs.civic.start({ id, name, steps, type, time, pay }); }
   door(f) { for (let k = 0; k < 90; k++) { const b = pick(this.res.city.D.B); if (b.door.x > 1100 && b.door.x < 2150 && f(b)) return b; } return this.res.city.D.B[0]; }
   spot(b) { const a = b.door.yaw; return { x: b.door.x + Math.sin(a) * 2, z: b.door.z + Math.cos(a) * 2, name: b.addr }; }
