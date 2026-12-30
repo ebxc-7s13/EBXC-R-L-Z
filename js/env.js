@@ -72,10 +72,10 @@ C.normal_fragment_maps = C.normal_fragment_maps.replaceAll('texture2D( normalMap
 C.lights_fragment_begin = C.lights_fragment_begin.replace('vec3 geometryClearcoatNormal = vec3( 0.0 );', `vec3 geometryClearcoatNormal = vec3( 0.0 );
 float sunS=1.,skyS=1.,giK=0.;vec4 giV=vec4(0.);
 #ifdef USE_FOG
-{vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec2 k=sunSky(wp,wn);float far=smoothstep(uShC.z*.72,uShC.z*.95,distance(wp.xz,uShC.xy));skyS=mix(1.,k.y,uShC.w);sunS=mix(1.,k.x,far*uShC.w)*cloudShade(wp.xz);giV=giAt(wp,wn,fract(uGIc.z+52.98291*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),giK);giK*=uShC.w;if(inR>.5){if(uIb.w<.5)sunS=0.;skyS=1.;}
+{vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;/* what lies under water gets the light that reaches the surface above it */vec2 k=sunSky(vec3(wp.x,max(wp.y,wLevel(wp)),wp.z),wn);float far=smoothstep(uShC.z*.72,uShC.z*.95,distance(wp.xz,uShC.xy));skyS=mix(1.,k.y,uShC.w);sunS=mix(1.,k.x,far*uShC.w)*cloudShade(wp.xz);giV=giAt(wp,wn,fract(uGIc.z+52.98291*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),giK);giK*=uShC.w;/* no night is quite black: stars, moonlit haze, eyes wide open */giV.rgb+=uNight*vec3(.040,.054,.092)*(1.-inR);if(inR>.5){if(uIb.w<.5)sunS=0.;skyS=1.;}
 /* under water: the sun comes in steeper and in dancing lines; everything else comes from the bright water above, and a little from the pale bed below */
 {float dw=wLevel(wp)-wp.y;if(dw>.03&&inR<.5){float in_=smoothstep(.03,.35,dw),ds=distance(wp,cameraPosition),near=1.-smoothstep(45.,110.,ds);vec2 sl=uSun.xz/max(.35,sqrt(.77+uSun.y*uSun.y));if(near>0.&&uNight<.9&&sunS>.01)sunS*=mix(1.,mix(.62,caus(wp.xz+sl*dw,dw)*.92,exp(-dw*.055)),in_*near*(1.-uOver*.8));
-vec3 E=(uSunC*max(uSun.y,.05)*1.15*(1.-uOver*.3)+uAmb*3.1)*mix(1.,.6,smoothstep(2.,24.,dw));giV.rgb=mix(mix(giV.rgb,E,1.-giK),E*mix(vec3(.30,.46,.46),vec3(.66,.95,1.),smoothstep(-1.,1.,wn.y)),in_);giK=max(giK,in_);skyS=mix(skyS,1.,in_);}}
+float dp=smoothstep(0.,9.,dw);vec3 S=uSunC*max(uSun.y,.05)*(1.-uOver*.3),A=uAmb*3.1,E=mix((S*.52+A*.5)*vec3(.46,.64,.62)*mix(1.,.6,dp),A*vec3(.85,1.,1.)+S*mix(.24,.55,dp)*vec3(.62,.95,1.),smoothstep(-1.,1.,wn.y))*mix(1.,.65,smoothstep(2.,24.,dw));giV.rgb=mix(mix(giV.rgb,E,1.-giK),E,in_);giK=max(giK,in_);skyS=mix(skyS,1.,in_);}}
 #ifdef INROOM
 if(uIa.w>0.)sunS=inSun(vL-vec3(uIb.z,0.,0.));
 #endif

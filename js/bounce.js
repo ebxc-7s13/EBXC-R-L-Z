@@ -67,7 +67,7 @@ if(m.a>.004){float b=m.g/m.a,c=m.b/m.a,lo=min(yp,q.y)-.4,hi=max(yp,q.y)+.4,fr=cl
 float k=clamp((m.r-q.y)/max(.5,ds*.22),0.,1.);if(k>.01){float a=T*k;if(a>hw){hw=a;float u=clamp((yp-h0)/max((yp-h0)-(q.y-m.r),.01),0.,1.);hq=p+d*mix(s0,s,u);wl=smoothstep(.7,1.7,(m.r-h0)/max(ch*ds,.6));}T-=a;}
 if(T<.03)break;yp=q.y;h0=m.r;s0=s;s*=1.5;}
 vec2 g0=(p.xz-uShP.xy)*uShP.zw;if(d.y<-.02&&T>.03){float g=texture(uShM,g0).b,l=(p.y-g)/-d.y;if(T>hw){hq=p+d*l;wl=0.;hw=T;}T=0.;}
-/* the sky, as seen from here */ vec3 L=min(textureLod(tE,d,0.).rgb,vec3(7.))*T;/* what comes through leaves is green */L*=mix(vec3(1.),vec3(.93,1.05,.62),min(cw*1.5,1.)*(1.-sl/max(cw,.001)));float ha=max(1.-T-cw,0.);
+/* the sky, as seen from here */ vec3 L=min(textureLod(tE,d,0.).rgb,vec3(7.))*T;/* what comes through leaves is green */L*=mix(vec3(1.),vec3(.93,1.03,.74),min(cw*1.5,1.)*(1.-sl/max(cw,.001)));float ha=max(1.-T-cw,0.);
 if(ha>.004){bool wall=wl>.5&&hq.x>1008.;vec3 n=wall?(abs(d.x)>abs(d.z)?vec3(-sign(d.x),0.,0.):vec3(0.,0.,-sign(d.z))):vec3(0.,1.,0.);vec2 x=hq.xz+(wall?d.xz/ch*3.:vec2(0.)),c=(x-uShP.xy)*uShP.zw;vec4 a=textureLod(tC,vec2(c.x,c.y*.5+(wall?.5:0.)),0.);a.rgb*=a.rgb;vec3 q=hq+n*.4,e=a.rgb*.3183*lit(q,n);
 if(wall){/* glass gives back the sky of the other side, and at night the rooms behind it */ vec3 m=reflect(d,n);m.y=max(m.y,.04);e+=a.a*.16*min(textureLod(tE,normalize(m),0.).rgb,vec3(3.))*smoothstep(-20.,30.,q.y-sol(q.xz-d.xz/ch*24.,2.).r);e+=vec3(1.,.70,.40)*uNight*a.a*mix(.050,.34,smoothstep(5.4,3.6,q.y-${CY.toFixed(1)}));}
 L+=ha*e;}
