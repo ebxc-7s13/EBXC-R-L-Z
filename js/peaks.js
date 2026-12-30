@@ -15,7 +15,7 @@ export const loadPeaks = () => bin('peaks.txt').then(b => { const n = NP * NP, a
 export class Peaks {
   constructor(world, H, TX, q, R, scene) {
     this.w = world; this.H = H; this.scene = scene; this.low = q.name === 'low'; this.g = new THREE.Group(); scene.add(this.g); this.R1 = { low: 250, medium: 430, high: 600 }[q.name]; this.R0 = { low: 40, medium: 66, high: 84 }[q.name]; this.sG = new Float64Array(3); this.tiles = new Map(); this.pat = new Map(); this.pool = [[], []];
-    /* the part inside the park, for shading */ for (let j = 0; j < NP; j++) for (let i = 0; i < NP; i++) { const x = -FAR + i * CP, z = -FAR + j * CP; if (Math.max(Math.abs(x), Math.abs(z)) <= HALF) H[j * NP + i] = world.grid(world.H, x, z); else if (x > HALF) { const z1 = Math.abs(z); if (z1 < 900) H[j * NP + i] = Math.min(H[j * NP + i], lerp(20, H[j * NP + i], smooth(700, 900, z1))); } }
+    /* the part inside the park, for shading */ for (let j = 0; j < NP; j++) for (let i = 0; i < NP; i++) { const x = -FAR + i * CP, z = -FAR + j * CP; if (Math.max(Math.abs(x), Math.abs(z)) <= HALF) H[j * NP + i] = world.grid(world.H, x, z); else if (x > HALF) { const z1 = Math.abs(z); if (z1 < 900) H[j * NP + i] = Math.min(H[j * NP + i], lerp(20, H[j * NP + i], smooth(700, 900, z1))); /* the ranges end as capes in the sea */ if (x > 2050) H[j * NP + i] = lerp(H[j * NP + i], 2, smooth(2170, 2720, x + 110 * Math.sin(z * .0061 + 1) + 46 * Math.sin(z * .019))); } }
     this.picture(R); this.mats(TX, q); this.far(q); this.summits();
   }
   // Smooth surface through the stored heights, and how it leans: [height, d/dx, d/dz]

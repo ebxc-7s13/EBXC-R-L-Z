@@ -15,6 +15,9 @@ export const CY = 30; // city ground level
 export const SEA = `
 vec3 seaCol(vec3 wd,float y){float L=dot(uSunC,vec3(.3,.5,.2))*max(uSun.y,.12)*.20+dot(uAmb,vec3(.33))*.62+uNight*.10,d=max(23.4-y,0.);vec3 a=mix(vec3(.062,.300,.300),vec3(.009,.085,.130),smoothstep(-1.,15.,d));return a*L*(.62+.55*smoothstep(-.6,.9,wd.y));}
 vec3 sea(vec3 c,float l,float y,vec3 wd){float d=max(23.4-y,0.);return c*exp(-l*vec3(.078,.030,.024)-d*vec3(.040,.012,.008))+seaCol(wd,y)*(1.-exp(-l*.036));}
+/* the ocean is clearer and bluer: over white sand only the red is lost, and what is left is turquoise */
+vec3 ocCol(vec3 wd,float y){float L=dot(uSunC,vec3(.3,.5,.2))*max(uSun.y,.10)*.22+dot(uAmb,vec3(.33))*.66+uNight*.07,d=max(26.8-y,0.);vec3 a=mix(vec3(.035,.40,.45),vec3(.004,.10,.23),smoothstep(0.,20.,d));return a*L*(.66+.55*smoothstep(-.6,.9,wd.y));}
+vec3 ocean(vec3 c,float l,float y,vec3 wd){float d=max(26.8-y,0.);return c*exp(-(l+d*.9)*vec3(.270,.036,.026))+ocCol(wd,y)*(1.-exp(-l*.034));}
 `;
 const DECL = `
 #ifndef ENVU
@@ -46,7 +49,7 @@ ${DECL}varying vec3 vFogP;uniform vec3 fogColor;uniform float fogDensity;
 vec3 hazeColor(vec3 wd){float s=max(dot(wd,uSun),0.);return mix(uHz,uHg,(.18+.82*pow(s,5.))*(1.-uNight*.7))+uHg*pow(s,40.)*.3*(1.-uNight);}
 #endif`;
 C.fog_fragment = `#ifdef USE_FOG
-{float fd=length(vFogP);vec3 wd=(vec4(vFogP/fd,0.)*viewMatrix).xyz;float hy=max(cameraPosition.y+wd.y*fd*.5-24.,0.);float f=1.-exp(-fd*fogDensity*exp(-hy*.0042)),wy=cameraPosition.y+wd.y*fd;if(uSub.x>.5){{float l=max(0.,fd-uSub.y);gl_FragColor.rgb=gl_FragColor.rgb*exp(-l*vec3(.078,.030,.024)-max(23.4-wy,0.)*vec3(.040,.012,.008))+seaCol(wd,min(23.,cameraPosition.y+wd.y*22.))*(1.-exp(-l*.036));}f=0.;}else if(wy<23.36&&cameraPosition.x+wd.x*fd<1008.)gl_FragColor.rgb=sea(gl_FragColor.rgb*(1.-.6*uNight),min((23.4-wy)/max(.16,-wd.y),fd),wy,wd);gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor(wd),clamp(f,0.,.97));if(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,120.);}
+{float fd=length(vFogP);vec3 wd=(vec4(vFogP/fd,0.)*viewMatrix).xyz;float hy=max(cameraPosition.y+wd.y*fd*.5-24.,0.);float f=1.-exp(-fd*fogDensity*exp(-hy*.0042)),wy=cameraPosition.y+wd.y*fd;if(uSub.x>.5){if(uSub.w>.5){float l=max(0.,fd-uSub.y);gl_FragColor.rgb=gl_FragColor.rgb*exp(-l*vec3(.150,.030,.022)-max(26.8-wy,0.)*vec3(.200,.024,.016))+ocCol(wd,min(26.4,cameraPosition.y+wd.y*22.))*(1.-exp(-l*.026));}else{float l=max(0.,fd-uSub.y);gl_FragColor.rgb=gl_FragColor.rgb*exp(-l*vec3(.078,.030,.024)-max(23.4-wy,0.)*vec3(.040,.012,.008))+seaCol(wd,min(23.,cameraPosition.y+wd.y*22.))*(1.-exp(-l*.036));}f=0.;}else if(wy<23.36&&cameraPosition.x+wd.x*fd<1008.)gl_FragColor.rgb=sea(gl_FragColor.rgb*(1.-.6*uNight),min((23.4-wy)/max(.16,-wd.y),fd),wy,wd);else if(wy<26.8&&cameraPosition.x+wd.x*fd>2166.)gl_FragColor.rgb=ocean(gl_FragColor.rgb*(1.-.5*uNight),min((26.8-wy)/max(.16,-wd.y),fd),wy,wd);gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor(wd),clamp(f,0.,.97));if(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,120.);}
 #endif`;
 C.lights_fragment_end = C.lights_fragment_end + `
 #ifdef USE_FOG

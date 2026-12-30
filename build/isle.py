@@ -24,7 +24,7 @@ def sm(a,b,x): t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 E=np.where(d>0,H,0);k=1-sm(.55,1.0,np.hypot((U+345)/150,(V-30)/165));E=E*(1-k)+k*(2.6+np.clip(d-20,0,200)*.018)
 # beaches: the outermost strip rises gently where the coast is low, steeply where it is a cliff
 low=np.clip(w(np.pi,1.15)*1.3,0,1);bch=sm(0,34,d);E=np.where(d>0,np.minimum(E,np.where(low>.3,.055*d+E*sm(10,48,d),E+.4)),E)
-cl=(1-low)*sm(2,15,d)*np.clip(20+70*fbm(34,909)+26*fbm(12,77),5,60);E=np.where(d>0,np.maximum(E,cl),E);rf=noise(18,404);D=-d+14*fbm(24,55);lag=-(.05*D+.0)*(D<40)-(2.0+.35*np.sin(U*.05)*np.cos(V*.06))*(D>=40);lag=-np.minimum(.055*np.maximum(D,0),2.2+1.2*fbm(20,8));reef=.9*np.exp(-((D-168)/26)**2)*(.6+rf);drop=np.clip(D-190,0,None)*.42
+E=np.where(d>0,np.maximum(E,np.minimum(2.5+.9*fbm(16,5)+.006*np.maximum(d-30,0),.095*np.maximum(d,0))),E);k=sm(150,300,E)*.85;E=E*(1-k)+cv2.GaussianBlur(E,(0,0),2.4)*k;E=np.where(E>225,225+(E-225)*.80,E)+sm(30,120,E)*(7*fbm(9,15)+16*fbm(30,16));cl=(1-low)*sm(2,15,d)*np.clip(20+70*fbm(34,909)+26*fbm(12,77),5,60);E=np.where(d>0,np.maximum(E,cl),E);rf=noise(18,404);D=-d+14*fbm(24,55);lag=-(.05*D+.0)*(D<40)-(2.0+.35*np.sin(U*.05)*np.cos(V*.06))*(D>=40);lag=-np.minimum(.055*np.maximum(D,0),2.2+1.2*fbm(20,8));reef=.9*np.exp(-((D-168)/26)**2)*(.6+rf);drop=np.clip(D-190,0,None)*.42
 W=lag+reef*1.6-drop;S=-np.maximum(D,0)*.42;sea=low*W+(1-low)*S;F=np.where(d>0,np.maximum(E,.02),np.minimum(sea,-.02));F=np.clip(F,-34,None)
 # waterfalls: the steepest stretches of the largest streams
 import heapq
@@ -58,8 +58,61 @@ im=im.astype(np.uint8).copy();im=cv2.resize(im,None,fx=2.4,fy=2.4,interpolation=
 for f in falls: cv2.line(im,(int((f[0]/4+192)*2.4),int((f[1]/4+192)*2.4)),(int((f[3]/4+192)*2.4),int((f[4]/4+192)*2.4)),(255,255,255),2)
 cv2.imwrite('hs.png',im)
 
+# ---- the great fall: a hanging valley, a wall, a pool below it, and the brook from there to the bay
+def g2(u,v): return u/4+192,v/4+192
+foot=np.array([-20.,-148.]);lip=np.array([-68.,-200.]);up_=(lip-foot)/np.hypot(*(lip-foot));side=np.array([-up_[1],up_[0]])
+S_=(U-foot[0])*up_[0]+(V-foot[1])*up_[1];Lt=(U-foot[0])*side[0]+(V-foot[1])*side[1]
+P0=10.6;wall=np.where(S_<0,-99,np.where(S_<8,P0+S_/8*54,P0+54+np.maximum(0,S_-8)*.30))-np.maximum(0,np.abs(Lt)-15)*1.25-9*np.abs(np.sin(Lt*.23))*(S_<9)*(np.abs(Lt)>5)
+F=np.where((S_>=0)&(S_<62)&(np.abs(Lt)<70),np.maximum(F,wall),F);groove=(np.abs(Lt)<5)&(S_>=8);F=np.where(groove,np.minimum(F,np.maximum(P0+53.2+np.maximum(0,S_-8)*.30,F-2.2)),F)
+pc=foot-up_*13;pr=np.hypot(U-pc[0],V-pc[1]);F=np.where(pr<17,P0-.75,np.where((pr<30)&(S_<1),np.minimum(F,P0+.3+(pr-17)*.55),F));F=np.where((pr<17)&(S_>-1),np.maximum(F,wall),F)
+def dij(a,b,cost):
+    a=tuple(int(round(q)) for q in g2(*a));b=tuple(int(round(q)) for q in g2(*b));P={a:0};Q=[(0,a)];C={}
+    while Q:
+        dd,p=heapq.heappop(Q)
+        if p==b:break
+        if dd>P[p]:continue
+        for i in(-1,0,1):
+            for j in(-1,0,1):
+                if not(i or j):continue
+                q=(p[0]+i,p[1]+j)
+                if not(0<=q[0]<N and 0<=q[1]<N):continue
+                e=dd+cost(p,q,np.hypot(i,j)*4)
+                if e<P.get(q,1e18):P[q]=e;C[q]=p;heapq.heappush(Q,(e,q))
+    r=[b]
+    while r[-1]!=a:r.append(C[r[-1]])
+    return r[::-1]
+rnd=fbm(9,4242)
+br=dij(pc-up_*6,(-372,-52),lambda p,q,l:l*(1+max(0,F[q[1],q[0]]-F[p[1],p[0]])*6+F[q[1],q[0]]*.05+2.2*(rnd[q[1],q[0]]+.5)))
+bx=np.array([((x-192)*4,(y-192)*4) for x,y in br],float);ker=np.array([1,2,3,2,1])/9.
+for _ in range(3): bx[2:-2]=np.stack([np.convolve(bx[:,k],ker,'valid') for k in (0,1)],1)
+hb=[P0-.35]
+def hF(u,v): x,y=g2(u,v);i,j=int(x),int(y);a,b=x-i,y-j;return (F[j,i]*(1-a)+F[j,i+1]*a)*(1-b)+(F[j+1,i]*(1-a)+F[j+1,i+1]*a)*b
+for k in range(1,len(bx)): hb.append(min(hb[-1]-.004,hF(*bx[k])-.55))
+hb=np.maximum(np.array(hb),-.3);dist=np.full((N,N),1e9);hh=np.zeros((N,N))
+for (u,v),h in zip(bx,hb):
+    dd=np.hypot(U-u,V-v);m=dd<dist;dist=np.where(m,dd,dist);hh=np.where(m,h,hh)
+F=np.where((dist<26)&(pr>16),np.minimum(F,hh-.45+np.maximum(0,dist-2.4)*.36+np.maximum(0,dist-12)*.8),F)
+pa=dij((-352,12),tuple(pc-up_*20+side*-9),lambda p,q,l:l*(1+(abs(F[q[1],q[0]]-F[p[1],p[0]])/l/.13)**2+(60 if dist[q[1],q[0]]<9 else 0)+(40 if F[q[1],q[0]]<1.6 else 0)+1.2*(rnd[q[1],q[0]]+.5)))
+px=np.array([((x-192)*4,(y-192)*4) for x,y in pa],float)
+for _ in range(4): px[2:-2]=np.stack([np.convolve(px[:,k],ker,'valid') for k in (0,1)],1)
+out={'brook':[[round(3900+u),round(-700+v),round(float(h),2)] for (u,v),h in list(zip(bx,hb))[::3]]+[[round(3900+bx[-1][0]),round(-700+bx[-1][1]),round(float(hb[-1]),2)]],'trail':[[round(3900+u),round(-700+v)] for u,v in px[::3]],'pool':[round(3900+pc[0],1),round(-700+pc[1],1),P0],'foot':[3900+foot[0],-700+foot[1]],'up':[round(float(q),4) for q in up_]}
+json.dump(out,open('brook.json','w'));print(json.dumps(out))
+gx2=np.gradient(F,DX,axis=1);gy2=np.gradient(F,DX,axis=0);n=np.dstack([-gx2,-gy2,np.ones_like(H)]);n/=np.linalg.norm(n,axis=2,keepdims=True);s=np.clip((n*L).sum(2),0,1);im=np.dstack([(s*255)]*3)*np.array([.55,.95,.6]);im[F<0]=(200,140,40);im=cv2.resize(im.astype(np.uint8),None,fx=2.4,fy=2.4)
+for q,c_ in ((bx,(255,200,60)),(px,(60,120,255))): cv2.polylines(im,[np.array([[(u/4+192)*2.4,(v/4+192)*2.4] for u,v in q],np.int32)],False,c_,2)
+cv2.imwrite('hs2.png',im)
+
 # ---- pack: guess every value from its neighbours, keep the difference, high and low bytes apart
 import base64,zlib
 q=np.round((F+40)*100).astype(np.int64);p=np.zeros_like(q);p[1:,1:]=q[1:,:-1]+q[:-1,1:]-q[:-1,:-1];r=((q-p+32768)&0xffff)-32768;z=np.where(r<0,-2*r-1,2*r)
 wet=np.clip(np.log2(np.maximum(A,16))*16-64,0,255).astype(np.uint8)
-b=(z>>8).astype(np.uint8).tobytes()+(z&255).astype(np.uint8).tobytes()+wet.tobytes();t=base64.b64encode(b);open('/home/claude/repo/assets/isle.txt','wb').write(t);print('bytes',len(t),len(zlib.compress(t,9)),'max',F.max())
+# how much of the sky each point sees: the horizon in 16 directions, out to 260 m
+Hs=np.maximum(F,0);op=np.zeros_like(Hs)
+for k in range(16):
+    an=k/16*2*np.pi;ho=np.zeros_like(Hs)
+    for r in (1,2,3,5,8,12,18,27,40,64):
+        dx,dy=int(round(np.cos(an)*r)),int(round(np.sin(an)*r))
+        if not dx and not dy: continue
+        sh=np.roll(np.roll(Hs,-dy,0),-dx,1);ho=np.maximum(ho,(sh-Hs)/(4*np.hypot(dx,dy)))
+    op+=1/np.sqrt(1+ho*ho)*0+(1-np.sin(np.arctan(ho)))/16
+op=np.clip(op*255,0,255).astype(np.uint8);print('open',op.min(),op.mean())
+b=(z>>8).astype(np.uint8).tobytes()+(z&255).astype(np.uint8).tobytes()+wet.tobytes()+op.tobytes();t=base64.b64encode(b);open('/home/claude/repo/assets/isle.txt','wb').write(t);print('bytes',len(t),len(zlib.compress(t,9)),'max',F.max())
