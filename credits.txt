@@ -1,7 +1,9 @@
 Blackpine: Roadkill - asset credits
 
 three.js (MIT), Rapier physics by Dimforge (Apache-2.0).
-Tree shapes, bark and leaf textures: generated with ez-tree by Daniel Greenheck, MIT licence (text below).
+Tree shapes and bark textures: generated with ez-tree by Daniel Greenheck, MIT licence (text below).
+Leaves and twigs: photographed single leaves from ambientCG (ambientcg.com), CC0 (LeafSet009, 014, 016, 019, 024), put together into branches by build/branch.py.
+Photographed walls and grounds (build/surfaces.py makes them ready for the game): from Poly Haven, CC0: asphalt_04, brick_wall_001, red_brick, factory_brick, brick_wall_10, brick_wall_003, stone_tile_wall, red_sandstone_pavement, painted_plaster_wall, cobblestone_pavement, concrete_pavement_02, aerial_beach_01, leaves_forest_ground, marble_cliff_05, mossy_rock, forest_leaves_03. From ambientCG, CC0: Concrete042A, PaintedPlaster015, Granite005A, Leaking003, Leaking004, GraffitiSet001.
 Ground, rock and asphalt textures, boulder, fern and fallen log: Poly Haven (polyhaven.com), CC0.
 Clouds and evening skies: photographed skies from Poly Haven (polyhaven.com), CC0, turned into three small pictures by build/clouds.py.
 Film-like colour curve: AgX by Troy Sobotka, as published for three.js (MIT) and Filament (Apache-2.0).

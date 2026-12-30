@@ -57,6 +57,6 @@ hz
 #endif
 
 #ifdef ENVP
-/* what lights the shade is not only blue sky but also walls, dust and everything else that throws light back */ c=mix(c,vec3(dot(c,vec3(.30,.55,.15)))*vec3(1.03,1.,.95),.44*day);
+/* what lights the shade is not only blue sky but also walls, dust and everything else that throws light back */ c=mix(c,vec3(dot(c,vec3(.30,.55,.15)))*vec3(1.03,1.,.95),mix(.44,.13,uGIc.w)*day);
 #endif
 c=min(c,vec3(90.));if(any(isnan(c)))c=uHz;gl_FragColor=vec4(c,1.);}`;

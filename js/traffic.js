@@ -1,6 +1,6 @@
 // City traffic: vehicles that follow lanes and lights, parked cars, wrecks and police.
 import * as THREE from 'three';
-import { sent, clamp, lerp, damp, rng, smooth } from './lib.js';
+import { sent, clamp, lerp, damp, rng, smooth, GLSL_NOISE } from './lib.js';
 import { env, ENV, CY } from './env.js';
 import { AV, ST } from './citygen.js';
 import { avKind, stKind } from './plan.js';
@@ -14,10 +14,10 @@ const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a
 export const light = (axis, i, j) => { const t = (ENV.uClock.value + ((i + j) % 2) * 4.5) % 26, a = axis ? (t + 13) % 26 : t; return a < 10 ? 2 : a < 12 ? 1 : 0; };
 export const lanes = h => h > 10 ? [3.3, 7] : [2.3];
 function material(info) {
-  const m = new THREE.MeshStandardMaterial({ envMapIntensity: 1.3 }); m.onBeforeCompile = s => {
-    env(s); s.uniforms.uAxle = { value: new THREE.Vector4(info.R[0], info.wb[0], info.R[1], info.wb[1]) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uAxle;attribute vec4 fx,iC,iF;attribute vec4 color;varying vec4 vX,vI,vF;varying vec3 vCo;varying float vSd;').replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvSd=position.x;vX=fx;vCo=color.rgb*color.rgb;vI=iC;vF=iF;int ax=int(fx.w*2.55+.5);float wr=iF.x,wc=cos(wr),ws=sin(wr);if(ax>0)objectNormal.yz=vec2(wc*objectNormal.y-ws*objectNormal.z,ws*objectNormal.y+wc*objectNormal.z);`)
+  const m = new THREE.MeshStandardMaterial({ envMapIntensity: 1.12 }); m.onBeforeCompile = s => {
+    env(s); s.uniforms.uAxle = { value: new THREE.Vector4(info.R[0], info.wb[0], info.R[1], info.wb[1]) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uAxle;attribute vec4 fx,iC,iF;attribute vec4 color;varying vec4 vX,vI,vF;varying vec3 vCo,vLp;varying float vSd;').replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvSd=position.x;vLp=position;vX=fx;vCo=color.rgb*color.rgb;vI=iC;vF=iF;int ax=int(fx.w*2.55+.5);float wr=iF.x,wc=cos(wr),ws=sin(wr);if(ax>0)objectNormal.yz=vec2(wc*objectNormal.y-ws*objectNormal.z,ws*objectNormal.y+wc*objectNormal.z);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nif(ax>0){vec2 c=ax==1?uAxle.xy:uAxle.zw;vec2 q=transformed.yz-c;transformed.yz=c+vec2(wc*q.x-ws*q.y,ws*q.x+wc*q.y);}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vX,vI,vF;varying vec3 vCo;varying float vSd;').replace('#include <map_fragment>', 'int cd=int(vX.x*10.+.5);diffuseColor.rgb=cd==1?vI.rgb*vCo:vCo;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=max(vX.y,.05);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vX.z;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vX,vI,vF;varying vec3 vCo,vLp;varying float vSd;' + GLSL_NOISE).replace('#include <map_fragment>', 'int cd=int(vX.x*10.+.5);diffuseColor.rgb=cd==1?vI.rgb*vCo:vCo;').replace('#include <roughnessmap_fragment>', `float roughnessFactor=max(vX.y,.05);/* car paint is colour under a layer of clear lacquer: the lacquer mirrors the street, the colour stays below. Dust gathers near the ground */if(cd==1){float du=clamp(n3(vec3(vLp.xz*1.7,vLp.y*2.3+vI.r*9.))*.7+n3(vLp*9.)*.3-.18+.9*smoothstep(.75,.18,vLp.y),0.,1.)*(.35+.5*fract(vI.g*37.));roughnessFactor=mix(.055,.42,du*du);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.185,.15),du*du*.38);}`).replace('#include <metalnessmap_fragment>', 'float metalnessFactor=cd==1?0.:vX.z;')
       .replace('#include <emissivemap_fragment>', 'vec3 em=vec3(0.);if(cd==2)em=vCo*mix(.3,9.,vF.z);else if(cd==3)em=vec3(1.,.03,.015)*(.25+1.5*vF.z+vF.y*3.2);else if(cd==5)em=vCo*mix(.6,2.6,uNight);else if(cd==8)em=vCo*(vF.w*vSd>.1?14.*step(.45,fract(uClock*1.55)):.12);else if(cd>=6&&vI.w>.5){float k=step(.5,fract(uClock*2.4+(cd==6?0.:.5)));em=vCo*k*22.;}totalEmissiveRadiance+=em;');
   }; m.customProgramCacheKey = () => 'traffic'; return m;
 }

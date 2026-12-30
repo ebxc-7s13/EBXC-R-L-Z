@@ -4,13 +4,15 @@ import { clamp, lerp, smooth, noiseVolume } from './lib.js';
 import { SKY, light, lift, sunAt } from './sky.js';
 import { Clouds, AREA } from './clouds.js';
 import { weather, moon, season } from './calendar.js';
+/* the names of the photographed surfaces, in the order of surfaces.js */ const SF = 'asph asph2 pave conc conc2 brickA brickB brickC brickD brickE ashlar brown plaster peel setts slabs granite sand grass litter rock gravel leaves cliff moss leaves2 leak graf'.split(' '), bare = new THREE.DataArrayTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, 1); bare.needsUpdate = true;
+const hollow = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); hollow.needsUpdate = true;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), black = new THREE.DataTexture(new Uint8Array(4), 1, 1); black.needsUpdate = true;
 export const RISE = 5.5, SET = 20;
-export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { value: v3(4.6, 3.3, 1.95) }, uAmb: { value: v3(.46, .5, .56) }, uHz: { value: v3(.5, .62, .78) }, uHg: { value: v3(1.25, .92, .62) }, uNight: { value: 0 }, uLate: { value: v3(1, 1, 0) }, uCity: { value: black }, uCityR: { value: new THREE.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uClock: { value: 0 }, uRain: { value: 0 }, uFr: { value: 0 }, uPud: { value: 0 }, uOver: { value: 0 }, uMist: { value: 0 }, uSub: { value: new THREE.Vector4(0, 0, 0, 0) }, uN3: { value: noiseVolume() }, uShM: { value: black }, uShP: { value: new THREE.Vector4(0, 0, 0, 0) }, uShC: { value: new THREE.Vector4(0, 0, 80, 1) }, uBnc: { value: v3(.2, .17, .1) }, uCs: { value: black }, uCsA: { value: new THREE.Vector4(0, 0, 1, 0) }, uCsW: { value: new THREE.Vector4() }, uRm: { value: [0, 0, 0].map(() => new THREE.Vector4()) }, uRmS: { value: new THREE.Vector4(0, 0, 0, 0) }, uRmC: { value: v3(1.46, 1.40, 1.28) }, uFall: { value: 0 } };
+export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { value: v3(4.6, 3.3, 1.95) }, uAmb: { value: v3(.46, .5, .56) }, uHz: { value: v3(.5, .62, .78) }, uHg: { value: v3(1.25, .92, .62) }, uNight: { value: 0 }, uLate: { value: v3(1, 1, 0) }, uCity: { value: black }, uCityR: { value: new THREE.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uClock: { value: 0 }, uRain: { value: 0 }, uFr: { value: 0 }, uPud: { value: 0 }, uOver: { value: 0 }, uMist: { value: 0 }, uSub: { value: new THREE.Vector4(0, 0, 0, 0) }, uN3: { value: noiseVolume() }, uShM: { value: black }, uShP: { value: new THREE.Vector4(0, 0, 0, 0) }, uShC: { value: new THREE.Vector4(0, 0, 80, 1) }, uBnc: { value: v3(.2, .17, .1) }, uCs: { value: black }, uCsA: { value: new THREE.Vector4(0, 0, 1, 0) }, uCsW: { value: new THREE.Vector4() }, uRm: { value: [0, 0, 0].map(() => new THREE.Vector4()) }, uRmS: { value: new THREE.Vector4(0, 0, 0, 0) }, uRmC: { value: v3(1.46, 1.40, 1.28) }, uFall: { value: 0 }, /* light from all around: see bounce.js */ uSfC: { value: bare }, uSfN: { value: bare }, uGI: { value: hollow }, uGIc: { value: new THREE.Vector4(0, 0, 0, 0) }, uGIr: { value: new THREE.Vector2(112, 470) } };
 /* The picture is drawn smaller than it is shown, so textures are read a little sharper than usual */
-export const env = s => { s.fragmentShader = '#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
+let softSun = false; export const env = s => { s.fragmentShader = (softSun ? '#define SOFTSUN\n' : '') + '#define PIXEL\n#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
 export const CY = 30; // city ground level
-/* leaves know the month: birch and aspen are green until the autumn, then they turn gold, and oak and ash go orange and red */ export const LEAVES = 'uniform float uFall;vec3 leafy(vec3 c,float t,float k){float L=dot(c,vec3(.3,.6,.1)),y=smoothstep(.96,1.22,c.r/max(c.g,.002)),f=clamp(uFall*1.9-t*.75,0.,1.)*k;vec3 g=mix(vec3(.27,.47,.14),vec3(.35,.55,.17),t)*L;c=mix(c,g,y*(1.-clamp(uFall*1.6-t*.4,0.,1.)));return mix(c,mix(vec3(1.55,.80,.20),vec3(1.60,.44,.16),t)*L*1.25,(1.-y)*f);}';
+/* leaves know the month: birch and aspen are green until the autumn, then they turn gold, and oak and ash go orange and red */ export const LEAVES = 'uniform float uFall;vec3 leafy(vec3 c,float t,float k){float L=dot(c,vec3(.3,.6,.1)),y=smoothstep(.96,1.22,c.r/max(c.g,.002)),f=clamp(uFall*1.9-t*.75,0.,1.)*k;vec3 g=mix(vec3(.20,.33,.115),vec3(.26,.385,.13),t)*L;c=mix(c,g,y*(1.-clamp(uFall*1.6-t*.4,0.,1.)));return mix(c,mix(vec3(1.55,.80,.20),vec3(1.60,.44,.16),t)*L*1.25,(1.-y)*f);}';
 /* Looking through the lake. Light loses its red first, and the water itself glows a little: turquoise near the top, deep blue below.
    uSub.x: 0 the eye is above the water, 1 it is under, 2 it is under but behind the glass of the dome; uSub.y: clear meters in front of the eye */
 export const SEA = `
@@ -23,13 +25,21 @@ vec3 ocean(vec3 c,float l,float y,vec3 wd){float d=max(26.8-y,0.);return c*exp(-
 const DECL = `
 #ifndef ENVU
 #define ENVU
+#ifdef PIXEL
+${SF.map((n, i) => `#define SF_${n} ${i}.`).join('\n')}
+/* photographed surfaces: colour and relief of number i. sf2: the same picture at two sizes at once, so that the eye finds no repeats; k is the share of the larger one */
+uniform highp sampler2DArray uSfC,uSfN;const vec3 SFM=vec3(1./.42);vec3 sf(float i,vec2 u){return texture(uSfC,vec3(u,i),-.55).rgb;}vec3 sfn(float i,vec2 u){vec2 n=texture(uSfN,vec3(u,i),-.55).xy*2.-1.;return vec3(n,sqrt(max(0.,1.-dot(n,n))));}
+vec3 sf2(float i,vec2 u,float k){return mix(sf(i,u),sf(i,u.yx*.23+.37),k);}
+/* relief t laid onto a surface that has no directions of its own: N its normal and p its place, both as the eye sees them */ vec3 reliefN(vec3 N,vec3 p,vec2 u,vec3 t){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(u),d=dFdy(u);vec3 b2=cross(b,N),a2=cross(N,a),T=b2*c.x+a2*d.x,B=b2*c.y+a2*d.y;float m=max(dot(T,T),dot(B,B));return m>0.?normalize(mat3(T*inversesqrt(m),B*inversesqrt(m),N)*t):N;}
+#endif
 vec3 nmZ(vec4 t){vec2 n=t.xy*2.-1.;return vec3(n,sqrt(max(0.,1.-dot(n,n))));}vec3 nm01(vec4 t){return nmZ(t)*.5+.5;}
-uniform vec3 uSun,uSunC,uAmb,uHz,uHg;uniform float uNight,uWet,uClock,uRain,uPud,uOver,uMist;uniform sampler2D uCity;uniform vec4 uCityR,uSub;uniform highp sampler2D uShM;uniform vec4 uShP,uShC;uniform vec3 uBnc;uniform sampler2D uCs;uniform vec4 uCsA,uCsW;uniform vec4 uRm[3],uRmS;uniform vec3 uRmC;
+uniform vec3 uSun,uSunC,uAmb,uHz,uHg;uniform float uNight,uWet,uClock,uRain,uPud,uOver,uMist;uniform sampler2D uCity;uniform vec4 uCityR,uSub;uniform highp sampler2D uShM;uniform vec4 uShP,uShC;uniform vec3 uBnc;uniform sampler2D uCs;uniform vec4 uCsA,uCsW;uniform vec4 uRm[3],uRmS;uniform vec3 uRmC;uniform highp sampler3D uGI;uniform vec4 uGIc;uniform vec2 uGIr;
 ${SEA}
-vec3 cityLight(vec3 p,vec3 n){vec2 c=(p.xz-uCityR.xy)*uCityR.z;if(uCityR.w<=0.||c.x<0.||c.y<0.||c.x>1.||c.y>1.)return vec3(0.);vec3 l=texture2D(uCity,c+n.xz*.0016).rgb;l=l*l*uCityR.w+vec3(.34,.35,.50)*uNight;float h=p.y-${CY.toFixed(1)};return l*mix(.45,1.,n.y*.5+.5)*exp(-max(h-4.,0.)*.12);}
+/* the lamps of the city at night, all of them in one picture seen from above. Where the picture gets brighter, there stands the lamp: so a face, a car or a wall is lit on the side that looks at it. L: the way to the light */ vec3 cityLight(vec3 p,vec3 n,out vec3 L){L=vec3(0.,1.,0.);vec2 c=(p.xz-uCityR.xy)*uCityR.z;if(uCityR.w<=0.||c.x<0.||c.y<0.||c.x>1.||c.y>1.)return vec3(0.);const vec3 Y=vec3(.3,.6,.1);const float E=.0022;vec3 l=textureLod(uCity,c,0.).rgb,a=textureLod(uCity,c+vec2(E,0.),0.).rgb,b=textureLod(uCity,c+vec2(0.,E),0.).rgb;l*=l;float s=dot(l,Y)+.002,h=p.y-${CY.toFixed(1)};vec2 g=clamp((vec2(dot(a*a,Y),dot(b*b,Y))+.002-s)/s*2.6,-2.2,2.2);L=normalize(vec3(g.x,clamp((8.5-h)*.16,-.55,1.),g.y));return (l*uCityR.w*(.20+1.02*max(dot(n,L),0.)+.10*(n.y*.5+.5))+vec3(.34,.35,.50)*uNight*mix(1.,.34,uGIc.w)*mix(.45,1.,n.y*.5+.5))*exp(-max(h-4.,0.)*.12);}
 /* rooms that move: the three railway cars around the player, each a box with lamps along its ceiling. uRm: center and heading, uRmS: half sizes and how many */ float roomLamp(vec3 p,vec3 n){float r=0.;for(int i=0;i<3;i++){if(float(i)>=uRmS.w)break;vec3 d=p-uRm[i].xyz;float s=sin(uRm[i].w),c=cos(uRm[i].w);vec2 l=vec2(d.x*c-d.z*s,d.x*s+d.z*c);if(abs(l.x)<uRmS.x&&abs(l.y)<uRmS.z&&abs(d.y)<uRmS.y)r=mix(.42,1.,n.y*.5+.5)*mix(1.1,.8,clamp(.5-d.y/uRmS.y*.5,0.,1.));}return r;}
 /* the clouds that can be seen are the clouds that throw these shadows: two pictures again, one fading into the other, carried on by the wind */ float cloudShade(vec2 p){if(uCsA.w<=0.)return 1.;const vec2 o=vec2(${AREA[0].toFixed(1)},${AREA[1].toFixed(1)}),z=vec2(${AREA[2].toFixed(1)},${AREA[3].toFixed(1)});vec2 a=clamp((p+uCsW.xy-o)/z,.004,.996),b=clamp((p+uCsW.zw-o)/z,.004,.996);float s=mix(texture2D(uCs,vec2((a.x+uCsA.x)/3.,a.y)).r,texture2D(uCs,vec2((b.x+uCsA.y)/3.,b.y)).r,uCsA.z);return 1.-uCsA.w*(1.-s);}
 /* x: does the sun get here past every hill, wood and tower? y: how much of the sky can be seen */ vec2 sunSky(vec3 p,vec3 n){vec2 q=(p.xz+n.xz*5.-uShP.xy)*uShP.zw;if(uShP.z<=0.||q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec2(1.);vec2 h=texture(uShM,q).rg;return vec2(smoothstep(h.r-6.,h.r+1.2,p.y+max(n.y,0.)*1.2),mix(.30,1.,exp(-max(0.,h.g-p.y-1.5)*.040)));}
+/* the light that comes from everywhere but the sun and the lamps themselves: from the sky as far as it can be seen from here, and from every wall, road and leaf around. a: how open the place is. k: how far the answer can be trusted, j: a random number that hides the seam between the fine box and the coarse one */ vec4 giAt(vec3 p,vec3 n,float j,out float k){k=0.;if(uGIc.w<=0.)return vec4(0.);vec2 d=abs(p.xz-uGIc.xy);float m=max(d.x,d.y);k=1.-smoothstep(uGIr.y-80.,uGIr.y,m);if(k<=0.)return vec4(0.);float far=step(j,smoothstep(uGIr.x-24.,uGIr.x,m)),C=mix(4.,16.,far);vec3 q=p+n*vec3(C*.62,.3+.12*C,C*.62),w=n*n;float g=textureLod(uShM,(q.xz-uShP.xy)*uShP.zw,0.).b,z=clamp(log(max(q.y-g-.6,0.)/2.2+1.)*2.07289,0.,9.)+.5+far*60.;vec2 u=q.xz/(C*64.);return textureLod(uGI,vec3(u,(z+(n.x>0.?0.:10.))/120.),0.)*w.x+textureLod(uGI,vec3(u,(z+(n.y>0.?20.:30.))/120.),0.)*w.y+textureLod(uGI,vec3(u,(z+(n.z>0.?40.:50.))/120.),0.)*w.z;}
 #endif
 `;
 const C = THREE.ShaderChunk;
@@ -39,10 +49,25 @@ C.common = C.common + DECL;
 C.normal_fragment_maps = C.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0', 'nmZ( texture2D( normalMap, vNormalMapUv ) )');
 /* every lamp-lit and sunlit material asks the same two questions before the sun is added */
 C.lights_fragment_begin = C.lights_fragment_begin.replace('vec3 geometryClearcoatNormal = vec3( 0.0 );', `vec3 geometryClearcoatNormal = vec3( 0.0 );
-float sunS=1.,skyS=1.;
+float sunS=1.,skyS=1.,giK=0.;vec4 giV=vec4(0.);
 #ifdef USE_FOG
-{vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec2 k=sunSky(wp,wn);float far=smoothstep(uShC.z*.72,uShC.z*.95,distance(wp.xz,uShC.xy));skyS=mix(1.,k.y,uShC.w);sunS=mix(1.,k.x,far*uShC.w)*cloudShade(wp.xz);}
+{vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec2 k=sunSky(wp,wn);float far=smoothstep(uShC.z*.72,uShC.z*.95,distance(wp.xz,uShC.xy));skyS=mix(1.,k.y,uShC.w);sunS=mix(1.,k.x,far*uShC.w)*cloudShade(wp.xz);giV=giAt(wp,wn,fract(uGIc.z+52.98291*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),giK);giK*=uShC.w;}
 #endif`).replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sunS;');
+/* The sun is not a point but a disc half a degree wide. A shadow is sharp where it starts, at the foot of a post, and gets softer the further away the thing is that throws it: by a hand's breadth under a tree, by a big step under a tower.
+   Five looks around decide whether this is the edge of a shadow at all; four more, each asking for something that stands higher (4, 12, 36 and 100 m), tell how far away it is; the last six are spread as wide as the edge is soft */
+{ const key = 'vec2 texelSize = vec2( 1.0 ) / shadowMapSize;', S = C.shadowmap_pars_fragment, i = S.indexOf(key), e = '* 0.2;', j = S.indexOf(e, i) + e.length; if (i < 0 || j < i) console.warn('sun shadows: engine changed'); else C.shadowmap_pars_fragment = S.slice(0, i) + `
+#ifdef SOFTSUN
+{vec2 tx=1./shadowMapSize;float ph=fract(interleavedGradientNoise(gl_FragCoord.xy)+uGIc.z)*PI2;vec2 r=vec2(cos(ph),sin(ph)),s=vec2(-r.y,r.x);vec3 q=shadowCoord.xyz;vec2 lim=vec2(.0035);
+#define SHD(o,h) texture(shadowMap,vec3(q.xy+(o)*tx,q.z+clamp(dot(sunSl,(o)*tx),-.010,.010)-(h)))
+float a=SHD(r*.4,0.)+SHD(r*3.2,0.)+SHD(s*-4.6,0.)+SHD(r*-6.4,0.)+SHD(s*8.2,0.);if(a>4.985)shadow=1.;else if(a<.015)shadow=0.;else{float f=(1.-SHD(s*1.3,.0078))*6.+(1.-SHD(r*-2.1,.0235))*16.+(1.-SHD(r*2.9,.0706))*46.+(1.-SHD(s*-3.7,.1961))*80.,w=clamp(.75+f*.13,.75,9.5);a=0.;for(int i=0;i<6;i++)a+=SHD(vogelDiskSample(i,6,ph)*w,0.);shadow=a/6.;}}
+#else
+` + S.slice(i, j) + `
+#endif
+` + S.slice(j); C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('float shadow = 1.0;\n\t\t\tshadowCoord.xyz /= shadowCoord.w;', `float shadow = 1.0;
+			shadowCoord.xyz /= shadowCoord.w;
+#ifdef SOFTSUN
+/* how the ground slopes, seen from the sun: without this every look to the side would hit the ground itself */vec3 sdx=dFdx(shadowCoord.xyz),sdy=dFdy(shadowCoord.xyz);float sdt=sdx.x*sdy.y-sdx.y*sdy.x;vec2 sunSl=abs(sdt)>1e-14?vec2(sdy.y*sdx.z-sdx.y*sdy.z,sdx.x*sdy.z-sdy.x*sdx.z)/sdt:vec2(0.);
+#endif`); if (!C.shadowmap_pars_fragment.includes('sunSl=abs')) console.warn('sun shadows: slope missing'); }
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogP;\n#endif';
 C.fog_vertex = '#ifdef USE_FOG\nvFogP=mvPosition.xyz;\n#endif';
 C.fog_pars_fragment = `#ifdef USE_FOG
@@ -52,24 +77,31 @@ vec3 hazeColor(vec3 wd){float s=max(dot(wd,uSun),0.);return mix(uHz,uHg,(.18+.82
 C.fog_fragment = `#ifdef USE_FOG
 {float fd=length(vFogP);vec3 wd=(vec4(vFogP/fd,0.)*viewMatrix).xyz;float hy=max(cameraPosition.y+wd.y*fd*.5-24.,0.);float f=1.-exp(-fd*fogDensity*exp(-hy*.0042)),wy=cameraPosition.y+wd.y*fd;if(uSub.x>.5){if(uSub.w>.5){float l=max(0.,fd-uSub.y);gl_FragColor.rgb=gl_FragColor.rgb*exp(-l*vec3(.150,.030,.022)-max(26.8-wy,0.)*vec3(.200,.024,.016))+ocCol(wd,min(26.4,cameraPosition.y+wd.y*22.))*(1.-exp(-l*.026));}else{float l=max(0.,fd-uSub.y);gl_FragColor.rgb=gl_FragColor.rgb*exp(-l*vec3(.078,.030,.024)-max(23.4-wy,0.)*vec3(.040,.012,.008))+seaCol(wd,min(23.,cameraPosition.y+wd.y*22.))*(1.-exp(-l*.036));}f=0.;}else if(wy<23.36&&cameraPosition.x+wd.x*fd<1008.)gl_FragColor.rgb=sea(gl_FragColor.rgb*(1.-.6*uNight),min((23.4-wy)/max(.16,-wd.y),fd),wy,wd);else if(wy<26.8&&cameraPosition.x+wd.x*fd>2166.)gl_FragColor.rgb=ocean(gl_FragColor.rgb*(1.-.5*uNight),min((26.8-wy)/max(.16,-wd.y),fd),wy,wd);gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeColor(wd),clamp(f,0.,.97));if(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,120.);}
 #endif`;
-C.lights_fragment_end = C.lights_fragment_end + `
-#ifdef USE_FOG
-#ifdef LAMBERT
-{float up=(vec4(geometryNormal,0.)*viewMatrix).y*.5+.5;reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(uBnc,uAmb*.64,up);}
+C.lights_fragment_end = `
+#if defined(USE_FOG)&&defined(RE_IndirectDiffuse)
+#if defined(LAMBERT)
+{float up=(vec4(geometryNormal,0.)*viewMatrix).y*.5+.5;irradiance=mix((irradiance+iblIrradiance+PI*mix(uBnc,uAmb*.64,up))*skyS,giV.rgb,giK);iblIrradiance=vec3(0.);}
+#else
+irradiance*=(1.-giK)*skyS;iblIrradiance=mix(iblIrradiance*skyS,giV.rgb,giK);
 #endif
-reflectedLight.indirectDiffuse*=skyS;
+/* patches of sun that the windows of a tower throw back into the street: every pane hangs a little differently, so the patches are bent and broken */
+if(uGIc.w>0.&&uSun.y>.07&&uNight<.5){vec3 gp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz;if(gp.x>1030.&&gp.x<2160.&&gp.y<37.){vec2 gq=(gp.xz-uShP.xy)*uShP.zw;vec4 gm=texture(uShM,gq);if(gm.a>.004){vec2 a=gp.xz*vec2(.33,.29)+gp.y*.21,i=floor(a),f=fract(a);float ss=0.;for(int y=0;y<=1;y++)for(int x=0;x<=1;x++){vec2 c=i+vec2(float(x),float(y)),h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5453);vec2 d=(f-vec2(float(x),float(y))-(h-.5)*.55);d=mat2(.92,.39,-.39,.92)*d;vec2 e=abs(d+.10*sin(d.yx*7.+h*6.))/vec2(.30+.14*h.x,.40+.12*h.y);ss+=(1.-smoothstep(.62,1.05,max(e.x,e.y)))*(.35+1.1*h.y);}
+float gn=(vec4(geometryNormal,0.)*viewMatrix).y;irradiance+=uSunC*gm.a*uSun.y*ss*mix(.45,1.,clamp(gn,0.,1.))*cloudShade(gp.xz)*(1.-smoothstep(34.,37.,gp.y))*(1.-uOver)*uShC.w;}}}
+#endif
+` + C.lights_fragment_end + `
+#ifdef USE_FOG
 #ifdef STANDARD
 /* what a shiny surface mirrors is not only sky: look along the mirrored ray and see whether houses or trees stand in the way */
 {vec3 wp0=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,Rw=(vec4(reflect(-geometryViewDir,geometryNormal),0.)*viewMatrix).xyz;float hl=max(length(Rw.xz),.05);vec2 hp=wp0.xz+Rw.xz/hl*24.,hq=(hp-uShP.xy)*uShP.zw;if(uShP.z>0.&&uShC.w>.5&&hq.x>0.&&hq.y>0.&&hq.x<1.&&hq.y<1.){vec2 cl=floor(hp/17.);float top=texture(uShM,hq).g+(fract(sin(dot(cl,vec2(12.9898,78.233)))*43758.5453)-.45)*16.*step(1008.,wp0.x),sf=3.+26.*material.roughness,hid=smoothstep(-sf,sf,top-(wp0.y+24.*Rw.y/hl))*(1.-smoothstep(.75,.98,Rw.y));reflectedLight.indirectSpecular*=mix(vec3(1.),clamp(uBnc*1.7/max(uHz,vec3(.02)),vec3(.12),vec3(1.)),hid);
 /* paint, glass and polished stone in town mirror the street itself: walls with windows, the road, and between them the sky */
-if(material.roughness<.45&&wp0.x>1030.&&wp0.x<2170.){float ky=smoothstep(.45,.20,material.roughness),yy=wp0.y+24.*Rw.y/hl-30.,aa=abs(Rw.x)>abs(Rw.z)?hp.y:hp.x,hb=fract(sin(floor(aa/21.)*91.7)*43758.5453);vec2 ff=fract(vec2(aa/3.2,yy/3.5))-.5;float wn=smoothstep(.30,.24,abs(ff.x))*smoothstep(.33,.27,abs(ff.y))*step(4.4,yy);vec3 al=mix(vec3(.44,.33,.25),vec3(.43,.43,.44),step(.45,hb))*(.72+.5*fract(hb*7.));al=mix(al,vec3(.05,.065,.08),wn*(1.-smoothstep(.10,.40,material.roughness)));al=mix(al,vec3(.12,.11,.10),smoothstep(4.7,4.1,yy)*.8);
+if(material.roughness<.45&&wp0.x>1030.&&wp0.x<2170.){float ky=smoothstep(.45,.20,material.roughness),yy=wp0.y+24.*Rw.y/hl-30.,aa=abs(Rw.x)>abs(Rw.z)?hp.y:hp.x,hb=fract(sin(floor(aa/21.)*91.7)*43758.5453);vec2 fq=vec2(aa/3.2,yy/3.5),ff=fract(fq)-.5,fw=fwidth(fq);float wn=mix(smoothstep(.30,.24,abs(ff.x))*smoothstep(.33,.27,abs(ff.y)),.36,smoothstep(.25,.7,max(fw.x,fw.y)))*step(4.4,yy);vec3 al=mix(vec3(.44,.33,.25),vec3(.43,.43,.44),step(.45,hb))*(.72+.5*fract(hb*7.));al=mix(al,vec3(.05,.065,.08),wn*(1.-smoothstep(.10,.40,material.roughness)));al=mix(al,vec3(.12,.11,.10),smoothstep(4.7,4.1,yy)*.8);
 float NV=clamp(dot(geometryNormal,geometryViewDir),0.,1.);vec3 Fr=material.specularColor+(max(vec3(1.-material.roughness),material.specularColor)-material.specularColor)*pow(1.-NV,5.),wl=al*(uSunC*.30*max(0.,dot(uSun.xz,-Rw.xz)/hl)+uAmb*.80)*mix(1.,.45,uNight)+vec3(1.,.70,.40)*wn*uNight*.10*step(.5,fract(hb*13.+floor(aa/3.2)*.37+floor(yy/3.5)*.61)),rd=vec3(.105)*(uSunC*.30*max(uSun.y,0.)*max(sunS,.35)+uAmb*.75);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,mix(rd,wl,smoothstep(-.7,.5,yy))*Fr,max(hid,smoothstep(.2,-.9,yy))*ky);}
 }else reflectedLight.indirectSpecular*=mix(1.,skyS,.7);}
 #endif
 if(uRmS.w>0.){float rl=roomLamp(cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,(vec4(geometryNormal,0.)*viewMatrix).xyz);if(rl>0.){reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.45+rl*uRmC*diffuseColor.rgb*.318;reflectedLight.indirectSpecular*=.5;}}
-if(uCityR.w>0.){vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz;vec3 wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec3 cl=cityLight(wp,wn);reflectedLight.indirectDiffuse+=cl*diffuseColor.rgb*.318;
+if(uCityR.w>0.){vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz;vec3 wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec3 cL,cl=cityLight(wp,wn,cL);reflectedLight.indirectDiffuse+=cl*diffuseColor.rgb*.318;
 #ifdef STANDARD
-vec3 rv=reflect(-geometryViewDir,geometryNormal);reflectedLight.indirectSpecular+=cl*(1.-material.roughness)*(.03+.35*pow(1.-clamp(dot(geometryNormal,geometryViewDir),0.,1.),4.));
+vec3 rv=reflect(-geometryViewDir,geometryNormal);float cF=.03+.35*pow(1.-clamp(dot(geometryNormal,geometryViewDir),0.,1.),4.);reflectedLight.indirectSpecular+=cl*((1.-material.roughness)*cF+cF*pow(max(dot((vec4(rv,0.)*viewMatrix).xyz,cL),0.),mix(260.,5.,material.roughness))*mix(9.,.3,sqrt(material.roughness)));
 #endif
 }
 #endif
@@ -79,7 +111,7 @@ THREE.Material.prototype.onBeforeCompile = function (s) { env(s); };
 // The filters that turn the sky into soft light take a graphics driver seconds to translate. Asked for at the very start, that time is spent while files download.
 let early = null; export const primeSky = R => { const pm = new THREE.PMREMGenerator(R), rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter }); early = { pm, pr: pm.fromCubemap(rt.texture) }; rt.dispose(); };
 export class Env {
-  constructor(R, scene, q, sun, air) { this.slim = q.slim; this.low = q.name === 'low'; this.A = air;
+  constructor(R, scene, q, sun, air) { softSun = q.name !== 'low'; this.slim = q.slim; this.low = q.name === 'low'; this.A = air;
     this.R = R; this.scene = scene; this.sun = sun; this.hour = 16.2; this.speed = 0; this.exposure = .8; this.date = 0; this.W = weather(0, 16.2); this.over = this.W.over; this.mist = 0; this.wind = v3(R.id || 3.1, 1.7, .2); this.hi = new THREE.Vector4(); this.eye = new THREE.Vector2(); this.flash = 0;
     const V = () => ({ value: v3() }), F = (x = 0) => ({ value: x }), Q = () => ({ value: new THREE.Vector4() }), u = this.u = { uKs: F(), uGain: F(1), uMix: F(1), uPh: F(.3), uBow: F(), uFl: F(), uDkK: F(.6), uTrue: { value: v3(0, 1, 0) }, uMoon: { value: v3(.42, .55, -.72).normalize() }, uSunN: V(), uGr: V(), uS0: V(), uS1: V(), uS2: V(), uS3: V(), uE0: V(), uE1: V(), uD0: V(), uD1: V(), uD2: V(), uDz: V(), uWA: Q(), uWB: Q(), uWH: Q(), uHi: Q(), uLy: Q(), tAir: { value: air.air }, tA: { value: black }, tB: { value: black }, tHi: { value: black }, ...ENV };
     /* one box around the eye, always at the far end of the picture: the sky is drawn in one piece, straight onto the screen */
@@ -117,7 +149,7 @@ export class Env {
     ENV.uHz.value.set(...[.022, .026, .050].map((n, c) => q.hz[c] * g + n * nd)); ENV.uHg.value.set(...[.05, .055, .09].map((n, c) => q.hs[c] * g * 1.2 + n * nd));
     { /* in the evening the far air takes the colours of the day's sunset */ const w = smooth(.30, .08, e) * smooth(-.14, -.03, e) * .86, D = W.dusk, v = ENV.uHz.value, l = (v.x + v.y + v.z) / 3, n = d => d.map(x => x / (d[0] * .3 + d[1] * .55 + d[2] * .15)), A = n(D[1]), B = n(D[0]); v.set(lerp(v.x, l * lerp(1.08, A[0], .45), w), lerp(v.y, l * lerp(.94, A[1], .45), w), lerp(v.z, l * lerp(1.0, A[2], .45), w)); /* and towards the sun it glows orange, never brick red */ const g = ENV.uHg.value, k = (g.x + g.y + g.z) / 3 * (1 - .22 * w), o = w * .92; g.set(lerp(g.x, k * lerp(1.66, B[0], .4), o), lerp(g.y, k * lerp(.92, B[1], .4), o), lerp(g.z, k * lerp(.44, B[2], .4), o)); }
     { const o = smooth(.25, 1, this.over), w = (v, k) => { const l = (v.x + v.y + v.z) / 3; v.set(lerp(v.x, l * .96 * k, o), lerp(v.y, l * k, o), lerp(v.z, l * 1.06 * k, o)); }; w(ENV.uAmb.value, lerp(1, .82, day)); w(ENV.uHz.value, lerp(1, .74, day)); w(ENV.uHg.value, lerp(1, .52, day)); if (this.mist > 0) ENV.uHz.value.multiplyScalar(1 + this.mist * .16 * day); ENV.uMist.value = this.mist; }
-    this.hemi.intensity = .26 * (1 + .25 * smooth(.3, 1, this.over) * day) + (1 - day) * (ENV.uSub.value.x === 1 ? 1.5 : ENV.uSub.value.x === 2 ? 2.2 : (this.room || 0) * 2); this.hemi.color.setRGB(...(day > .5 ? [.56, .66, .84] : [.30, .38, .75])); this.scene.environmentIntensity = lerp(1.05, .93, day); this.exposure = 1; this.scene.fog.density = lerp(.00046, .0010, night) * (1 + this.over * .5 + this.mist * 7);
+    this.hemi.intensity = .26 * (1 + .25 * smooth(.3, 1, this.over) * day) + (1 - day) * (ENV.uSub.value.x === 1 ? 1.5 : ENV.uSub.value.x === 2 ? 2.2 : (this.room || 0) * 2); this.hemi.color.setRGB(...(day > .5 ? [.56, .66, .84] : [.30, .38, .75])); this.scene.environmentIntensity = lerp(1.05, .93, day); this.exposure = 1; this.scene.fog.density = lerp(.00031, .0010, night) * (1 + this.over * .5 + this.mist * 7);
   }
   update(dt) {
     if (this.fd !== this.date) { this.fd = this.date; ENV.uFall.value = season(this.date)[2]; } ENV.uClock.value += dt; { /* who still has the light on: homes, offices, and how many shops have closed */ const h = this.hour, q = (a, b) => smooth(a, b, h); ENV.uLate.value.set(h < 12 ? lerp(.26, 1, q(5, 7)) : lerp(1.2, .55, q(22.6, 24)) , h < 12 ? lerp(.42, 1.1, q(5.5, 8.5)) : lerp(1.15, .5, q(18.4, 23)), h < 12 ? 1 - q(6.5, 8.6) : q(20.5, 22.6)); } const W = this.W, w = W.wind * dt * .0017, a = W.dir || 0, c = Math.cos(a), s = Math.sin(a), C = this.cl; this.wind.x += c * w; this.wind.y += s * w; this.wind.z += dt * .00045; { const h = this.hi, f = dt * .019, g = dt * .012; h.x += c * f; h.y += s * f; h.z += c * g; h.w += s * g; const e = this.eye; h.x += e.x - (this._ex ?? e.x); h.y += e.y - (this._ez ?? e.y); h.z += e.x - (this._ex ?? e.x); h.w += e.y - (this._ez ?? e.y); this._ex = e.x; this._ez = e.y; }

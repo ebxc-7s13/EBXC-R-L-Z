@@ -16,12 +16,12 @@ export function ridge(x, y, o = 5) { let a = .5, s = 0, n = 0; for (let k = 0; k
 
 const files = { done: 0, total: 0, cb: null };
 export const onProgress = f => files.cb = f;
-const track = p => { files.total++; return p.then(r => { files.done++; files.cb?.(files.done / files.total); return r; }); };
+export const track = p => { files.total++; return p.then(r => { files.done++; files.cb?.(files.done / files.total); return r; }); };
 export const get = (u, t) => track(grab(A + u, t));
 // Model data travels as base64 text so that every viewer of a shared link can load it.
 export const bin = u => get(u, 'text').then(t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t).buffer; const s = atob(t), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++)a[i] = s.charCodeAt(i); return a.buffer; });
 export const cfg = { small: false }; // phones fetch the half-size set
-export const tex = (u, kind = 'c', o) => track(loadGPU(A + (cfg.small && !/^(bark|leaf|fern|gravel|log)/.test(u) ? u.replace('.webp', '_s.webp') : u), kind, o));
+export const tex = (u, kind = 'c', o) => track(loadGPU(A + (cfg.small && !/^(bark|fern|gravel|log)/.test(u) ? u.replace('.webp', '_s.webp') : u), kind, o));
 // Vertex data is only needed until the graphics card has it.
 const gone = function () { this.array = null; };
 export function release(g) { if (!g.boundingSphere) g.computeBoundingSphere(); for (const k in g.attributes) if (!g.attributes[k].isInstancedBufferAttribute) g.attributes[k].onUpload(gone); g.index?.onUpload(gone); return g; }
