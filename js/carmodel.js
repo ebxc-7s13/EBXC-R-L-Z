@@ -71,14 +71,14 @@ function join(list) {
 }
 function trimMaterial(M) {
   const lamps = { value: new Float32Array(6).fill(1) }, m = new THREE.MeshStandardMaterial({ vertexColors: true }); m.lamps = () => { for (const k in LAMP) lamps.value[LAMP[k]] = M[k].emissiveIntensity; };
-  m.onBeforeCompile = s => { env(s); s.uniforms.uLamp = lamps; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 em,fx;varying vec3 vEm;varying vec2 vRm;uniform float uLamp[6];').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEm=em*uLamp[int(fx.z+.5)];vRm=fx.xy;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vEm;varying vec2 vRm;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vRm.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vRm.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vEm;'); }; m.customProgramCacheKey = () => 'trim'; return m;
+  m.onBeforeCompile = s => { env(s, 'S'); s.uniforms.uLamp = lamps; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 em,fx;varying vec3 vEm;varying vec2 vRm;uniform float uLamp[6];').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEm=em*uLamp[int(fx.z+.5)];vRm=fx.xy;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vEm;varying vec2 vRm;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vRm.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vRm.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vEm;'); }; m.customProgramCacheKey = () => 'trim'; return m;
 }
 export function buildCar(kind, pack, paintHex) {
   const spec = CARS[kind], src = pack[kind], root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const tex = shared[kind] ??= detail(kind, src.info), B = src.body(), WH = src.wheels();
   const gore = { hits: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, wet: { value: 0 }, dirt: { value: .12 }, stripe: { value: kind === 'marlow' ? 1 : 0 } };
   const bloody = (m, stripe) => {
-    m.onBeforeCompile = s => { env(s);
+    m.onBeforeCompile = s => { env(s, 'S');
       Object.assign(s.uniforms, gore);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vR;uniform vec4 hits[8];uniform float dirt,stripe;float vBl;${GLSL_NOISE}`)

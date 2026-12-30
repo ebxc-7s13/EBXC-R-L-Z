@@ -8,7 +8,7 @@ import { shopSheet } from './shops.js';
 export function facade(T) {
   const m = new THREE.MeshStandardMaterial({ roughness: .8, metalness: 0, envMapIntensity: 1 });
   m.onBeforeCompile = s => {
-    env(s); Object.assign(s.uniforms, { tS: { value: T.signs }, tI: { value: T.shops ??= toGPU(shopSheet(), 'a', { wrap: false }) } });
+    env(s, 'G'); Object.assign(s.uniforms, { tS: { value: T.signs }, tI: { value: T.shops ??= toGPU(shopSheet(), 'a', { wrap: false }) } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aS;attribute vec4 aC;flat varying vec4 vS;flat varying vec3 vC,vWn;varying vec3 vWp;varying vec2 vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=aS;vC=aC.rgb;vT=uv*.01;vWp=position;vWn=normal;').replace('#include <common>', '#include <common>\n#define USE_UVX');
     s.vertexShader = s.vertexShader.replace('attribute vec4 aS;', '#ifndef USE_UV\nattribute vec2 uv;\n#endif\nattribute vec4 aS;').replace('#ifndef USE_UV\nattribute vec2 uv;\n#endif\n', '');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -147,7 +147,7 @@ export function ground(T, mir, kinds) {
   const m = new THREE.MeshStandardMaterial({ roughness: .9, envMapIntensity: 1 }), N = 1536, d = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const x = 1000 + i + .5, z = -768 + i + .5; let a = AV[0], b = ST[0]; for (const q of AV) if (Math.abs(q.c - x) < Math.abs(a.c - x)) a = q; for (const q of ST) if (Math.abs(q.c - z) < Math.abs(b.c - z)) b = q; d.set([a.c, a.h, b.c, b.h], i * 4); }
   const g = new THREE.DataTexture(d, N, 1, THREE.RGBAFormat, THREE.FloatType); g.needsUpdate = true;
   m.onBeforeCompile = s => {
-    env(s); Object.assign(s.uniforms, { tGr: { value: g }, tKd: { value: kinds }, ...mir });
+    env(s, 'G'); Object.assign(s.uniforms, { tGr: { value: g }, tKd: { value: kinds }, ...mir });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vWp,vWn;varying vec4 vMr;uniform mat4 mrM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=kind;vWp=position;vWn=normal;vMr=mrM*vec4(position,1.);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying float vK;varying vec3 vWp,vWn;varying vec4 vMr;uniform sampler2D tGr,tKd,mrT;/* small stones set by hand, in rows: x along the row */

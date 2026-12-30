@@ -11,7 +11,8 @@ export const RISE = 5.5, SET = 20;
 export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { value: v3(4.6, 3.3, 1.95) }, uAmb: { value: v3(.46, .5, .56) }, uHz: { value: v3(.5, .62, .78) }, uHg: { value: v3(1.25, .92, .62) }, uNight: { value: 0 }, uLate: { value: v3(1, 1, 0) }, uCity: { value: black }, uCityR: { value: new THREE.Vector4(0, 0, 0, 0) }, uWet: { value: 0 }, uClock: { value: 0 }, uRain: { value: 0 }, uFr: { value: 0 }, uPud: { value: 0 }, uOver: { value: 0 }, uMist: { value: 0 }, uSub: { value: new THREE.Vector4(0, 0, 0, 0) }, uN3: { value: noiseVolume() }, uShM: { value: black }, uShP: { value: new THREE.Vector4(0, 0, 0, 0) }, uShC: { value: new THREE.Vector4(0, 0, 80, 1) }, uBnc: { value: v3(.2, .17, .1) }, uCs: { value: black }, uCsA: { value: new THREE.Vector4(0, 0, 1, 0) }, uCsW: { value: new THREE.Vector4() }, uRm: { value: [0, 0, 0].map(() => new THREE.Vector4()) }, uRmS: { value: new THREE.Vector4(0, 0, 0, 0) }, uRmC: { value: v3(1.46, 1.40, 1.28) }, uFall: { value: 0 }, /* light from all around: see bounce.js */ uSfC: { value: bare }, uSfN: { value: bare }, uGI: { value: hollow }, uGIc: { value: new THREE.Vector4(0, 0, 0, 0) }, uGIr: { value: new THREE.Vector2(112, 470) }, /* the room around the player: corner and floor, turn, size; see indoor.js */ uIa: { value: new THREE.Vector4(0, 0, 0, 0) }, uIb: { value: new THREE.Vector4(1, 0, 0, 0) }, uIc: { value: new THREE.Vector4(1, 1, 1, 0) } };
 export const GI_LAYERS = 216; // 120 for the street, 96 for a room
 /* The picture is drawn smaller than it is shown, so textures are read a little sharper than usual */
-let softSun = false; export const env = s => { s.fragmentShader = (softSun ? '#define SOFTSUN\n' : '') + '#define PIXEL\n#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
+/* f: S for things that shine (paint, glass, chrome) and show the street on themselves, G for whatever the glass towers throw their patches of sun on. Asking for only what is needed keeps the shaders small: a graphics driver needs up to a second for each */
+let softSun = false; export const env = (s, f = '') => { s.fragmentShader = (softSun ? '#define SOFTSUN\n' : '') + (f.includes('S') ? '#define SHINY\n' : '') + (f.includes('G') ? '#define GLINT\n' : '') + '#define PIXEL\n#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
 export const CY = 30; // city ground level
 /* leaves know the month: birch and aspen are green until the autumn, then they turn gold, and oak and ash go orange and red */ export const LEAVES = 'uniform float uFall;vec3 leafy(vec3 c,float t,float k){float L=dot(c,vec3(.3,.6,.1)),y=smoothstep(.96,1.22,c.r/max(c.g,.002)),f=clamp(uFall*1.9-t*.75,0.,1.)*k;vec3 g=mix(vec3(.20,.33,.115),vec3(.26,.385,.13),t)*L;c=mix(c,g,y*(1.-clamp(uFall*1.6-t*.4,0.,1.)));return mix(c,mix(vec3(1.55,.80,.20),vec3(1.60,.44,.16),t)*L*1.25,(1.-y)*f);}';
 /* Looking through the lake. Light loses its red first, and the water itself glows a little: turquoise near the top, deep blue below.
@@ -99,9 +100,11 @@ C.lights_fragment_end = `
 #else
 irradiance*=(1.-giK)*skyS;iblIrradiance=mix(iblIrradiance*skyS,giV.rgb,giK);
 #endif
+#ifdef GLINT
 /* patches of sun that the windows of a tower throw back into the street: every pane hangs a little differently, so the patches are bent and broken */
 if(uGIc.w>0.&&inR<.5&&uSun.y>.07&&uNight<.5){vec3 gp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz;if(gp.x>1030.&&gp.x<2160.&&gp.y<37.){vec2 gq=(gp.xz-uShP.xy)*uShP.zw;vec4 gm=texture(uShM,gq);if(gm.a>.004){vec2 a=gp.xz*vec2(.33,.29)+gp.y*.21,i=floor(a),f=fract(a);float ss=0.;for(int y=0;y<=1;y++)for(int x=0;x<=1;x++){vec2 c=i+vec2(float(x),float(y)),h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5453);vec2 d=(f-vec2(float(x),float(y))-(h-.5)*.55);d=mat2(.92,.39,-.39,.92)*d;vec2 e=abs(d+.10*sin(d.yx*7.+h*6.))/vec2(.30+.14*h.x,.40+.12*h.y);ss+=(1.-smoothstep(.62,1.05,max(e.x,e.y)))*(.35+1.1*h.y);}
 float gn=(vec4(geometryNormal,0.)*viewMatrix).y;irradiance+=uSunC*gm.a*uSun.y*ss*mix(.45,1.,clamp(gn,0.,1.))*cloudShade(gp.xz)*(1.-smoothstep(34.,37.,gp.y))*(1.-uOver)*uShC.w;}}}
+#endif
 #endif
 ` + C.lights_fragment_end + `
 #ifdef USE_FOG
@@ -115,9 +118,11 @@ reflectedLight.indirectSpecular=inMirror(vL-vec3(uIb.z,0.,0.),inN(Rw),material.r
 #endif
 }else
 {vec3 wp0=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,Rw=(vec4(reflect(-geometryViewDir,geometryNormal),0.)*viewMatrix).xyz;float hl=max(length(Rw.xz),.05);vec2 hp=wp0.xz+Rw.xz/hl*24.,hq=(hp-uShP.xy)*uShP.zw;if(uShP.z>0.&&uShC.w>.5&&hq.x>0.&&hq.y>0.&&hq.x<1.&&hq.y<1.){vec2 cl=floor(hp/17.);float top=texture(uShM,hq).g+(fract(sin(dot(cl,vec2(12.9898,78.233)))*43758.5453)-.45)*16.*step(1008.,wp0.x),sf=3.+26.*material.roughness,hid=smoothstep(-sf,sf,top-(wp0.y+24.*Rw.y/hl))*(1.-smoothstep(.75,.98,Rw.y));reflectedLight.indirectSpecular*=mix(vec3(1.),clamp(uBnc*1.7/max(uHz,vec3(.02)),vec3(.12),vec3(1.)),hid);
+#ifdef SHINY
 /* paint, glass and polished stone in town mirror the street itself: walls with windows, the road, and between them the sky */
 if(material.roughness<.45&&wp0.x>1030.&&wp0.x<2170.){float ky=smoothstep(.45,.20,material.roughness),yy=wp0.y+24.*Rw.y/hl-30.,aa=abs(Rw.x)>abs(Rw.z)?hp.y:hp.x,hb=fract(sin(floor(aa/21.)*91.7)*43758.5453);vec2 fq=vec2(aa/3.2,yy/3.5),ff=fract(fq)-.5,fw=fwidth(fq);float wn=mix(smoothstep(.30,.24,abs(ff.x))*smoothstep(.33,.27,abs(ff.y)),.36,smoothstep(.25,.7,max(fw.x,fw.y)))*step(4.4,yy);vec3 al=mix(vec3(.44,.33,.25),vec3(.43,.43,.44),step(.45,hb))*(.72+.5*fract(hb*7.));al=mix(al,vec3(.05,.065,.08),wn*(1.-smoothstep(.10,.40,material.roughness)));al=mix(al,vec3(.12,.11,.10),smoothstep(4.7,4.1,yy)*.8);
 float NV=clamp(dot(geometryNormal,geometryViewDir),0.,1.);vec3 Fr=material.specularColor+(max(vec3(1.-material.roughness),material.specularColor)-material.specularColor)*pow(1.-NV,5.),wl=al*(uSunC*.30*max(0.,dot(uSun.xz,-Rw.xz)/hl)+uAmb*.80)*mix(1.,.45,uNight)+vec3(1.,.70,.40)*wn*uNight*.10*step(.5,fract(hb*13.+floor(aa/3.2)*.37+floor(yy/3.5)*.61)),rd=vec3(.105)*(uSunC*.30*max(uSun.y,0.)*max(sunS,.35)+uAmb*.75);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,mix(rd,wl,smoothstep(-.7,.5,yy))*Fr,max(hid,smoothstep(.2,-.9,yy))*ky);}
+#endif
 }else reflectedLight.indirectSpecular*=mix(1.,skyS,.7);}
 #endif
 if(uRmS.w>0.){float rl=roomLamp(cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,(vec4(geometryNormal,0.)*viewMatrix).xyz);if(rl>0.){reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.45+rl*uRmC*diffuseColor.rgb*.318;reflectedLight.indirectSpecular*=.5;}}
@@ -128,7 +133,7 @@ vec3 rv=reflect(-geometryViewDir,geometryNormal);float cF=.03+.35*pow(1.-clamp(d
 }
 #endif
 `;
-THREE.Material.prototype.onBeforeCompile = function (s) { env(s); };
+const shiny = m => m?.isMeshStandardMaterial && (m.roughness < .42 || m.clearcoat > 0) ? 'S' : ''; THREE.Material.prototype.onBeforeCompile = function (s) { env(s, shiny(this)); }; THREE.Material.prototype.customProgramCacheKey = function () { return (this?.onBeforeCompile || '').toString() + shiny(this); };
 
 // The filters that turn the sky into soft light take a graphics driver seconds to translate. Asked for at the very start, that time is spent while files download.
 let early = null; export const primeSky = R => { const pm = new THREE.PMREMGenerator(R), rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter }); early = { pm, pr: pm.fromCubemap(rt.texture) }; rt.dispose(); };
