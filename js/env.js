@@ -14,6 +14,8 @@ export const GI_LAYERS = 216; // 120 for the street, 96 for a room
 /* f: S for things that shine (paint, glass, chrome) and show the street on themselves, G for whatever the glass towers throw their patches of sun on. Asking for only what is needed keeps the shaders small: a graphics driver needs up to a second for each */
 let softSun = false; export const env = (s, f = '') => { s.fragmentShader = (softSun ? '#define SOFTSUN\n' : '') + (f.includes('S') ? '#define SHINY\n' : '') + (f.includes('G') ? '#define GLINT\n' : '') + '#define PIXEL\n#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
 export const CY = 30; // city ground level
+/* skin: light goes a little way in and comes out again red, but only where the sun just grazes it. In the shade there is nothing of the kind */
+export const FLESH = k => `{vec3 Ls=(viewMatrix*vec4(uSun,0.)).xyz;float nl=dot(geometryNormal,Ls),sv=clamp(dot(reflectedLight.directDiffuse,vec3(.333))/max(dot(diffuseColor.rgb*uSunC,vec3(.333))*.3183*max(nl,.03),1e-4),0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*.3183*${k}*sv*vec3(.32,.09,.045)*smoothstep(-.02,.12,nl)*(1.-smoothstep(.10,.65,nl));}`;
 /* leaves know the month: birch and aspen are green until the autumn, then they turn gold, and oak and ash go orange and red */ export const LEAVES = 'uniform float uFall;vec3 leafy(vec3 c,float t,float k){float L=dot(c,vec3(.3,.6,.1)),y=smoothstep(.96,1.22,c.r/max(c.g,.002)),f=clamp(uFall*1.9-t*.75,0.,1.)*k;vec3 g=mix(vec3(.20,.33,.115),vec3(.26,.385,.13),t)*L;c=mix(c,g,y*(1.-clamp(uFall*1.6-t*.4,0.,1.)));return mix(c,mix(vec3(1.55,.80,.20),vec3(1.60,.44,.16),t)*L*1.25,(1.-y)*f);}';
 /* Looking through the lake. Light loses its red first, and the water itself glows a little: turquoise near the top, deep blue below.
    uSub.x: 0 the eye is above the water, 1 it is under, 2 it is under but behind the glass of the dome; uSub.y: clear meters in front of the eye */
@@ -45,7 +47,7 @@ ${SEA}
 vec4 inAt(vec3 l,vec3 n){const vec3 h=vec3(.5/64.,.5/16.,.5/64.);vec3 e=clamp(l*uIc.xyz+n*h*1.15,h,1.-h),w=n*n;float y=e.y*16.+${GI_LAYERS - 96}.;vec4 r=textureLod(uGI,vec3(e.xz,(y+(n.x>0.?0.:16.))/${GI_LAYERS}.),0.)*w.x+textureLod(uGI,vec3(e.xz,(y+(n.y>0.?32.:48.))/${GI_LAYERS}.),0.)*w.y+textureLod(uGI,vec3(e.xz,(y+(n.z>0.?64.:80.))/${GI_LAYERS}.),0.)*w.z;return vec4(r.rgb/max(r.a,.02),1.);}
 /* the light that comes from everywhere but the sun and the lamps themselves: from the sky as far as it can be seen from here, and from every wall, road and leaf around. a: how open the place is. k: how far the answer can be trusted, j: a random number that hides the seam between the fine box and the coarse one */ vec4 giAt(vec3 p,vec3 n,float j,out float k){k=0.;if(uGIc.w<=0.)return vec4(0.);
 #ifndef OUTDOOR
-if(uIa.w>0.){vec3 l=inL(p),e=l*uIc.xyz;if(all(greaterThan(e,vec3(-.006)))&&all(lessThan(e,vec3(1.006)))){k=1.;inR=1.;vec3 N=inN(n);
+if(uIa.w>0.){vec3 l=inL(p),e=l*uIc.xyz;if(all(greaterThan(e,vec3(-uIc.w)))&&all(lessThan(e,vec3(1.+uIc.w)))){k=1.;inR=1.;vec3 N=inN(n);
 #ifdef PIXEL
 /* a little to and fro along the surface, different in every frame, so that the boxes do not show */float j2=fract(uGIc.z*1.618+52.98291*fract(dot(gl_FragCoord.yx+vec2(47.,17.),vec2(.06711056,.00583715))));vec3 J=(vec3(j,j2,fract(j+j2))-.5)*vec3(1./64.,1./16.,1./64.)*.72/uIc.xyz;l+=J-N*dot(J,N);
 #endif
@@ -63,7 +65,7 @@ C.normal_fragment_maps = C.normal_fragment_maps.replaceAll('texture2D( normalMap
 C.lights_fragment_begin = C.lights_fragment_begin.replace('vec3 geometryClearcoatNormal = vec3( 0.0 );', `vec3 geometryClearcoatNormal = vec3( 0.0 );
 float sunS=1.,skyS=1.,giK=0.;vec4 giV=vec4(0.);
 #ifdef USE_FOG
-{vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec2 k=sunSky(wp,wn);float far=smoothstep(uShC.z*.72,uShC.z*.95,distance(wp.xz,uShC.xy));skyS=mix(1.,k.y,uShC.w);sunS=mix(1.,k.x,far*uShC.w)*cloudShade(wp.xz);giV=giAt(wp,wn,fract(uGIc.z+52.98291*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),giK);giK*=uShC.w;if(inR>.5){sunS=0.;skyS=1.;}
+{vec3 wp=cameraPosition+(vec4(vFogP,0.)*viewMatrix).xyz,wn=(vec4(geometryNormal,0.)*viewMatrix).xyz;vec2 k=sunSky(wp,wn);float far=smoothstep(uShC.z*.72,uShC.z*.95,distance(wp.xz,uShC.xy));skyS=mix(1.,k.y,uShC.w);sunS=mix(1.,k.x,far*uShC.w)*cloudShade(wp.xz);giV=giAt(wp,wn,fract(uGIc.z+52.98291*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),giK);giK*=uShC.w;if(inR>.5){if(uIb.w<.5)sunS=0.;skyS=1.;}
 #ifdef INROOM
 if(uIa.w>0.)sunS=inSun(vL-vec3(uIb.z,0.,0.));
 #endif

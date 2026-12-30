@@ -131,6 +131,12 @@ export class Rail {
     const base = this.world, me = this, w = Object.create(base), at = (x, z) => { for (const c of me.live) { if (c.t !== me.S.deck?.t) continue; const l = t4.set(x, c.p.y + FLOOR, z).applyMatrix4(c.I); if (me.within(c, l, -.02)) { l.y = FLOOR + .03; return l.applyMatrix4(c.M).y; } } return null; };
     w.height = (x, z) => at(x, z) ?? base.height(x, z); w.normal = (x, z, o, k) => at(x, z) === null ? base.normal(x, z, o, k) : (o || V()).set(0, 1, 0); w.floor = (x, z, y) => at(x, z) ?? base.floor(x, z, y); w.deck = (x, z, y) => at(x, z) ?? base.deck?.(x, z, y); return w;
   }
+  /* the light in the car the player is in is worked out like that of a room, with the world passing by outside */
+  inner() {
+    const b = this.bounce; if (!b) return; const S = this.S, c = S.deck?.car || (S.ride && !S.ride.tour && S.ride.car) || null, mine = b.in?.key === this, R = c?.T?.inn?.geometry.userData.room; if (!R) { if (mine) b.room(null); return; }
+    const e = c.M.elements, n = Math.hypot(e[8], e[10]) || 1, s = e[8] / n, k = e[10] / n, f = { ox: e[12] + s * R.z0, y: e[13] + FLOOR, oz: e[14] + k * R.z0, c: k, s, L: R.w, R: R.w, D: R.z1 - R.z0, H: R.H }; if (!mine || this.lit !== c.T) { b.room(f, R.P, { P: [] }, { am: 1, key: this, train: true, sides: R.sides }); this.lit = c.T; } else b.in.move(f);
+    /* no daylight in a tunnel */ const o = b.in.u.uOut, dark = this.world.height(e[12], e[14]) > e[13] + 3; o.value += ((dark ? 0 : 1) - o.value) * .25; { let i = 0; const u = ENV.uRmS.value; if (u.w > 0) for (const q of this.live) if (i < 3 && q.t === this.live[0].t) { if (q === c) ENV.uRm.value[i].y = -999; i++; } }
+  }
   /* solid walls exist only for the few cars near the player */
   walls() {
     const h = this.hero.pos, S = this.S, want = []; if (S.foot || S.deck) for (const k in this.lines) for (const t of this.lines[k].trains) for (const c of t.cars) { const d = t.L.d; if (Math.abs(c.p.y + 2 - h.y) > 9) continue; const x = c.p.distanceTo(h); if (x < d.L / 2 + 16) want.push([x, c]); } want.sort((a, b) => a[0] - b[0]); this.live = want.slice(0, 4).map(e => e[1]); { /* their lamps shine on everybody inside */ let n = 0; const u = ENV.uRmS.value; if (want.length) { const T0 = this.live[0].t; for (const c of this.live) if (n < 3 && c.t === T0) { const e = c.M.elements; ENV.uRm.value[n++].set(e[12] + e[4] * 2.3, e[13] + e[5] * 2.3, e[14] + e[6] * 2.3, c.yaw); } u.set(this.live[0].T.w + .08, 1.42, T0.L.d.L / 2 + T0.L.d.gap / 2 + .02, n); ENV.uRmC.value.set(1.46, 1.40, 1.28); } else u.w = 0; }
@@ -148,7 +154,7 @@ export class Rail {
   /* the camera stays inside the walls too */
   eye(p) { const c = this.S.deck.car, w = c.T.w - .22; p.applyMatrix4(c.I); p.x = clamp(p.x, -w, w); p.y = clamp(p.y, FLOOR + .3, FLOOR + HEAD - .16); p.applyMatrix4(c.M); }
   carry(dt) {
-    const S = this.S, h = this.hero, dk = S.deck; this.walls(); this.bellows(); const spin = (c, o) => { o.multiplyMatrices(c.M, MI.copy(c.M0).invert()); return Math.atan2(o.elements[8], o.elements[0]); };
+    const S = this.S, h = this.hero, dk = S.deck; this.walls(); this.inner(); this.bellows(); const spin = (c, o) => { o.multiplyMatrices(c.M, MI.copy(c.M0).invert()); return Math.atan2(o.elements[8], o.elements[0]); };
     /* bodies, each with the car it lies in */ const body = (p, c) => { const r = p.rag, a = spin(c, MD); if (r.b.length && !r.frozen) { q2.setFromAxisAngle(UP, a); for (const o of r.b) { const t = o.d.translation(), q = o.d.rotation(), v = o.d.linvel(); o.d.setTranslation(t1.set(t.x, t.y, t.z).applyMatrix4(MD), false); q1.set(q.x, q.y, q.z, q.w).premultiply(q2); o.d.setRotation(q1, false); o.d.setLinvel(t1.set(v.x, v.y, v.z).applyQuaternion(q2), false); } } t1.set(p.x, p.y, p.z).applyMatrix4(MD); p.x = t1.x; p.y = t1.y; p.z = t1.z; if (r.asleep || r.light) p.yaw += a; };
     for (const w of this.pax.all) if (w.p.rag && w.car) body(w.p, w.car);
     for (const [c, set] of this.fx.stains) { if (c.p.distanceToSquared(h.pos) > 40000) { this.fx.wipe(c, set); continue; } spin(c, MD); this.fx.shift(set, MD); } for (const [c, set] of this.marks.stains) { if (c.p.distanceToSquared(h.pos) > 40000) { this.marks.wipe(c, set); continue; } spin(c, MD); this.marks.shift(set, MD); }
