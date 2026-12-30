@@ -44,7 +44,10 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - **Expanded park wildlife**, among them lions, tigers, cheetahs, leopards, panthers, wolves, foxes, hyenas, pandas, gorillas, monkeys, rhinos, hippos, elephants, giraffes, polar bears, ibex and tortoises, plus birds. They live in small groups with their young, each in its own kind of country: savanna, jungle, cold forest, mountains, meadows and ponds. They have real fur, drawn hair by hair when you come close. The groups graze, rest, sleep at night with one or two on watch, and hunt each other: they stalk, chase and feed.
 - **Ibis Reach Bird Sanctuary.** Open Animals on your map to find the wetland and ten snakes, each with the pattern of its kind. They follow the curves of their own path, and the king cobra stands up and spreads its hood when you come close. Watch waterbirds along the bank and look for a barn owl after dusk.
 - **Approach slowly.** You can scatter a herd by sprinting or shooting. Only nearby predators can chase you. Watch for flanking packs and short cheetah sprints.
-- **Scavenging and decay.** Back away to watch vultures and hyenas feed. You can revisit the bones of animals and people during the same run. A new run clears the remains.
+- **True size.** An elephant bull is more than three meters tall, and a moose looks down on you.
+- **Hunt, feed and ride.** Take the meat of an animal you have shot and throw it to a wolf, tiger, lion, cheetah, panther or bear. Whoever has eaten from your hand trusts you until the next evening, follows you, defends you and lets you ride. A cheetah reaches 100 km/h.
+- **The dead stay.** Whoever dies lies where he fell for three days, animal or human. After that only the skeleton is left. Vultures, hyenas and foxes come to feed, and two days after a hunt new animals take the place of the dead ones.
+- **Woods with an inside.** Young trees wait under the old ones, ferns stand in the damp hollows, moss covers logs and boulders, and early and late the sun falls through the roof in beams.
 - **Long daylight.** A day lasts about an hour and a half, the sunset over the sea a quarter of an hour, and the night four minutes.
 - **Mountains you can climb.** Real eroded ranges surround the park, up to 791 meters. Walk up, and climb with hands and feet where the rock is too steep. Five more named summits have a cairn, a flag, a prize and a view over the lake to the city.
 - The barrier opens for people with the $1,000 park pass, which you buy once.
@@ -52,9 +55,12 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 ### Halcyon Bay
 
 - **A city that works.** Villas under palms, family streets, brownstones, an old town, offices, a harbour and a poor quarter of tin roofs, with a City Hall, a hospital, police, a court, a fire station, a library, a school and a post office between them.
+- **Streets as in a big American city.** Cast-iron shop fronts, limestone entrances, stoops, striped awnings and fire escapes, with real rooms behind the glass. Pavement flags with cracks and old gum, granite kerbs, steel cellar doors, news stands, bus shelters with posters, street screens, planters and trees in iron grates.
+- **Halcyon Avenue** is the street of offices: tall slabs of stone and bronze glass over high lobbies, and squares with water and flags. Busiest at half past eight and at half past five. **Orchard Row** is the richest street in town: three towers as thin as pencils, up to four hundred meters high, mansions, doormen in long coats and supercars at the kerb.
+- **Lives of their own.** People shop, carry the bags to the car and drive home. They wait at bus stops, wave for a cab, drink coffee on the way to the office and put up umbrellas in the rain. Buses, couriers and the garbage truck do their rounds, and children walk to school.
 - **Every door opens.** About 2,480 buildings, each with rooms, furniture and people inside. Take the lift or the stairs to the other floors and the roof. Eat, sleep, dress, borrow money, ask for work.
 - **Fourteen thousand people** with a name, a home, a family, a job and a plan for the day. They walk, drive and take the metro to work and come home at night. Talk to any of them. They remember how you treated them.
-- **Halcyon Stadium.** Penalties, five against five, a lap race, or a seat in the stand, for up to $500. The ball has weight, spin and bounce.
+- **Halcyon Stadium**, a ground of red brick with arches, iron gates and ticket windows. Penalties, five against five, a lap race, or a seat in the stand, for up to $500. The ball has weight, spin and bounce.
 - **Halcyon Galleria**, a shopping mall on three floors, and **Neon Row**, six clubs with music of their own.
 - **Yards, squares and roofs** full of food trucks, beer gardens, stages, courts, building sites, gardens, solar panels and terraces.
 - **Trains you can walk around in.** The Halcyon Express circles the whole map in 10.9 km. The Skyline metro runs straight through the towers. Step in at a platform, walk from car to car while it runs, take a seat, get off where you like. Guns work in there too, and the passengers run. Both are free.
@@ -63,6 +69,19 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 - **Northstar Bank and City Hall**, with columns, flags, a clock that runs and work inside the Jobs list. People gather in front of City Hall every third day.
 - **Six stars.** Armoured FBI trucks, army lorries, soldiers in full gear and helicopters with search lights.
 - **Street life.** Grandparents, children hand in hand with a grown-up, dogs in eight coats and pigeons.
+
+### The beach and the islands
+
+- **Halcyon Beach** runs along the whole city: white sand, water as clear as glass over a reef, sunshades, sandcastles and boats.
+- **Long Cay**, twelve minutes out by ferry: palms, hammocks, and houses on stilts over a turquoise lagoon.
+- **Kalani**, a green volcano with ridges as sharp as folded paper, a village on the bay, a trail through the jungle and a waterfall of fifty meters.
+- **Pilot Rock** with a lighthouse to climb, jet skis, turtles, rays, sharks and dolphins, and far out a whale that jumps. Go by ferry, helicopter, jet ski, or swim the whole way.
+
+### Sky, weather and seasons
+
+- **One sky.** The low clouds are real volumes, and light is followed on its way through them. The high ones are feathers of ice. Their shadows move over the land.
+- **A calendar.** The game starts on Saturday, 20 June, and every day has weather of its own that grows out of the day before: feathers of ice announce a front, the front brings rain, and the air behind it is clear. There are twelve kinds of sky, and a forecast for six days on the big map.
+- **No two sunsets are the same.** Gold, pink, red or plain grey: it depends on the clouds of that evening. The moon goes through its phases, and leaves turn in autumn.
 
 ### Things to do
 
@@ -77,7 +96,7 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 ### Light, water and motion
 
 - **Grass and forest** are real blades, seed heads, flowers, clover, ferns, young spruces, fallen leaves, twigs and cones, not pictures of them. Gusts of wind cross the meadows in waves. Under aspens the ground is golden, under pines it is brown with needles.
-- **Sunlight** is worked out from real air: white at noon, orange when it has to cross forty times as much of it in the evening. The sky, the haze and the light in the shade come from the same sums. Clouds are photographs, and their shadows drift over the hills.
+- **Sunlight** is worked out from real air: white at noon, orange when it has to cross forty times as much of it in the evening. The sky, the haze and the light in the shade come from the same sums. The haze takes the color out of far hills, and the camera keeps both the bright sky and the shady street in the picture.
 - **Shadows reach as far as you can see**, trees shade their own leaves, light bounces off the ground, and small things are dark where they touch it. The camera opens and closes like an eye.
 - **Water** moves with 44 waves, each at the speed a wave of its length really has. Boats, swimmers and falling things push it, and the ripples spread. Hulls float because of the water they press aside, so they heave and roll with every wave.
 - **Cars** have an engine curve, wheels that can spin or lock, and tyres with one budget of grip for turning, braking and speeding up. They dive, squat and roll, and lose grip on wet asphalt, sand and grass. Drive into the lake and the car floats, fills up and sinks.
@@ -87,9 +106,14 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 
 | | |
 |---|---|
+| ![Orchard Row, the richest street in town](docs/row.jpg) | ![Halcyon Avenue, the street of offices](docs/office.jpg) |
+| ![The gate of Halcyon Stadium](docs/stadium-front.jpg) | ![A bus shelter in the Old Town at night](docs/shelter.jpg) |
+| ![Houses over the lagoon of Long Cay](docs/cay.jpg) | ![Kalani, the green volcano](docs/kalani.jpg) |
+| ![Evening on Halcyon Beach](docs/beach.jpg) | ![Riding a tiger](docs/tiger.jpg) |
+| ![Frost Hollow under northern lights](docs/frost.jpg) | ![The Monkey Temple in the jungle](docs/temple.jpg) |
 | ![Sunset over the boulevard](docs/sunset.jpg) | ![A street in the Financial District](docs/city-day.jpg) |
 | ![The house film at the Meridian](docs/cinema.jpg) | ![A match at Halcyon Stadium](docs/stadium.jpg) |
-| ![Yards and roofs on Neon Row](docs/yards.jpg) | ![Repairs, parked cars and a guitar shop](docs/street.jpg) |
+| ![Yards and roofs on Neon Row](docs/yards.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
 | ![Snowbell Monastery in the snow](docs/monastery.jpg) | ![The way up through the snow](docs/snow-stairs.jpg) |
 | ![Galloping across the meadow](docs/horse.jpg) | ![Sundown Stables](docs/stables.jpg) |
 | ![The great hall](docs/hall.jpg) | ![Inside the Halcyon Express](docs/train-inside.jpg) |
@@ -97,14 +121,14 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 | ![On the summit of Cloudcomb, with the lake and the city far below](docs/summit.jpg) | ![Climbing a rock face](docs/climb.jpg) |
 | ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) | ![The promenade and a coffee house](docs/promenade.jpg) |
 | ![Elephants with their young at a pond](docs/herd.jpg) | ![Elk, bison and horses in the park](docs/attack.jpg) |
-| ![The gate of Mirror Lake World](docs/lake-gate.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
-| ![Diving to the sunken ship](docs/dive.jpg) | ![A speedboat on the lake](docs/speedboat.jpg) |
-| ![Painted Springs](docs/springs.jpg) | ![Monkey Temple](docs/temple.jpg) |
-| ![Zebras and gazelles in the savanna](docs/wildlife.jpg) | ![The bullet train above the park](docs/train-outside.jpg) |
-| ![Treetop Village at night](docs/treetop.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
+| ![Diving to the sunken ship](docs/dive.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
+| ![A speedboat on the lake](docs/speedboat.jpg) | ![Zebras and gazelles in the savanna](docs/wildlife.jpg) |
+| ![Painted Springs](docs/springs.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
+| ![The bullet train above the park](docs/train-outside.jpg) | ![A guitar shop in the Old Town, late in the afternoon](docs/street.jpg) |
+| ![Treetop Village at night](docs/treetop.jpg) | ![The gate of Mirror Lake World](docs/lake-gate.jpg) |
 | ![The map of the park, the mountains and the city](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
 | ![The manual](docs/manual.jpg) | ![A bullpup rifle on a crossing](docs/guns.jpg) |
-| ![The Hangar with ten vehicles](docs/hangar.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
+| ![The Hangar with ten vehicles](docs/hangar.jpg) | ![A bakery, and coffee tables on the pavement](docs/shop.jpg) |
 
 ![On a phone, sideways and upright](docs/phone.jpg)
 

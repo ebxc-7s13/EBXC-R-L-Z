@@ -10,7 +10,7 @@ export const ENV = { uSun: { value: v3(-.62, .4, .66).normalize() }, uSunC: { va
 /* The picture is drawn smaller than it is shown, so textures are read a little sharper than usual */
 export const env = s => { s.fragmentShader = '#undef texture2D\n#define texture2D(a,b) texture(a,b,-.55)\n' + s.fragmentShader; return Object.assign(s.uniforms, ENV); };
 export const CY = 30; // city ground level
-/* leaves know the month: birch and aspen are green until the autumn, then they turn gold, and oak and ash go orange and red */ export const LEAVES = 'uniform float uFall;vec3 leafy(vec3 c,float t,float k){float L=dot(c,vec3(.3,.6,.1)),y=smoothstep(.96,1.22,c.r/max(c.g,.002)),f=clamp(uFall*1.9-t*.75,0.,1.)*k;vec3 g=mix(vec3(.47,.79,.23),vec3(.57,.86,.28),t)*L;c=mix(c,g,y*(1.-clamp(uFall*1.6-t*.4,0.,1.)));return mix(c,mix(vec3(1.55,.80,.20),vec3(1.60,.44,.16),t)*L*1.25,(1.-y)*f);}';
+/* leaves know the month: birch and aspen are green until the autumn, then they turn gold, and oak and ash go orange and red */ export const LEAVES = 'uniform float uFall;vec3 leafy(vec3 c,float t,float k){float L=dot(c,vec3(.3,.6,.1)),y=smoothstep(.96,1.22,c.r/max(c.g,.002)),f=clamp(uFall*1.9-t*.75,0.,1.)*k;vec3 g=mix(vec3(.27,.47,.14),vec3(.35,.55,.17),t)*L;c=mix(c,g,y*(1.-clamp(uFall*1.6-t*.4,0.,1.)));return mix(c,mix(vec3(1.55,.80,.20),vec3(1.60,.44,.16),t)*L*1.25,(1.-y)*f);}';
 /* Looking through the lake. Light loses its red first, and the water itself glows a little: turquoise near the top, deep blue below.
    uSub.x: 0 the eye is above the water, 1 it is under, 2 it is under but behind the glass of the dome; uSub.y: clear meters in front of the eye */
 export const SEA = `
