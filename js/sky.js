@@ -59,4 +59,7 @@ hz
 #ifdef ENVP
 /* what lights the shade is not only blue sky but also walls, dust and everything else that throws light back */ c=mix(c,vec3(dot(c,vec3(.30,.55,.15)))*vec3(1.03,1.,.95),mix(.44,.13,uGIc.w)*day);
 #endif
+#ifndef ENVP
+/* seen from under the water there is no horizon: far away there is only more water */ if(uSub.x>.5&&uSub.x<1.5&&d.y<.2)c=mix(uSub.w>.5?ocCol(d,min(26.4,cameraPosition.y)):seaCol(d,min(23.,cameraPosition.y)),c,smoothstep(.06,.2,d.y));
+#endif
 c=min(c,vec3(90.));if(any(isnan(c)))c=uHz;gl_FragColor=vec4(c,1.);}`;

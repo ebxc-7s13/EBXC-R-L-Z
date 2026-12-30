@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clamp, damp, lerp, smooth, rng, vnoise, sent, GLSL_NOISE } from './lib.js';
 import { env, ENV } from './env.js';
 import { merge, box, cyl, sph, kitMaterial, palm, rough, leaves } from './kits.js';
+import { frond } from './frond.js';
 import { SL, KAL, CAYS, ROCK, swell } from './ocean.js';
 import { plants, things, vessels, hale } from './tropic.js';
 import { G } from './vehicle.js';
@@ -61,10 +62,10 @@ class Carpet {
 }
 
 /* the bed of the lagoon close by: coral heads, sponges, fans, sea grass */
-const SEAK = ['rock', 'brain', 'branch', 'table', 'tube', 'fan', 'anem', 'grass'], SEAC = [90, 90, 110, 70, 60, 60, 50, 260];
+const SEAK = ['rock', 'brain', 'branch', 'table', 'tube', 'fan', 'anem', 'grass'], SEAC = [90, 140, 170, 80, 100, 90, 90, 260];
 class Reef extends Carpet {
   constructor(bed, kit, low, scene) { super(bed, Object.fromEntries(KINDS.map((k, i) => [k, kit.G[SEAK[i] || 'rock']])), k => kit.m1, low, scene); this.m.forEach((m, i) => { if (i >= SEAK.length) { scene.remove(m); m.off = 1; } else if (SEAK[i] === 'fan' || SEAK[i] === 'grass') m.material = kit.m2; }); for (const s of this.s) if (s) scene.remove(s); this.R = low ? 30 : 52; }
-  cell(i, j) { const key = i * 4096 + j; let L = this.cells.get(key); if (L) return L; L = []; const r = rng(Math.abs(i * 19349663 ^ j * 83492791) % 2147483647 + 1); for (let k = 0; k < 5; k++) r(); const b = this.bed, n = this.low ? 26 : 74; for (let q = 0; q < n; q++) { const x = (i + r()) * CELL, z = (j + r()) * CELL, a = r(), c = r(), e = r(), d = -b.at(x, z); if (d < .8 || d > 24 || x < 2262) continue; const g = vnoise(x * .036 + 9, z * .036), z2 = vnoise(x * .010, z * .010 + 30), p = smooth(.50, .70, g) * (.25 + .75 * smooth(.40, .58, z2)); let k = -1, s = .7 + e * .9; if (a < p) k = c < .09 ? 0 : c < .32 ? 1 : c < .55 ? 2 : c < .69 ? 3 : c < .80 ? 4 : c < .91 ? 5 : 6; else if (vnoise(x * .05 + 40, z * .05) > .60 && a < p + .75) { k = 7; s = .5 + e * .5; } else if (a > .985) k = c < .5 ? 0 : 1; if (k < 0) continue; if (k === 3 && d < 1.5) k = 1; s = Math.min(s, (d - .35) / [.9, .75, 1, .8, .95, 1.25, .6, 1.2][k]); if (s < .3) continue; const m = new Float32Array(16); M.compose(t1.set(x, SL - d - .05, z), Q.setFromEuler(E.set(0, a * 97, 0)), S1.setScalar(s)).toArray(m); L.push([k, x, z, m]); } this.cells.set(key, L); if (this.cells.size > 420) this.cells.delete(this.cells.keys().next().value); return L; }
+  cell(i, j) { const key = i * 4096 + j; let L = this.cells.get(key); if (L) return L; L = []; const r = rng(Math.abs(i * 19349663 ^ j * 83492791) % 2147483647 + 1); for (let k = 0; k < 5; k++) r(); const b = this.bed, n = this.low ? 26 : 74; for (let q = 0; q < n; q++) { const x = (i + r()) * CELL, z = (j + r()) * CELL, a = r(), c = r(), e = r(), d = -b.at(x, z); if (d < .8 || d > 24 || x < 2262) continue; const g = vnoise(x * .036 + 9, z * .036), z2 = vnoise(x * .010, z * .010 + 30), p = smooth(.50, .70, g) * (.25 + .75 * smooth(.40, .58, z2)); let k = -1, s = .7 + e * .9; if (a < p) k = c < .09 ? 0 : c < .32 ? 1 : c < .55 ? 2 : c < .69 ? 3 : c < .80 ? 4 : c < .91 ? 5 : 6; else if (vnoise(x * .05 + 40, z * .05) > .60 && a < p + .75) { k = 7; s = .5 + e * .5; } else if (a > .985) k = c < .5 ? 0 : 1; if (k < 0) continue; if (k === 3 && d < 1.5) k = 1; s = Math.min(s, (d - .35) / [.9, .75, 1, .8, .95, 1.25, .6, 1.2][k]); if (s < .3) continue; const m = new Float32Array(16); M.compose(t1.set(x, SL - d - .05, z), Q.setFromEuler(E.set(0, a * 97, 0)), S1.setScalar(s)).toArray(m); L.push([k, x, z, m]); /* life sits on the stones, one kind beside the other */ if (!k && s > .55) for (let i = 0, c2 = this.low ? 2 : 3 + r() * 4 | 0; i < c2; i++) { const b2 = r() * 6.283, u = Math.sqrt(r()) * .85, k2 = [1, 2, 4, 5, 2, 6, 1, 4][r() * 8 | 0], s2 = Math.min(s * (.34 + r() * .4), (d - s * .8 - .2) / [.9, .75, 1, .8, .95, 1.25, .6, 1.2][k2]); if (s2 < .22) continue; const m2 = new Float32Array(16), X = x + Math.cos(b2) * u * s, Z = z + Math.sin(b2) * u * s; M.compose(t1.set(X, SL - d - .05 + s * (.74 - .62 * u * u) - .10 * s2, Z), Q.setFromEuler(E.set(Math.sin(b2) * u * .5, r() * 6.283, -Math.cos(b2) * u * .5)), S1.setScalar(s2)).toArray(m2); L.push([k2, X, Z, m2]); } } this.cells.set(key, L); if (this.cells.size > 420) this.cells.delete(this.cells.keys().next().value); return L; }
 }
 /* what the ferry calls at: name, berth, heading of the ship, where one steps ashore */
 const STOPS = [{ id: 'city', name: 'Halcyon Pier', x: 2453, z: 120, yaw: 0, land: [2432, 120, -PI / 2], h: 160 }, { id: 'long', name: 'Long Cay', x: tip(LJ, LJ.n * 4.8 + 3.4)[0], z: tip(LJ, LJ.n * 4.8 + 3.4)[1], yaw: PI / 2 - L0.r, land: [...tip(LJ, LJ.n * 4.8 - 5), LJ.yaw + PI] }, { id: 'kal', name: 'Hale Kai, Kalani', x: tip(KJ, KJ.n * 4.8 + 3.4)[0], z: KJ.z, yaw: PI, land: [...tip(KJ, KJ.n * 4.8 - 5), KJ.yaw + PI] }];
@@ -73,7 +74,7 @@ const FARE = 15;
 export class Isles {
   constructor(o) { // {R, RP, phys, scene, q, bed, world, sky, traffic, cits, people, hero, S, jobs, snd, fx, save, keep, hint, tip, pop, fade, post, amb, heal}
     Object.assign(this, o); const low = this.low = this.q.name === 'low', g = this.g = new THREE.Group(), m = this.mv = new THREE.Group(); g.userData.still = true; this.scene.add(g, m); this.t = 0; this.sets = []; this.wind = V();
-    this.km = kitMaterial({ grain: .8, double: 1 }); this.bm = kitMaterial({ grain: .12, double: 1 }); this.pm = kitMaterial({ double: 1, keep: 1 }); this.K = plants(low); this.TH = things(low); this.VS = vessels(low);
+    this.km = kitMaterial({ grain: .8, double: 1 }); this.bm = kitMaterial({ grain: .12, double: 1 }); this.pm = frond(); this.K = plants(low); this.TH = things(low); this.VS = vessels(low);
     this.palms(); this.under(); this.reef = new Reef(this.bed, this.sea.kit, low, this.scene); this.build(); this.falls(); this.boats(); this.folk(); this.crabs();
   }
   y(x, z) { return SL + this.bed.at(x, z); }
