@@ -5,12 +5,13 @@
 // frame through a height picture of the whole map; what they hit is lit by the sun, by the lamps and by the same picture of light,
 // so light goes on from wall to wall. Every surface in the game then reads it with three lookups (see giAt in env.js).
 import * as THREE from 'three';
-import { ENV, CY } from './env.js';
+import { ENV, CY, GI_LAYERS } from './env.js';
+import { Indoor } from './indoor.js';
 import { MAP } from './sunmap.js';
 import { WALL, AV, ST, SPECIAL, blockRect } from './citygen.js';
 import { smooth, lerp } from './lib.js';
 import { WATER } from './dims.js';
-const { X0, Z0, W, H, C } = MAP, NC = 64, NS = 10, RN = 32, SETS = 4, LAY = NS * 12, CELLS = [4, 16], high = i => 2.2 * (1.62 ** i - 1) + .6;
+const { X0, Z0, W, H, C } = MAP, NC = 64, NS = 10, RN = 32, SETS = 4, LAY = GI_LAYERS, CELLS = [4, 16], high = i => 2.2 * (1.62 ** i - 1) + .6;
 const quad = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); return g; };
 /* 128 directions spread evenly over the sphere, used in four turns of 32 */
 const DIR = (() => { const n = RN * SETS, o = [...Array(SETS)].map(() => []); for (let i = 0; i < n; i++) { const y = 1 - (2 * i + 1) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996323 + .37; o[i % SETS].push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); } return o; })();
@@ -52,7 +53,7 @@ export class Bounce {
     const rt = (w, h, l) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: l || THREE.NearestFilter, magFilter: l || THREE.NearestFilter, generateMipmaps: false });
     this.tP = rt(NC, NC); this.tR = rt(NC * 8, NC * 4); this.tO = rt(NC * 6, NC);
     const u = this.u = { tS: { value: this.sol }, tC: { value: this.col }, tP: { value: this.tP.texture }, tR: { value: this.tR.texture }, tE: { value: sky.em.rt.texture }, uD: { value: DIR[0] }, uQ: { value: new THREE.Vector4() }, o0: { value: new THREE.Vector2() }, o1: { value: new THREE.Vector2(1e6, 1e6) }, lay: { value: 0 }, al: { value: 1 } };
-    const mat = fs => { const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { ...u, ...ENV }, vertexShader: VS, fragmentShader: `#include <common>\nuniform highp sampler2D tS,tP,tR;uniform sampler2D tC;uniform highp samplerCube tE;uniform vec3 uD[${RN}];uniform vec4 uQ;uniform vec2 o0,o1;uniform float lay,al;vec4 sol(vec2 x,float l){return textureLod(tS,(x-uShP.xy)*uShP.zw,l);}ivec2 cellOf(ivec2 t){ivec2 o=ivec2(o0);return o+((t-o)&63);}\n` + fs }); m.onBeforeCompile = () => { }; return new THREE.Mesh(quad(), m); };
+    const mat = fs => { const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { ...u, ...ENV }, vertexShader: VS, fragmentShader: `#define OUTDOOR\n#include <common>\nuniform highp sampler2D tS,tP,tR;uniform sampler2D tC;uniform highp samplerCube tE;uniform vec3 uD[${RN}];uniform vec4 uQ;uniform vec2 o0,o1;uniform float lay,al;vec4 sol(vec2 x,float l){return textureLod(tS,(x-uShP.xy)*uShP.zw,l);}ivec2 cellOf(ivec2 t){ivec2 o=ivec2(o0);return o+((t-o)&63);}\n` + fs }); m.onBeforeCompile = () => { }; return new THREE.Mesh(quad(), m); };
     /* 1. where the rays start: in the middle of the cell, or beside the wall if the middle is inside a house */
     this.mP = mat(`void main(){ivec2 t=ivec2(gl_FragCoord.xy);vec2 x=(vec2(cellOf(t))+.5)*uQ.x;float l=log2(uQ.x*.25),g=texture(uShM,(x-uShP.xy)*uShP.zw).b,s=sol(x,l).r;vec4 r=vec4(x.x,g+uQ.y,x.y,1.);
 if(s>r.y-.25&&s-g>1.2){r.w=0.;float best=1e9;for(int i=0;i<16;i++){float a=float(i&7)*.7854,k=i<8?1.:2.;vec2 q=x+vec2(cos(a),sin(a))*uQ.x*k*((i&1)==1?1.2:1.);float g2=textureLod(uShM,(q-uShP.xy)*uShP.zw,0.).b,s2=sol(q,l).r;if(s2<g2+uQ.y-.2&&k*2.+s2*.01<best){best=k*2.+s2*.01;r=vec4(q.x,g2+uQ.y,q.y,1.);}}if(r.w<.5){r.y=s+1.;}}gl_FragColor=r;}`);
@@ -77,9 +78,12 @@ if(P.w<.5)L*=.12;if(any(isnan(L))||any(isinf(L)))L=vec3(0.);gl_FragColor=vec4(L,
   }
   pass(m, t) { this.R.setRenderTarget(t); this.R.render(m, this.cam); }
   /* one height of one of the two boxes */
+  /* six squares go into six layers. (copyTexSubImage3D would do the same, but costs fifty times as much on some machines.) */
+  store(lay, step) { const R = this.R, gl = R.getContext(), a = R.properties.get(this.tO).__webglFramebuffer, w = R.properties.get(this.vol).__webglTexture, d = this.fb ??= gl.createFramebuffer(); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, d); for (let b = 0; b < 6; b++) { gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, w, 0, lay + b * step); gl.blitFramebuffer(b * NC, 0, b * NC + NC, NC, 0, 0, NC, NC, gl.COLOR_BUFFER_BIT, gl.NEAREST); } gl.bindFramebuffer(gl.FRAMEBUFFER, a); }
+  /* a house has been opened, or closed again */ room(r, P, shell, o) { if (!r) { if (this.in) { this.in.clear(); this.in.key = null; } return; } this.quad ??= quad(); (this.in ??= new Indoor(this)).set(r, P, shell, o); this.in.key = o?.key || r; }
   slice(j, al) {
     const R = this.R, u = this.u, k = j < NS ? 0 : 1, i = j % NS, c = CELLS[k], o = [Math.floor(this.mid[0] / c) - 32, Math.floor(this.mid[1] / c) - 32], p = this.org[j]; u.uQ.value.set(c, high(i), Math.max(1.6, Math.min(c * .55, 4)), k); u.o0.value.set(...o); u.o1.value.set(...(p || [1e6, 1e6])); u.lay.value = i + k * NS * 6; u.al.value = al; this.org[j] = o;
-    this.pass(this.mP, this.tP); this.pass(this.mR, this.tR); this.pass(this.mO, this.tO); /* six squares go into six layers. (copyTexSubImage3D would do the same, but costs fifty times as much on some machines.) */ const gl = R.getContext(), a = R.properties.get(this.tO).__webglFramebuffer, w = R.properties.get(this.vol).__webglTexture, d = this.fb ??= gl.createFramebuffer(); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, d); for (let b = 0; b < 6; b++) { gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, w, 0, u.lay.value + b * NS); gl.blitFramebuffer(b * NC, 0, b * NC + NC, NC, 0, 0, NC, NC, gl.COLOR_BUFFER_BIT, gl.NEAREST); } gl.bindFramebuffer(gl.FRAMEBUFFER, a);
+    this.pass(this.mP, this.tP); this.pass(this.mR, this.tR); this.pass(this.mO, this.tO); this.store(u.lay.value, NS);
   }
   turn() { this.set = (this.set + 1) % SETS; this.u.uD.value = DIR[this.set]; }
   /* everything at once: after a jump to another place or hour */
@@ -88,6 +92,6 @@ if(P.w<.5)L*=.12;if(any(isnan(L))||any(isinf(L)))L=vec3(0.);gl_FragColor=vec4(L,
     if (!this.on) { ENV.uGIc.value.w = 0; return; } const c = ENV.uGIc.value, step = Math.hypot(p.x - this.mid[0], p.z - this.mid[1]), far = step > 60 || !this.org[0]; { /* who flies fast sees the edge of the boxes before they are filled: they shrink with speed */ const v = this.v = far ? 0 : Math.max((this.v || 0) * .97, Math.min(400, step / Math.max(dt, .004))), k = 2 / this.n; ENV.uGIr.value.set(112 - Math.min(86, Math.max(0, v * .30 * k - 14)), 470 - Math.min(300, Math.max(0, v * .34 * k - 38))); } this.mid[0] = p.x; this.mid[1] = p.z; c.x = p.x; c.y = p.z; c.w = 1; if (p.x > 2700 || p.x < -1200) { c.w = 0; this.org[0] = null; return; }
     if (far) { this.org.fill(null); this.all(); return; } if (this.sun.dot(ENV.uSun.value) < .9995) { this.hurry = 24; this.sun.copy(ENV.uSun.value); }
     const R = this.R, o = R.getRenderTarget(), a = R.autoClear, al = fast ? .7 : this.hurry > 0 ? .5 : .2; if (this.hurry > 0) this.hurry--; R.autoClear = false;
-    /* the near box twice as often as the far one */ for (let i = 0; i < this.n; i++) { const q = this.it++ % 30, j = q % 3 === 2 ? NS + ((q / 3 | 0) * 7) % NS : ((q - (q / 3 | 0)) * 3) % NS; this.slice(j, al); if (this.it % 30 === 0) this.turn(); } R.autoClear = a; R.setRenderTarget(o);
+    /* the near box twice as often as the far one */ for (let i = 0; i < (this.in?.room ? 1 : this.n); i++) { const q = this.it++ % 30, j = q % 3 === 2 ? NS + ((q / 3 | 0) * 7) % NS : ((q - (q / 3 | 0)) * 3) % NS; this.slice(j, al); if (this.it % 30 === 0) this.turn(); } this.in?.update(dt); R.autoClear = a; R.setRenderTarget(o);
   }
 }
