@@ -13,6 +13,18 @@ From the driver's seat you should read the road surface and see the structure be
 | Vehicles and foliage | Adjusted clearcoat highlights, varied fern colours and more light passing through leaves | Keep the existing models, deformation and batched vegetation. |
 | Architecture | A bank and City Hall in cut stone, bronze and glass, with lit halls behind the windows, flags and a running clock. Roofs with felt, gravel, stair houses and air plants | Clear the shops of two existing blocks while the city is laid out, then draw each front as one mesh. Roof fixtures are instanced and skipped when hidden. These buildings offer work outside. |
 
+## How the light is worked out
+
+| What you see | What happens |
+| --- | --- |
+| Walls, roads and leaves that light each other | Two boxes of 64 by 64 places travel with you, one with a place every 4 meters and one every 16. For every place the graphics chip follows rays through a map of houses, trees and ground, and keeps the light from six sides. One slice is renewed in each frame. |
+| Rooms, trains and the temple hall | A finer box, 64 by 16 by 64, fitted to the room. The furniture is turned into small cubes that throw light back. Lamps, windows and the patch of sun on the floor are the sources. |
+| Soft shadows | Several looks at the shadow map tell how far away the thing is that throws the shadow. The edge is made as wide as the real sun, half a degree across, would make it. |
+| Lines of light under water | The surface is a sum of eight waves. For every spot on the sand the point is found where its ray came in, and how closely the rays are pressed together there is the brightness. |
+| The sky from under water | Rays are bent as water bends them. Steeper than 49 degrees one sees the sky, beyond that the surface is a mirror. |
+| Lamps in the rain | Seven looks along the line of sight through the cone under each lamp. The falling drops are what lights up. |
+| The camera | A light meter follows brightness as an eye does, quickly into light and slowly into the dark. |
+
 ## Daily calendar
 
 Open the map and look under Jobs. Check the City Hall entry for the date and public schedule. The calendar reads the HTTP Date header from the game's own host every 30 minutes, uses your time zone, and falls back to your device date if offline or if the response appears stale. The date selects a featured job with a 25% bonus. Repeat completions on that date pay 60% of the adjusted rate. The clock inside the game determines the hour. Every third calendar date you can see a transit demonstration from 16:00 to 18:00 near City Hall. Violence or a pursuit disperses the crowd. Events are fictional.

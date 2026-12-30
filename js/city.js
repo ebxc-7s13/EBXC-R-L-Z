@@ -8,6 +8,7 @@ import { Occluder } from './occlude.js';
 import { AV, ST, LM, SEA, KERB, SPECIAL, blockRect, NEON, pack, RC } from './citygen.js';
 import { facade, ground, signAtlas, signMesh, lightMap } from './citymat.js';
 import { kits, leaves, kitMaterial, instanced, Nearby, Field, palm, merge, box, cyl, sph, tor } from './kits.js';
+import { frond } from './frond.js';
 import { G } from './vehicle.js';
 import { Districts } from './districts.js';
 import { Trim } from './trim.js';
@@ -40,7 +41,7 @@ export class City {
     this.trim = new Trim(g, D.fac, q); this.face = new Frontage(near, D.fronts, q);
     // furniture
     const km = this.km = kitMaterial(), kd2 = kitMaterial({ double: true }), kl = kitMaterial({ light: 1 }), KT = kits(q.name === 'low'), lm = leaves(), bills = this.bills = new Posters(); this.printed(D, bills); for (const t in D.items) { const roof = ['ac', 'vent', 'tank', 'dish', 'duct', 'mast', 'plant'].includes(t), far = { lamp: 240, tlight: 230, mast: 900, tank: 330, plant: 300, bus: 200, stall: 170, parasol: 260, meter: 75, news: 85, cone: 90, barrier: 130, bags: 80, crate: 80, awn0: 130, awn1: 130, awn2: 130, awn3: 130, aframe: 60, pots: 60, greens: 65, cafe2: 95, grate: 105, leafa: 150, leafb: 150, ubox: 75, link: 110, kiosk: 150, boll: 70, stname: 90, escoot: 65, escape: 120, balc: 110, ban0: 150, ban1: 150, ban2: 150, fest: 170, flagp0: 280, flagp1: 280, flagp2: 280 }[t] || (roof ? 240 : 125), fd = !KT[t] ? (console.warn('no kit', t), null) : new Field(KT[t], t === 'tlight' ? kl : ['leafa', 'leafb', 'hedge', 'bush', 'shrub'].includes(t) ? lm : t.startsWith('awn') ? kd2 : km, D.items[t], (YARD[t] || far) * (q.name === 'low' ? .65 : 1), 700, !['acw', 'dish', 'hydrant', 'mast', 'duct', 'vent', 'aframe', 'pots', 'greens', 'ubox', 'boll', 'stname', 'escoot', 'fest', 'balc', 'grate0', 'bed', 'pump', 'bucket', 'tyre', 'mailb', 'globe', 'washing', 'picket'].includes(t) && !FLAT.has(t), t === 'tlight'), m = fd.m; this.F.push(fd); (this.by ??= {})[t] = fd; if (t === 'lamp') fd.vis = []; if (['lamp', 'mast', 'vend', 'stall', 'tlight', 'bus'].includes(t)) m.layers.enable(1); (roof ? g : near).add(m); if (fd.s) (roof ? g : near).add(fd.s); if (KT[t + '_c']) { const c = new Field(KT[t + '_c'], km, D.items[t], YARD[t], 700, true); this.F.push(c); near.add(c.m, c.s); } }
-    { const f = new Field(palm(), kitMaterial({ double: 1 }), D.palms.map(([x, z, h, a]) => [x, x > 2150 ? this.height(x, z) - .1 : CY + .1, z, a, h]), 330, 160); this.F.push(f); near.add(f.m, f.s); }
+    { const f = new Field(palm(), frond(), D.palms.map(([x, z, h, a]) => [x, x > 2150 ? this.height(x, z) - .1 : CY + .1, z, a, h]), 330, 160); this.F.push(f); near.add(f.m, f.s); }
     this.arena = new Arena(this, scene, D.arena, q.name === 'low'); this.arena.names(D.names, bills); g.add(this.names = D.names.build()); g.add(bills.build(q.name === 'low')); this.pools(D.pools, world.nt); this.jets(D.jets); this.dist = new Districts(this, scene, D); this.parkBuild(trees, KT, km); this.fnt = new Fountain(near, ...FOUNT, q.name === 'low'); this.landmarks(km); this.sky2();
     this.lm = lightMap(D.lights); ENV.uCity.value = this.lm; ENV.uCityR.value.set(LM.x, LM.z, 1 / LM.s, 0);
     // reflections

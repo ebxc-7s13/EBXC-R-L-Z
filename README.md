@@ -18,6 +18,17 @@ Opens straight in the browser on a computer or phone: https://ebxc-7s13.github.i
 
 ## What is in it
 
+### Light, worked out and not painted on
+
+- **Everything lights everything.** Sun and sky fall on a wall, the wall lights the pavement, the pavement lights the face of whoever walks there. Streets, woods and meadows carry a picture of all that light with them, worked out while you play.
+- **Rooms too.** Lamps, screens and windows light every shop, flat, club, temple hall and train car. The sun draws the window on the floor, and that patch lights the shelves.
+- **Shadows** are sharp at the foot of a post and soft at the top of a tower's shadow. Leaves let the light through.
+- **Under water** the waves gather the sun into dancing lines on the sand, and from below the sky is one round window. Coral, sponges, fans and anemones grow on the reefs.
+- **In the rain** the street becomes a mirror for windows and signs, drops light up under the lamps, and the lamps come on earlier under dark clouds.
+- **The picture is taken like a photograph.** The exposure follows what you look at, white stays white in candle light and in blue shade, and what the sun hits may shine.
+- **Cars close by** have real glass with seats and a driver behind it, lacquer that mirrors the street, and lamps that light the road.
+- **Photographed surfaces**: asphalt, brick, stone, plaster, moss, rock, sand and leaves, all free pictures (CC0) from Poly Haven and ambientCG.
+
 ### Snowbell Monastery, on top of the highest mountain
 
 - **A stairway of 4,667 steps**, two kilometers long, from the park road through golden forest and bare cliffs up into the snow. Stone lanterns, prayer flags, rest houses with hot butter tea, and tourists and pilgrims on the way. No time? Go along with the pilgrims and arrive two hours later.
@@ -106,29 +117,31 @@ A lake 580 meters across, with a promenade, a fence all the way round and one ga
 
 | | |
 |---|---|
-| ![Orchard Row, the richest street in town](docs/row.jpg) | ![Halcyon Avenue, the street of offices](docs/office.jpg) |
+| ![The towers of Halcyon Bay in front of the mountains](docs/row.jpg) | ![Halcyon Avenue, the street of offices, below the metro](docs/office.jpg) |
 | ![The gate of Halcyon Stadium](docs/stadium-front.jpg) | ![A bus shelter in the Old Town at night](docs/shelter.jpg) |
+| ![A reef in the lagoon, with lines of sunlight on the sand](docs/reef.jpg) | ![Rain in the Old Town](docs/rain.jpg) |
+| ![Cars at the kerb, late in the afternoon](docs/car.jpg) | ![The fountain in the city park](docs/park.jpg) |
 | ![Houses over the lagoon of Long Cay](docs/cay.jpg) | ![Kalani, the green volcano](docs/kalani.jpg) |
-| ![Evening on Halcyon Beach](docs/beach.jpg) | ![Riding a tiger](docs/tiger.jpg) |
+| ![Halcyon Beach, with Kalani on the horizon](docs/beach.jpg) | ![Riding a tiger](docs/tiger.jpg) |
 | ![Frost Hollow under northern lights](docs/frost.jpg) | ![The Monkey Temple in the jungle](docs/temple.jpg) |
-| ![Sunset over the boulevard](docs/sunset.jpg) | ![A street in the Financial District](docs/city-day.jpg) |
+| ![Sunset over the sea](docs/sunset.jpg) | ![Orchard Avenue in the afternoon](docs/city-day.jpg) |
 | ![The house film at the Meridian](docs/cinema.jpg) | ![A match at Halcyon Stadium](docs/stadium.jpg) |
-| ![Yards and roofs on Neon Row](docs/yards.jpg) | ![Halcyon Bay by night](docs/city-night.jpg) |
+| ![Yards and roofs on Neon Row](docs/yards.jpg) | ![Orchard Avenue on a wet night](docs/city-night.jpg) |
 | ![Snowbell Monastery in the snow](docs/monastery.jpg) | ![The way up through the snow](docs/snow-stairs.jpg) |
 | ![Galloping across the meadow](docs/horse.jpg) | ![Sundown Stables](docs/stables.jpg) |
 | ![The great hall](docs/hall.jpg) | ![Inside the Halcyon Express](docs/train-inside.jpg) |
 | ![Wolf, lion, tiger, bear, horse, deer, elephant, gorilla and zebra](docs/animals.jpg) | ![In the forest beside the park road](docs/forest.jpg) |
 | ![On the summit of Cloudcomb, with the lake and the city far below](docs/summit.jpg) | ![Climbing a rock face](docs/climb.jpg) |
-| ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) | ![The promenade and a coffee house](docs/promenade.jpg) |
+| ![Splash Bay, the water park on the lake](docs/splash-bay.jpg) | ![The dolphin fountain beside the lake](docs/promenade.jpg) |
 | ![Elephants with their young at a pond](docs/herd.jpg) | ![Elk, bison and horses in the park](docs/attack.jpg) |
-| ![Diving to the sunken ship](docs/dive.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
+| ![Diving in Mirror Lake](docs/dive.jpg) | ![Inside the glass dome on the lake bed](docs/dome.jpg) |
 | ![A speedboat on the lake](docs/speedboat.jpg) | ![Zebras and gazelles in the savanna](docs/wildlife.jpg) |
 | ![Painted Springs](docs/springs.jpg) | ![Sunny Meadow](docs/meadow.jpg) |
-| ![The bullet train above the park](docs/train-outside.jpg) | ![A guitar shop in the Old Town, late in the afternoon](docs/street.jpg) |
+| ![The bullet train above the park](docs/train-outside.jpg) | ![A coffee house in the Old Town](docs/street.jpg) |
 | ![Treetop Village at night](docs/treetop.jpg) | ![The gate of Mirror Lake World](docs/lake-gate.jpg) |
 | ![The map of the park, the mountains and the city](docs/map.jpg) | ![The map of the city](docs/map-city.jpg) |
 | ![The manual](docs/manual.jpg) | ![A bullpup rifle on a crossing](docs/guns.jpg) |
-| ![The Hangar with ten vehicles](docs/hangar.jpg) | ![A bakery, and coffee tables on the pavement](docs/shop.jpg) |
+| ![The Hangar with ten vehicles](docs/hangar.jpg) | ![The public library, with the morning sun on the floor](docs/shop.jpg) |
 
 ![On a phone, sideways and upright](docs/phone.jpg)
 

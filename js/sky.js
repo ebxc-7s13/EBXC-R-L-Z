@@ -31,7 +31,7 @@ float cv=0.; /* what stands before the stars */
 /* rows of small banks, four kilometers up, brighter where they are thin and dark underneath */ if(uHi.y>.004&&d.y>.006){float t=layer(d.y,4.2);vec2 P=d.xz*t+uWH.zw;vec4 h=texture2D(tHi,P/15.);float g=texture2D(tHi,P/41.+.37).b,q=h.g*smoothstep(1.02-uHi.y*1.15,1.30-uHi.y*.75,g+.30);vec2 sd=normalize(L.xz+1e-4)*.0045;float t1=texture2D(tHi,P/15.+sd).g*q/max(h.g,.02);float A=1.-exp(-q*3.4);A*=smoothstep(.006,.07,d.y);float rel=clamp(.5+(q-t1)*1.7,0.,1.);float S=mix(.30,1.,exp(-q*1.5))*(.55+.75*rel)*(.62+.30*hg(mu,.50));vec3 k=uS2*S*.42+mix(uE0,uE1,.45)*(.62-.20*q);k=mix(k,c,1.-exp(-t/110.));c=mix(c,k,A);cv=max(cv,A);}
 /* the heaps and sheets near the ground */ float lt=0.;if(uLy.z>.004){float H=uLy.x+uLy.y*.30,t=layer(d.y,H);vec2 P=d.xz*t;vec4 A=low(tA,P+uWA.xy,H),B=low(tB,P+uWB.xy,H);float al=mix(A.a,B.a,uMix);if(al>.003){vec3 k=mix(A.rgb,B.rgb,uMix)/al;
 #ifndef ENVP
-/* seen from so close, their skin is made of curls */ vec2 Q=P+uWB.xy;vec3 g=vec3(Q.x,H,Q.y)*min(7.,42./max(t,.5));float n=n3(g*1.3)*.55+n3(g*3.1+7.)*.30+n3(g*7.3+3.)*.15-.5;al=clamp(al+n*al*(1.-al)*2.6,0.,1.);al=smoothstep(.02,.97,al);k.r=clamp(k.r+n*.10*(1.-al*.4),0.,1.);
+/* seen from so close, their skin is made of curls */ vec2 Q=P+uWB.xy;vec3 g=vec3(Q.x,H,Q.y)*min(7.,42./max(t,.5));float n=n3(g*1.3)*.55+n3(g*3.1+7.)*.30+n3(g*7.3+3.)*.15-.5;/* heaps of a fair day have hard edges like cauliflower; the thicker the cover, the softer */float cr=(1.-smoothstep(.45,.95,uOver))*smoothstep(.20,.75,uLy.y);n+=(n3(g*15.1+5.)-.5)*.16*cr;al=clamp(al+n*al*(1.-al)*mix(2.6,5.2,cr),0.,1.);al=smoothstep(mix(.02,.24,cr),mix(.97,.66,cr),al);k.r=clamp(k.r+n*mix(.10,.34,cr)*(1.-al*.25),0.,1.);
 #endif
 float S=k.r*k.r*4.;vec3 C=uS1*S*.34+mix(uE0,uE1,smoothstep(.0,.55,k.b))*k.g*.92+uFl*vec3(.75,.85,1.25)*(.5+S);C=mix(C,c,(1.-exp(-t/uLy.w))*.92);al*=smoothstep(-.012,.004,d.y);c=mix(c,C,al);cv=max(cv,al);lt=al;}}
 { /* lamps of the city on the clouds and in the air */ float cg=smoothstep(.2,1.,dot(normalize(vec3(d.x,0.,d.z)+1e-4),vec3(1.,0.,0.))*.5+.5)*exp(-y*5.);c+=vec3(.10,.060,.11)*cg*(1.-day)*(.55+.9*lt);}
@@ -61,5 +61,8 @@ hz
 #endif
 #ifndef ENVP
 /* seen from under the water there is no horizon: far away there is only more water */ if(uSub.x>.5&&uSub.x<1.5&&d.y<.2)c=mix(uSub.w>.5?ocCol(d,min(26.4,cameraPosition.y)):seaCol(d,min(23.,cameraPosition.y)),c,smoothstep(.06,.2,d.y));
+#endif
+#ifndef ENVP
+/* the blue of a clear day the way a camera renders it, clouds stay white */ {float L=dot(c,vec3(.2126,.7152,.0722));vec3 k=mix(max(mix(vec3(L),c,1.18)*mix(vec3(.97,1.02,1.03),vec3(.93,1.09,1.03),smoothstep(.03,.40,d.y)),vec3(0.)),c*vec3(.97,1.,1.02),cv);c=mix(c,k,day*smoothstep(-.02,.05,d.y));}
 #endif
 c=min(c,vec3(90.));if(any(isnan(c)))c=uHz;gl_FragColor=vec4(c,1.);}`;

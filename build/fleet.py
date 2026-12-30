@@ -112,6 +112,7 @@ def road(M,L,W,H,gc,wb,R,ww,hood,belt,deck,nose,cowl,wst,rfr,rgb,side,pill,**o):
         if g('bed') is not None and t>5.05 and z<g('bed'): return 'carbon'
         if g('mats'): return g('mats')(z,t) or 'paint'
         return 'paint'
+    pw=g('pw',.035);SNAP[:]=[wst+.02,cowl-.03,s0,s1]+([rgb+(.10 if wag else .06),rfr-.02] if g('rear',1) else [])+([z for p in pill for z in (p-pw,p+pw)] if LOW!=2 else [])
     A=R+g('arch',.050);zs,V,T2=body(M,K,g('ns',132),[3,3,6,6,5,7,8],{1,4,5} if g('soft',1) else {1,2,4,5},[(wf,R,A,h*.58),(wr,R,A,h*.58)],mats,'paint','paint');S=Skin(zs,V,T2)
     # ---- shut lines
     d0=s1-.0;D=[s1+.0]+[p for p in pill if g('doors',1)];last=g('rear_door',s0+.10);dl=lambda z,l=0,z2=None:S.line(M,'well',[(z,5.04),(z-l*.35,4.2),(z-l,2.9),(z2 if z2 is not None else z-l,2.05)])
@@ -416,7 +417,9 @@ if __name__=='__main__':
                 while len(base)%4: base.append(0)
                 o=len(base);base.extend(old[e[a]:e[a]+sz]);e[a]=o
     for n in list(J):
-        if n not in want: keep(n)
+        if n in ('vandal','marlow'): # the two from the first day: only their small versions
+            fn,st=(hyper,('twin',7)) if n=='vandal' else (retro,('mono',5));e=J[n];i=e['info'];out=base;LOW=True;M,_,W=make(fn,st,n);e['lod']=flatten(M,W,i);LOW=2;M,_,W=make(fn,st,n);e['far']=flatten(M,W,i);base=out;LOW=False
+        elif n not in want: keep(n)
     for n in want:
         LOW=False;out=bytearray();M,i,W=build(n);full=sum(len(l[0]) for v in M.m.values() for l in v)//3;e=dict(info=clean(i),body=dump(M),wheels=[dump(w) for w in W]);open(f'assets/car_{n}.txt','w').write(base64.b64encode(bytes(out)).decode());size=len(out)
         if 'size' in (J.get('sedan') or {}): e['size']=size

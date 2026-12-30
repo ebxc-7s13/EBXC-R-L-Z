@@ -46,10 +46,17 @@ def rot(x,rx=0,ry=0,rz=0):
     for a,(i,j) in ((rx,(1,2)),(ry,(2,0)),(rz,(0,1))):
         if a: c,n=np.cos(a),np.sin(a);x=x.copy();u,w=x[:,i].copy(),x[:,j].copy();x[:,i]=c*u-n*w;x[:,j]=n*u+c*w
     return x
-LOW=False
+LOW=False;SNAP=[]
+def snap(zs): # few stations: move the nearest ones to where windows begin and end
+    if not LOW: return zs
+    zs=zs.copy();used={0,len(zs)-1}
+    for s in SNAP:
+        if not zs[0]+.03<s<zs[-1]-.03: continue
+        i=min((k for k in range(len(zs)) if k not in used),key=lambda k:abs(zs[k]-s));zs[i]=s;used.add(i)
+    return np.sort(zs)
 def body(M,K,ns,seg,crease,wheels,mats,capf,capr):
-    if LOW: ns,seg=(16,[1,1,1,1,1,1,1]) if LOW==2 else (40,[1,1,2,2,2,2,2])
-    z0=min(K[1]);z1=max(K[1]);zs=np.linspace(z0,z1,ns);I=[]
+    if LOW: ns,seg=(16,[1,1,1,1,1,1,1]) if LOW==2 else (40,[1,1,2,2,2,2,2]);seg=seg[:5]+([[0,.11,.89],[0,.11]] if LOW==2 else [[0,.11,.5,.89],[0,.11,.5]]) # the pillars stay
+    z0=min(K[1]);z1=max(K[1]);zs=np.linspace(z0,z1,ns);zs=snap(zs);I=[]
     for k in K: zk=sorted(k);I.append([PC(zk,[k[z][i] for z in zk])(zs) for i in (0,1)])
     P=np.array(I).transpose(2,0,1) # station,point,(x,y)
     nP=P.shape[1];rows=[];T=[]
@@ -57,8 +64,8 @@ def body(M,K,ns,seg,crease,wheels,mats,capf,capr):
         a,b=P[:,i],P[:,i+1];ta=(b-a) if (i==0 or i in crease) else (b-P[:,i-1])*.5*np.minimum(1,2*np.linalg.norm(b-a,axis=1)/(np.linalg.norm(b-P[:,i-1],axis=1)+1e-6))[:,None]
         tb=(b-a) if (i+1==nP-1 or i+1 in crease) else (P[:,i+2]-a)*.5*np.minimum(1,2*np.linalg.norm(b-a,axis=1)/(np.linalg.norm(P[:,i+2]-a,axis=1)+1e-6))[:,None]
         if i+1==nP-1: tb=np.stack([b[:,0]-a[:,0],0*b[:,0]],1)
-        for s in range(seg[i]):
-            t=s/seg[i];h=(2*t**3-3*t*t+1,t**3-2*t*t+t,-2*t**3+3*t*t,t**3-t*t);rows.append(h[0]*a+h[1]*ta+h[2]*b+h[3]*tb);T.append(i+t)
+        for t in (seg[i] if isinstance(seg[i],list) else [s/seg[i] for s in range(seg[i])]):
+            h=(2*t**3-3*t*t+1,t**3-2*t*t+t,-2*t**3+3*t*t,t**3-t*t);rows.append(h[0]*a+h[1]*ta+h[2]*b+h[3]*tb);T.append(i+t)
     rows.append(P[:,-1]);T.append(nP-1.);G=np.array(rows).transpose(1,0,2);nt=len(T);T=np.array(T)
     V=np.stack([G[...,0],G[...,1],np.repeat(zs[:,None],nt,1)],-1);V[:,0,0]=0;V[:,-1,0]=0
     U=np.stack([np.repeat(((zs-z0)/(z1-z0))[:,None],nt,1),np.repeat((T/(nP-1))[None],ns,0)],-1)
@@ -132,7 +139,7 @@ def hyper():
         if 2<t<3.4 and -.98<z<-.62: return 'carbon'
         if t<3 and z>2.02: return 'carbon'
         return 'paint'
-    zs,V,T=body(M,K,150,[3,3,6,6,5,8,8],{1,2,4,5},W,mats,'carbon','paint')
+    SNAP[:]=[.16,1.12,-.62,.92,-1.62];zs,V,T=body(M,K,150,[3,3,6,6,5,8,8],{1,2,4,5},W,mats,'carbon','paint')
     strip(M,'ledF',V,zs,T,1.86,2.30,3.92,4.06,.006);strip(M,'lampglass',V,zs,T,1.80,2.27,4.05,4.75,.004);strip(M,'ledF',V,zs,T,1.96,2.20,4.35,4.55,.009)
     strip(M,'accent',V,zs,T,-1.0,.95,1.9,2.08,.004)
     # nose splitter, skirts, diffuser, fins
@@ -168,7 +175,7 @@ def retro():
         if 5.12<t<5.86 and (-.42<z<.76 or -1.02<z<-.50): return 'glass'
         if t>6.14 and (.20<z<.84 or -1.66<z<-.72): return 'glass'
         return 'paint'
-    zs,V,T=body(M,K,150,[3,3,6,6,5,8,8],{1,2,4,5},W,mats,'carbon','paint');M.box('carbon',(0,.655,-2.252),(.76,.10,.008))
+    SNAP[:]=[.20,.84,-1.66,-.72,-.46,.76];zs,V,T=body(M,K,150,[3,3,6,6,5,8,8],{1,2,4,5},W,mats,'carbon','paint');M.box('carbon',(0,.655,-2.252),(.76,.10,.008))
     for x,y,r in ((.60,.515,.092),(.385,.515,.078)):
         M.lathe('chrome',[(2.27,r+.016),(2.325,r+.016),(2.325,r),(2.29,r-.002)],32,'z',(x,y,0),True);M.lathe('lampW',[(2.285,r),(2.315,r*.75),(2.328,r*.4),(2.332,0)],28,'z',(x,y,0),True,ang=60);M.lathe('lampW',[(2.332,0),(2.328,r*.4),(2.315,r*.75),(2.285,r)],28,'z',(x,y,0),True,ang=60);M.lathe('chrome',[(2.325,r),(2.325,r+.016),(2.27,r+.016)],32,'z',(x,y,0),True)
     for y in (.45,.49,.53,.57): M.box('chrome',(0,y,2.292),(.27,.004,.006))
@@ -305,6 +312,11 @@ def flatten(M,wh,i): # one mesh for traffic; wheel vertices carry their axle so 
             c,ro,me,code=TAB[mat]
             for p,n,u in L:
                 p=p.copy();n=n.copy()
+                if mat=='glass': # a pane mirrors one calm picture, not one per triangle
+                    g=np.where(np.abs(n[:,0])>.62,np.where(n[:,0]>0,0,1),np.where(n[:,2]>0,2,3)).reshape(-1,3);g=np.repeat(np.sort(g,1)[:,1],3)
+                    for q in range(4):
+                        k=g==q
+                        if k.any(): a=n[k].mean(0);a/=np.linalg.norm(a)+1e-9;b=n[k]*.30+a*.70;n[k]=b/np.linalg.norm(b,axis=1,keepdims=True)
                 if flip: p[:,0]*=-1;n[:,0]*=-1;p=p.reshape(-1,3,3)[:,::-1].reshape(-1,3);n=n.reshape(-1,3,3)[:,::-1].reshape(-1,3)
                 P.append(p+[ox,oy,oz]);N.append(n);C.append(np.tile([*np.sqrt(c),0],(len(p),1)));X.append(np.tile([code/10,ro,me,w],(len(p),1)))
     ad(M)
