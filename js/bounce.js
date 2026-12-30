@@ -79,7 +79,7 @@ if(P.w<.5)L*=.12;if(any(isnan(L))||any(isinf(L)))L=vec3(0.);gl_FragColor=vec4(L,
   /* one height of one of the two boxes */
   slice(j, al) {
     const R = this.R, u = this.u, k = j < NS ? 0 : 1, i = j % NS, c = CELLS[k], o = [Math.floor(this.mid[0] / c) - 32, Math.floor(this.mid[1] / c) - 32], p = this.org[j]; u.uQ.value.set(c, high(i), Math.max(1.6, Math.min(c * .55, 4)), k); u.o0.value.set(...o); u.o1.value.set(...(p || [1e6, 1e6])); u.lay.value = i + k * NS * 6; u.al.value = al; this.org[j] = o;
-    this.pass(this.mP, this.tP); this.pass(this.mR, this.tR); this.pass(this.mO, this.tO); const gl = R.getContext(), st = R.state; st.activeTexture(gl.TEXTURE0); st.bindTexture(gl.TEXTURE_3D, R.properties.get(this.vol).__webglTexture); for (let b = 0; b < 6; b++) gl.copyTexSubImage3D(gl.TEXTURE_3D, 0, 0, 0, u.lay.value + b * NS, b * NC, 0, NC, NC); st.unbindTexture();
+    this.pass(this.mP, this.tP); this.pass(this.mR, this.tR); this.pass(this.mO, this.tO); /* six squares go into six layers. (copyTexSubImage3D would do the same, but costs fifty times as much on some machines.) */ const gl = R.getContext(), a = R.properties.get(this.tO).__webglFramebuffer, w = R.properties.get(this.vol).__webglTexture, d = this.fb ??= gl.createFramebuffer(); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, d); for (let b = 0; b < 6; b++) { gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, w, 0, u.lay.value + b * NS); gl.blitFramebuffer(b * NC, 0, b * NC + NC, NC, 0, 0, NC, NC, gl.COLOR_BUFFER_BIT, gl.NEAREST); } gl.bindFramebuffer(gl.FRAMEBUFFER, a);
   }
   turn() { this.set = (this.set + 1) % SETS; this.u.uD.value = DIR[this.set]; }
   /* everything at once: after a jump to another place or hour */
