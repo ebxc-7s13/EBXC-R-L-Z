@@ -46,6 +46,7 @@ import { Touch } from './touch.js';
 import { initGPU, GPU } from './texgpu.js';
 import { Street } from './street.js';
 import { Pace } from './pace.js';
+import { NearCars } from './nearcars.js';
 import { Shades, shade } from './shadows.js';
 import { Parkside } from './parkside.js';
 import { Explore } from './explore.js';
@@ -219,7 +220,7 @@ async function boot() {
   /* the people who live here, the rooms behind every door, and what goes on in them */
   const panel = new Panel(S, snd), mini = new Mini(S, snd), venue = new Venue(snd), res = new Residents({ rail, traffic, city, cits, people, sky, sw, save, keep, S, hero, jobs, panel, snd, arms, hint: (t, s) => hint(t, s) });
   traffic.rush = () => res.rush(); const crews = new Crews({ traffic, cits, people, res, city, sky, snd, scene, hero, low: q.name === 'low' });
-  temple.bounce = rail.bounce = bounce; const rooms = new Inside({ bounce, RP: RAPIER, phys, scene, city, people, cits, res, sky, hero, S, snd, panel, flora, fade: f => fade(f), hint: (t, s) => hint(t, s), show: (a, b) => hint(b ? `${a}. ${b}` : a, 3), flying: () => swing.flying }), serve = rooms.serve = new Services({ ins: rooms, panel, mini, venue, res, jobs, save, keep, S, snd, sky, combat, cops, people, hero, swing, fade: f => fade(f), hint: (t, s) => hint(t, s), pop: (a, b) => pop(a, b), say: (...a) => say(...a) });
+  temple.bounce = rail.bounce = bounce; if (q.name !== 'low') traffic.near = new NearCars(scene, D.cars, q.name === 'high' ? 4 : 2); const rooms = new Inside({ bounce, RP: RAPIER, phys, scene, city, people, cits, res, sky, hero, S, snd, panel, flora, fade: f => fade(f), hint: (t, s) => hint(t, s), show: (a, b) => hint(b ? `${a}. ${b}` : a, 3), flying: () => swing.flying }), serve = rooms.serve = new Services({ ins: rooms, panel, mini, venue, res, jobs, save, keep, S, snd, sky, combat, cops, people, hero, swing, fade: f => fade(f), hint: (t, s) => hint(t, s), pop: (a, b) => pop(a, b), say: (...a) => say(...a) });
   const games = new Games({ RP: RAPIER, phys, scene, city, people, hero, S, snd, jobs, save, panel, sky, q, arms, swing, keep, tip, fade: f => fade(f), hint: (t, s) => hint(t, s), pop: (a, b) => pop(a, b) });
   /* boats, the cruise, the wheel and the balloon */
   const boats = new Boats({ scene, world, lake, sea, people, traffic, hero, S, save, keep, jobs, snd, fx, q, post, hint: (t, s) => hint(t, s), tip, pop: (a, b) => pop(a, b), say: (...a) => say(...a), fade: f => fade(f), who: () => who(), car: () => car, heal: () => { combat.life = 100; }, body: () => arms.body, ready: () => { arms.put(); swing.reset(); moves.reset(); } }); lake.boats = boats; lake.splash.ready = boats.ready;
