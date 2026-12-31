@@ -6,7 +6,7 @@
 
 [![The R L Z trailer. Click to watch it with sound](docs/trailer.webp)](https://ebxc-7s13.github.io/EBXC-R-L-Z/trailer/)
 
-**[▶ Watch the trailer with sound](https://ebxc-7s13.github.io/EBXC-R-L-Z/trailer/)** (2:26, filmed entirely inside the game)
+**[▶ Watch the trailer with sound](https://ebxc-7s13.github.io/EBXC-R-L-Z/trailer/)** (1:11, filmed entirely inside the game)
 
 An open-world 3D driving game that runs in the browser, on a computer or a phone. No install.
 
